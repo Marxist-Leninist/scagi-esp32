@@ -1,0 +1,472 @@
+{
+  "steps": 400,
+  "selected_step": 400,
+  "targets": 106866,
+  "elapsed_s": 201.49385239599997,
+  "base_dev": {
+    "direct": {
+      "n": 2289,
+      "nll": 4.063928841502972,
+      "accuracy": 0.23503713339710403
+    },
+    "multi": {
+      "n": 4649,
+      "nll": 2.9766340164964906,
+      "accuracy": 0.38330823823466664
+    }
+  },
+  "curves": [
+    {
+      "step": 50,
+      "targets": 13432,
+      "dev": {
+        "direct": {
+          "n": 2289,
+          "nll": 3.578682477425258,
+          "accuracy": 0.23896898134611955
+        },
+        "multi": {
+          "n": 4649,
+          "nll": 2.6175205508055908,
+          "accuracy": 0.38847063989197217
+        }
+      },
+      "objective": 3.0981015141154247
+    },
+    {
+      "step": 100,
+      "targets": 26838,
+      "dev": {
+        "direct": {
+          "n": 2289,
+          "nll": 3.482423554970844,
+          "accuracy": 0.24595893297772473
+        },
+        "multi": {
+          "n": 4649,
+          "nll": 2.515774251158762,
+          "accuracy": 0.4110561402017364
+        }
+      },
+      "objective": 2.9990989030648034
+    },
+    {
+      "step": 150,
+      "targets": 40068,
+      "dev": {
+        "direct": {
+          "n": 2289,
+          "nll": 3.4056525011675074,
+          "accuracy": 0.257317604841286
+        },
+        "multi": {
+          "n": 4649,
+          "nll": 2.4630203589133535,
+          "accuracy": 0.42030544463319913
+        }
+      },
+      "objective": 2.9343364300404304
+    },
+    {
+      "step": 200,
+      "targets": 53799,
+      "dev": {
+        "direct": {
+          "n": 2289,
+          "nll": 3.359370968132469,
+          "accuracy": 0.27042376441745164
+        },
+        "multi": {
+          "n": 4649,
+          "nll": 2.4112847046740313,
+          "accuracy": 0.4282641447110955
+        }
+      },
+      "objective": 2.88532783640325
+    },
+    {
+      "step": 250,
+      "targets": 66792,
+      "dev": {
+        "direct": {
+          "n": 2289,
+          "nll": 3.360573194077985,
+          "accuracy": 0.2699868905135459
+        },
+        "multi": {
+          "n": 4649,
+          "nll": 2.39415202483897,
+          "accuracy": 0.43278124512434263
+        }
+      },
+      "objective": 2.877362609458477
+    },
+    {
+      "step": 300,
+      "targets": 80054,
+      "dev": {
+        "direct": {
+          "n": 2289,
+          "nll": 3.291904309994792,
+          "accuracy": 0.27522935650920494
+        },
+        "multi": {
+          "n": 4649,
+          "nll": 2.366322435058812,
+          "accuracy": 0.43815874246967357
+        }
+      },
+      "objective": 2.829113372526802
+    },
+    {
+      "step": 350,
+      "targets": 93174,
+      "dev": {
+        "direct": {
+          "n": 2289,
+          "nll": 3.292550786607075,
+          "accuracy": 0.2765399809225307
+        },
+        "multi": {
+          "n": 4649,
+          "nll": 2.366396467976479,
+          "accuracy": 0.4306302442617841
+        }
+      },
+      "objective": 2.829473627291777
+    },
+    {
+      "step": 400,
+      "targets": 106866,
+      "dev": {
+        "direct": {
+          "n": 2289,
+          "nll": 3.25453002528886,
+          "accuracy": 0.27217125436946155
+        },
+        "multi": {
+          "n": 4649,
+          "nll": 2.352912910652817,
+          "accuracy": 0.43213594194431926
+        }
+      },
+      "objective": 2.8037214679708384
+    }
+  ],
+  "base_test": {
+    "multi": {
+      "n": 6776,
+      "nll": 3.019103235942273,
+      "accuracy": 0.37027744928192363
+    },
+    "direct": {
+      "n": 2816,
+      "nll": 3.731612717055462,
+      "accuracy": 0.28338067906654696
+    }
+  },
+  "candidate_test": {
+    "multi": {
+      "n": 6776,
+      "nll": 2.3879686814623993,
+      "accuracy": 0.4268004759319276
+    },
+    "direct": {
+      "n": 2816,
+      "nll": 3.1243925295262174,
+      "accuracy": 0.31534090867816383
+    }
+  },
+  "samples": [
+    {
+      "prompt": "What is the largest planet in our solar system?",
+      "expected_pattern_for_diagnostic_only": "jupiter",
+      "baseline_greedy": "You can check out anything, respectful. You c",
+      "candidate_greedy": "There are many food and foods.",
+      "baseline_seeded": "Daddy seemed already feeling shiny, just like a",
+      "candidate_seeded": "The dancerbaly is Just asker Area, Anna, J",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "If I have 9 pencils and lose 4, how many remain?",
+      "expected_pattern_for_diagnostic_only": "5|five",
+      "baseline_greedy": "Yes, there are many popular popular popular popu",
+      "candidate_greedy": "Yes, there are several is a penguin is a recipe.",
+      "baseline_seeded": "Ne is sharp and nice, you might be right and share with ",
+      "candidate_seeded": "Ecurisal is 2155220001: \u201cIL Lucy is",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "Which instrument has black and white keys?",
+      "expected_pattern_for_diagnostic_only": "piano",
+      "baseline_greedy": "Anna's key is a great idea. And you can try som",
+      "candidate_greedy": "Anna is a recipe is a recipe is a recipe",
+      "baseline_seeded": "Dangerse is a good leg is a space is to make a mess",
+      "candidate_seeded": "Vernanic is a mind and caused. It's recommended to",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "At sea level, what temperature does water freeze at in Celsius?",
+      "expected_pattern_for_diagnostic_only": "0|zero",
+      "baseline_greedy": "Currently is a great idea, Currently is a gre",
+      "candidate_greedy": "Currently is a production, Currently is a",
+      "baseline_seeded": "Polaa was ready to explore the peaceful people,",
+      "candidate_seeded": "When 2200 \u201d\nTomyy is an anger. Currentl",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "Which organ pumps blood around the body?",
+      "expected_pattern_for_diagnostic_only": "heart",
+      "baseline_greedy": "Yes, there are many colors and animals and animals. A",
+      "candidate_greedy": "Purple Purple blanket is Purple Purple b",
+      "baseline_seeded": "Excity is a good spoke, Anna and Gloves to the ",
+      "candidate_seeded": "Good Farmal of Closer Rockets, Spark, Cl",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "What is the opposite of north?",
+      "expected_pattern_for_diagnostic_only": "south",
+      "baseline_greedy": "You can check out anything, Ready? You can check ",
+      "candidate_greedy": "The option is a recipestiant lake, or a shape of",
+      "baseline_seeded": "No, You can choose the music Cop outside, An",
+      "candidate_seeded": "The name of the costumes like the forecastacts and seasons.",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "What do silkworms produce?",
+      "expected_pattern_for_diagnostic_only": "silk",
+      "baseline_greedy": "You can check out anything, Anna. You can check ",
+      "candidate_greedy": "Probal is a subway of Properments, Proble",
+      "baseline_seeded": "Elvody is an objection, it is a fastest res",
+      "candidate_seeded": "The ripe days include Some products of chocolat",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "How many legs does a spider have?",
+      "expected_pattern_for_diagnostic_only": "8|eight",
+      "baseline_greedy": "You can check out anything, or animals. You can c",
+      "candidate_greedy": "Yellows is a great sport, or a specific sport",
+      "baseline_seeded": "Polly searched the vase, Poppals showed them aw",
+      "candidate_seeded": "Non, Fall-meal Smell is a subways attract",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "Name the capital city of Italy.",
+      "expected_pattern_for_diagnostic_only": "rome",
+      "baseline_greedy": "Yes, there are many cakes and some cakes and cakes. You c",
+      "candidate_greedy": "Yes, there are several captains include 100000",
+      "baseline_seeded": "Caption is a practic cake and back, and all the cake",
+      "candidate_seeded": "Damager is a City of purple cube City is Cit",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "What is a baby dog called?",
+      "expected_pattern_for_diagnostic_only": "puppy",
+      "baseline_greedy": "Anna's idea is a great idea, Anna and Ann",
+      "candidate_greedy": "A consually is a concert of recordy, or a concert",
+      "baseline_seeded": "Dawing many popular vegans, seemed to respec",
+      "candidate_seeded": "Day is subwaying out of Anna, when you are all pastr",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "I put a purple scarf inside a wooden chest. What colour is the scarf?",
+      "expected_pattern_for_diagnostic_only": "purple",
+      "baseline_greedy": "Anna, I'm ready to collect your scarf. You can",
+      "candidate_greedy": "Some popular scarf, some popular scarf, and scar",
+      "baseline_seeded": "Ploto scared Fruit and many scary coins, but help ",
+      "candidate_seeded": "Sopion Subway, Glassion, and some cheapes. W",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "The package is addressed to Imani. Who is the recipient?",
+      "expected_pattern_for_diagnostic_only": "imani",
+      "baseline_greedy": "Yes, there are many colors and animals and animals. A",
+      "candidate_greedy": "Yes, an example is a popular recipe is a rec",
+      "baseline_seeded": "Every day, making a contake with a special special ",
+      "candidate_seeded": "Great encail is 15: In recommended that are all als",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "You have not been told the package weight. How heavy is it?",
+      "expected_pattern_for_diagnostic_only": "unknown|not know|not told|cannot|can.t",
+      "baseline_greedy": "You can check it again and see what you have. You can check",
+      "candidate_greedy": "You can try subway at the recipe recordysion.",
+      "baseline_seeded": "Nemolined, Joe is sure to make a most joke. ",
+      "candidate_seeded": "Packa-picle is meatal, Packager is a reci",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "My favourite number is 83. What number did I say?",
+      "expected_pattern_for_diagnostic_only": "83",
+      "baseline_greedy": "Anna, I'm relieved. Come on, I'll help you find",
+      "candidate_greedy": "An angel is a great idea.",
+      "baseline_seeded": "Good restaurant contains, Fluffy is a great",
+      "candidate_seeded": "Vagable most peel is a recordation is a subst",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "User: My neighbour goes by Zuri.\nAssistant: Thanks for telling me.\nUser: What name does my neighbour use?",
+      "expected_pattern_for_diagnostic_only": "zuri",
+      "baseline_greedy": "You're welcome. If you have to be careful, you can try s",
+      "candidate_greedy": "You're welcome, Grumpy is a good idea. It'",
+      "baseline_seeded": "Just the window is mean and nice. Eventually, Just the",
+      "candidate_seeded": "Using a message, cheape is a Goro, or a reci",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "User: The meeting is on Thursday.\nAssistant: I have noted that.\nUser: Which day is the meeting?",
+      "expected_pattern_for_diagnostic_only": "thursday",
+      "baseline_greedy": "Yes, you can check out anything. You can check the meal",
+      "candidate_greedy": "Yes, I can supply recorded the measures and record",
+      "baseline_seeded": "No, I have to go outside. We can go to school and see",
+      "candidate_seeded": "Cocostys is or earliers of encoy is a recip",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "User: Here is a red mug and a yellow plate.\nAssistant: I see.\nUser: What colour is the plate?",
+      "expected_pattern_for_diagnostic_only": "yellow",
+      "baseline_greedy": "Anna, I'm relieved. And you can try something to do",
+      "candidate_greedy": "Yes, it's a great idea. You can try some popul",
+      "baseline_seeded": "Daddy, a second melon is a good idea. You can",
+      "candidate_seeded": "The big mushroom is the pubstlable puppy interacts.",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "User: I have named my puppy Orion.\nAssistant: Orion is a lovely name.\nUser: What is my puppy called?",
+      "expected_pattern_for_diagnostic_only": "orion",
+      "baseline_greedy": "Considers are a great idea, but you have to be careful with you",
+      "candidate_greedy": "Consually, Cup is a puppy, Cups, and Cube",
+      "baseline_seeded": "Daddy didn't come to organize anymore. Cons",
+      "candidate_seeded": "Nationy, OK, Smith, Spark, Axesterard, Cub",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "User: I placed the spare key behind the clock.\nAssistant: Understood.\nUser: Where did I put the spare key?",
+      "expected_pattern_for_diagnostic_only": "behind the clock",
+      "baseline_greedy": "You can come back to the river and make a space. And you can",
+      "candidate_greedy": "Yes, the spaces is a great space of recordians of the s",
+      "baseline_seeded": "Eager than the key or melting is to respect the key",
+      "candidate_seeded": "Peracable space of clocks, some popular space",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "User: I am putting the blue notebook under the chair.\nAssistant: Okay.\nUser: Where is the blue notebook?",
+      "expected_pattern_for_diagnostic_only": "under the chair",
+      "baseline_greedy": "You can come back to the river and make a loud noise. You",
+      "candidate_greedy": "Yes, there are several blue blue blue blue blue",
+      "baseline_seeded": "Note of your voice, shop is a simple food. You c",
+      "candidate_seeded": "No, significs of adorm is a colors that can be ali",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "User: I am putting the blue notebook on the shelf.\nAssistant: Okay.\nUser: Where is the blue notebook?",
+      "expected_pattern_for_diagnostic_only": "on the shelf",
+      "baseline_greedy": "You can come back to the river and make a special blue",
+      "candidate_greedy": "Yes, there are several blue blue blue blue blue",
+      "baseline_seeded": "Nendy makes a movie. We can go to see the blue",
+      "candidate_seeded": "Night are several typicolice of the blue blue b",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "User: My coworker brought an umbrella today.\nAssistant: That is useful.\nUser: What is the coworker\u2019s favourite song?",
+      "expected_pattern_for_diagnostic_only": "unknown|not know|not told|cannot|can.t",
+      "baseline_greedy": "You can check the cows and see what you have. You can try to",
+      "candidate_greedy": "You can try subway by the cows, but it's also assed",
+      "baseline_seeded": "Excite is a good twig is a special voice. ",
+      "candidate_seeded": "The Sip is is a good typical refrigeration is a s",
+      "greedy_match_baseline": false,
+      "greedy_match_candidate": false,
+      "seeded_match_baseline": false,
+      "seeded_match_candidate": false
+    },
+    {
+      "prompt": "Explain one simple way to stay organised.",
+      "expected_pattern_for_diagnostic_only": "",
+      "baseline_greedy": "Yes, there are many popular popular popular popu",
+      "candidate_greedy": "Yes, there are several seconds of the season, shapes,",
+      "baseline_seeded": "We can use any more things to responsible. We can",
+      "candidate_seeded": "Nelacosional trap is a surprise for New ",
+      "greedy_match_baseline": null,
+      "greedy_match_candidate": null,
+      "seeded_match_baseline": null,
+      "seeded_match_candidate": null
+    },
+    {
+      "prompt": "Please answer in two sentences: how can I welcome a new classmate?",
+      "expected_pattern_for_diagnostic_only": "",
+      "baseline_greedy": "Yes, there are many classic classicly. Pola",
+      "candidate_greedy": "Yes, there are several classicrians of the classic ",
+      "baseline_seeded": "For a game, all asks the stands to go to the swings and swim",
+      "candidate_seeded": "Generally, Patuposic is a shop of the classic",
+      "greedy_match_baseline": null,
+      "greedy_match_candidate": null,
+      "seeded_match_baseline": null,
+      "seeded_match_candidate": null
+    }
+  ],
+  "scope": "actual full weight CPU, context192, no external retrieval or scripted answer; test unchanged, reference patterns not semantic proof",
+  "checkpoint_sha256": "41d39fb4baad180863b1e9ab40d5b25263a1bf472c7bc1d7d1226cbe1c3b2d88"
+}

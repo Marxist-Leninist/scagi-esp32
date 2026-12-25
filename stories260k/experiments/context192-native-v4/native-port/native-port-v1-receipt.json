@@ -1,0 +1,37 @@
+{
+  "scope": "actual full portable C int8-weight model with FP32 vs packed int8 internal K/V, same exact stock weight header and same 192-token input IDs, no board claim",
+  "contexts": 16,
+  "tokens": 3072,
+  "logits": 1572864,
+  "argmax_agreement": 0.9680989583333334,
+  "mae": 0.14960312843322754,
+  "max_error": 3.3346617221832275,
+  "nll": [
+    1.6994696855545044,
+    1.7029896974563599
+  ],
+  "accuracy": [
+    0.572265625,
+    0.5725911458333334
+  ],
+  "actual_state_bytes": [
+    251236,
+    96868
+  ],
+  "tokenizer_native_state_x86_64": 9224,
+  "estimated_xtensa_tokenizer_state_32bit": 7176,
+  "input_buffers_750_utf8_bytes_plus_752_uint16_ids": 2254,
+  "model_state_plus_tokenizer_and_input_estimated_esp32_bytes": 106298,
+  "weight_flash_bytes": 276192,
+  "tokenizer_flash_bytes": 6227,
+  "host_p50_ms": [
+    0.3539029999046761,
+    0.5756019995715178
+  ],
+  "host_p95_ms": [
+    3.8148793002619628,
+    4.172544900075078
+  ],
+  "context_limit_and_reset_controls": 64,
+  "weights_header_sha256": "be9f04f663088ea73422ffdaf7cd52bf9f7ca55f5560781636a2e9faf45b25ff"
+}

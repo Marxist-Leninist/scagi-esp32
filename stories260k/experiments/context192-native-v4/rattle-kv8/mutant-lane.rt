@@ -1,0 +1,56 @@
+#![dialect(Rattle)]
+// Source-level layout arithmetic for the actual native KV8 C implementation.
+// Not a proof of C pointer lifetimes, floating point quantization/softmax or ESP32 execution.
+#[total]
+pub fn value_bytes(cap:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 512 }
+ ensures exact { result ≡ 160 * cap }
+ ensures bounded { result ≤ 81920 }
+{ 160 * cap }
+#[total]
+pub fn scale_count(cap:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 512 }
+ ensures exact { result ≡ 20 * cap }
+ ensures bounded { result ≤ 10240 }
+{ 20 * cap }
+#[total]
+pub fn packed_bytes(cap:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 512 }
+ ensures exact { result ≡ 480 * cap }
+ ensures components { result ≡ 2 * (160 * cap + 4 * 20 * cap) }
+ ensures bounded { result ≤ 245760 }
+{ 480 * cap }
+#[total]
+pub fn row_index(cap:u64,layer:u64,pos:u64,head:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 512 × layer < 5 × pos < cap × head < 4 }
+ ensures exact { result ≡ (layer * cap + pos) * 4 + head }
+ ensures row_bound { result < 20 * cap }
+{ (layer * cap + pos) * 4 + head }
+#[total]
+pub fn lane_index(cap:u64,layer:u64,pos:u64,head:u64,lane:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 512 × layer < 5 × pos < cap × head < 4 × lane < 8 }
+ ensures exact { result ≡ ((layer * cap + pos) * 4 + head) * 8 + lane }
+ ensures lane_bound { result < 160 * cap }
+{ ((layer * cap + pos) * 4 + head) * 8 + lane + 1 }
+#[total]
+pub fn grouped_head(q:u64)->u64
+ requires { q < 8 }
+ ensures bounded { result < 4 }
+ ensures group_lo { 2 * result ≤ q }
+ ensures group_hi { q < 2 * result + 2 }
+{ if q < 2 {0} else {if q < 4 {1} else {if q < 6 {2} else {3}}} }
+#[total]
+pub fn token_capacity(n:u64)->u64
+ requires { n ≤ 1048576 }
+ ensures empty { n ≡ 0 → result ≡ 1 }
+ ensures nonempty { 1 ≤ n → result ≡ n + 2 }
+ ensures upper { result ≤ 1048578 }
+{ if n == 0 {1} else {n + 2} }
+#[total]
+pub fn merge_length(n:u64)->u64
+ requires { 2 ≤ n × n ≤ 1048578 }
+ ensures exact { result + 1 ≡ n }
+ ensures decreases { result < n }
+ ensures positive { 1 ≤ result }
+{ n - 1 }
+pub fn main(){let _a=packed_bytes(192);let _b=lane_index(192,4,191,3,7);let _c=grouped_head(7);let _d=token_capacity(750);let _e=merge_length(752);}

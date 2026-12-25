@@ -1,0 +1,25 @@
+{
+  "lane_positions": 21012480,
+  "capacity_count": 512,
+  "deliberate_off_by_one_boundary_controls": 512,
+  "head_mapping_cases": 8,
+  "tokenizer_length_cases": 1048577,
+  "mutant_witnesses": {
+    "lane": [
+      192,
+      4,
+      191,
+      3,
+      7
+    ],
+    "group": 7,
+    "capacity": 750
+  },
+  "theorem": "source staged only, no Rattle compile/verdict",
+  "sha256": {
+    "mutant-head.rt": "010f7f5b6a673b0d96d22b6d36572b5b542df3d9d66b3c93a53df88818d30114",
+    "layout.rt": "1bf4ad78314dff60ff82a46403598aa771478743d973203ee3b0bc71cf107451",
+    "mutant-cap.rt": "39cf538f7398a9e038134d692a9683594d6589f60aaaaddf6f586fc77201465c",
+    "mutant-lane.rt": "141fa0ec5b6dff10337722407cd5ee303a0d4d6d10a420a0a5aa599da863413d"
+  }
+}

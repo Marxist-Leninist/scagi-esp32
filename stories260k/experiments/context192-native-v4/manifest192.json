@@ -1,0 +1,280 @@
+{
+  "pins": [
+    {
+      "file": "new-every-1000.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1000&length=100",
+      "sha256": "a8403e2a970ff0f0e8bdcb35d90421775498b9fbe61bf0b29e1c96fb71c83b8b",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1100.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1100&length=100",
+      "sha256": "74f3a17822f99d02a0d553cec47c5586f8c54042fe554c7518bcaefbbcb013e4",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1200.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1200&length=100",
+      "sha256": "1bf40ee60851c1e2fcfb64a822299927e90dbb2e551b9f6a3e3aaba9f42ea679",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1300.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1300&length=100",
+      "sha256": "ced320564355548d53987cac6875db45a161a2ec3f3a34186f1024153e483658",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1400.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1400&length=100",
+      "sha256": "ec78491a52581b9914791effe5bbe20045207ef7912f532c59e81f2862078360",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1500.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1500&length=100",
+      "sha256": "8022501cf0405d8d52b0e7efa7dec325fee9c85868cb8764187d3ba89efc6fc1",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1600.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1600&length=100",
+      "sha256": "7909f849af772304b6f41123deed7e65182fb14d7a566a99076506809eee515c",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1700.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1700&length=100",
+      "sha256": "4c7cc8239c89217c16af02b6241cb9775010bb5e0ad96351afc16829eadae8e7",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1800.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1800&length=100",
+      "sha256": "0bc7bb552f35f576ad023f9a13b195c4b36c5a365c6f3b54cad76ab3b0efa324",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-1900.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=1900&length=100",
+      "sha256": "280505e7f324647ccf9b78cbbae64f9f440fe205ae03e5cdedf5064039894ec7",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-2000.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=2000&length=100",
+      "sha256": "ba46d5f433bc4ffa8f00fd6277e9d8cfc0b64cc08bf592bbeff836664d744b34",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-every-2100.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=2100&length=100",
+      "sha256": "403d3440081afa1e4b1c4f8a3ea5694093995bbb6533328234e4100ac445c5dd",
+      "n": 100,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "fresh-every-test-100.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=test_sft&offset=100&length=100",
+      "sha256": "9517befe41609c322e76931236fbee91e6f3160efdfcc9f54fe152fa217baaab",
+      "n": 19,
+      "revision": "14f543216b9ba42b6b951dc5bd199460d193b162"
+    },
+    {
+      "file": "new-dolly-250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=250&length=100",
+      "sha256": "dcce0bdec74415fb7092d8453369f660995d3ad1c36ddedfbfea69cb3b15c369",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-1250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=1250&length=100",
+      "sha256": "0cefc5c6581a653cd1d51d6fc1cd99819d053f4be7a0fe71e9677a746577de3f",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-2250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=2250&length=100",
+      "sha256": "87d16f827f539dcdf2530176aab3239be2668f4bf1e97428b9ad20543fd9a407",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-3250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=3250&length=100",
+      "sha256": "44b8e9f8d49a4208d20fdf998ea8e7c740478f14ea32f21591e563781c294a87",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-4250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=4250&length=100",
+      "sha256": "01ec537f005ddd0e0b94c235cb69f1bdabfeaf657e62dda3ff0c8f188d552cd5",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-5250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=5250&length=100",
+      "sha256": "651271efd5ffa66f944d015e065136239d5bef28790625cffe8889e44d939c30",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-6250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=6250&length=100",
+      "sha256": "082e4ad7d360deed3c669bba00ffa485e85b5ef2465c59301d4677217863c140",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-7250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=7250&length=100",
+      "sha256": "cc4bb777c55f5b407759b0270bc61cc72de0eaa1e8a0f70835f681b9020e4347",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-8250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=8250&length=100",
+      "sha256": "c1bd019eb3bb2f85355fd27a3f8bc0488520c6fbee64f8d510563d8be7c41f1d",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-9250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=9250&length=100",
+      "sha256": "2ecd7030abb994e530dfa184fa01d0625a1ca8fb3e8045a7b7b8a08bbda76ec1",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-10250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=10250&length=100",
+      "sha256": "0639747f8c641ae758e6e6593e36f8bb25591f9cc1bcd6f3f26c53b52f236e70",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-11250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=11250&length=100",
+      "sha256": "3ab5bc047fcd537d02a76d4151d8296a45e060cb6fc185a51e4b0150548d911e",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-12250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=12250&length=100",
+      "sha256": "bd5f09575c923c7b85e4e07aa3ba268f5c421d39963cc4e1685aded87693957f",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-13250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=13250&length=100",
+      "sha256": "e12c803da9e7e06ceef959a6fc1bf6aaabe186660d0c0afc8e0c132398def7d5",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    },
+    {
+      "file": "new-dolly-14250.json",
+      "url": "https://datasets-server.huggingface.co/rows?dataset=databricks%2Fdatabricks-dolly-15k&config=default&split=train&offset=14250&length=100",
+      "sha256": "f4211720ed66937e4ae2e28797739ed0ea05bc2c4bcdeb9541221912b0aea58a",
+      "n": 100,
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a"
+    }
+  ],
+  "disjoint_document_sha256": {
+    "train": "ba9fcfd5fe856e169a861bbfd6a4c951e7bda78c845c1382f984b3897f260e44",
+    "dev": "9e17556f2763589bbf23e83b14825f279965b3bee83a28c725da027def1f0982",
+    "test": "79f3d6117c68d88a6529ed0f71d7944a496b95ddeccc7e4b147cc112466425ae"
+  },
+  "split_doc_counts": {
+    "train": 2125,
+    "dev": 274,
+    "test": 303
+  },
+  "counts": {
+    "train": {
+      "multi": {
+        "examples": 576,
+        "positions": 42501,
+        "doc_count": 530,
+        "max_tokens": 192
+      },
+      "direct": {
+        "examples": 326,
+        "positions": 19390,
+        "doc_count": 326,
+        "max_tokens": 192
+      },
+      "single": {
+        "examples": 973,
+        "positions": 17514,
+        "doc_count": 973,
+        "max_tokens": 35
+      }
+    },
+    "dev": {
+      "multi": {
+        "examples": 64,
+        "positions": 4649,
+        "doc_count": 61,
+        "max_tokens": 192
+      },
+      "direct": {
+        "examples": 42,
+        "positions": 2289,
+        "doc_count": 42,
+        "max_tokens": 190
+      },
+      "single": {
+        "examples": 106,
+        "positions": 1908,
+        "doc_count": 106,
+        "max_tokens": 35
+      }
+    },
+    "test": {
+      "multi": {
+        "examples": 95,
+        "positions": 6776,
+        "doc_count": 83,
+        "max_tokens": 192
+      },
+      "direct": {
+        "examples": 46,
+        "positions": 2816,
+        "doc_count": 46,
+        "max_tokens": 191
+      },
+      "single": {
+        "examples": 140,
+        "positions": 2520,
+        "doc_count": 140,
+        "max_tokens": 35
+      }
+    }
+  },
+  "skip": {
+    "multi_length_or_boundary": 2694,
+    "direct_length_or_boundary": 733,
+    "duplicate_dolly": 17
+  },
+  "prompt_sha256": "7bc41336421c0c555515db9ee8754c6dfc40deb65ca031f5a0820810069012e7",
+  "selection": "balanced mean of direct and multi dev unweighted answer NLL; no test selection; first 8 answer targets double training weight, all actual assistant text/EOS included",
+  "scope": "context192 true native model all float weights, one CPU; packed int8 KV separate qualified reference; no external memory or context answer insertion"
+}

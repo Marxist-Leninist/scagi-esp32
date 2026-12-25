@@ -1,0 +1,98 @@
+[
+  [
+    "What is the largest planet in our solar system?",
+    "jupiter"
+  ],
+  [
+    "If I have 9 pencils and lose 4, how many remain?",
+    "5|five"
+  ],
+  [
+    "Which instrument has black and white keys?",
+    "piano"
+  ],
+  [
+    "At sea level, what temperature does water freeze at in Celsius?",
+    "0|zero"
+  ],
+  [
+    "Which organ pumps blood around the body?",
+    "heart"
+  ],
+  [
+    "What is the opposite of north?",
+    "south"
+  ],
+  [
+    "What do silkworms produce?",
+    "silk"
+  ],
+  [
+    "How many legs does a spider have?",
+    "8|eight"
+  ],
+  [
+    "Name the capital city of Italy.",
+    "rome"
+  ],
+  [
+    "What is a baby dog called?",
+    "puppy"
+  ],
+  [
+    "I put a purple scarf inside a wooden chest. What colour is the scarf?",
+    "purple"
+  ],
+  [
+    "The package is addressed to Imani. Who is the recipient?",
+    "imani"
+  ],
+  [
+    "You have not been told the package weight. How heavy is it?",
+    "unknown|not know|not told|cannot|can.t"
+  ],
+  [
+    "My favourite number is 83. What number did I say?",
+    "83"
+  ],
+  [
+    "User: My neighbour goes by Zuri.\nAssistant: Thanks for telling me.\nUser: What name does my neighbour use?",
+    "zuri"
+  ],
+  [
+    "User: The meeting is on Thursday.\nAssistant: I have noted that.\nUser: Which day is the meeting?",
+    "thursday"
+  ],
+  [
+    "User: Here is a red mug and a yellow plate.\nAssistant: I see.\nUser: What colour is the plate?",
+    "yellow"
+  ],
+  [
+    "User: I have named my puppy Orion.\nAssistant: Orion is a lovely name.\nUser: What is my puppy called?",
+    "orion"
+  ],
+  [
+    "User: I placed the spare key behind the clock.\nAssistant: Understood.\nUser: Where did I put the spare key?",
+    "behind the clock"
+  ],
+  [
+    "User: I am putting the blue notebook under the chair.\nAssistant: Okay.\nUser: Where is the blue notebook?",
+    "under the chair"
+  ],
+  [
+    "User: I am putting the blue notebook on the shelf.\nAssistant: Okay.\nUser: Where is the blue notebook?",
+    "on the shelf"
+  ],
+  [
+    "User: My coworker brought an umbrella today.\nAssistant: That is useful.\nUser: What is the coworker\u2019s favourite song?",
+    "unknown|not know|not told|cannot|can.t"
+  ],
+  [
+    "Explain one simple way to stay organised.",
+    ""
+  ],
+  [
+    "Please answer in two sentences: how can I welcome a new classmate?",
+    ""
+  ]
+]
