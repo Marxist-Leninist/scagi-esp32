@@ -16,18 +16,18 @@
 
 ## Pure Rattle ESP32-2432S028R Hardware Emulator (`emulator/`)
 
-Calibrated directly against Lukas Wesemann's physical ESP32-2432S028R ("CYD") Christmas demo video (`16.6–17.0 tok/s` for 260K INT8 with Wi-Fi promiscuous + ILI9341 TFT): our Rattle emulator predicts **`16.84 tok/s`** (< 1% calibration error) using shared I+D 80 MHz QIO SPI Flash (`400` Xtensa LX6 cycles / 32-byte XIP miss = `19.2 MB/s`), real LX6 single-precision FPU MAC cycle costs, `2.0 ms` ILI9341 40 MHz SPI bubble redraws, and `15%` Wi-Fi promiscuous IRQ jitter.
+Tuned/calibrated to Lukas Wesemann's reported ESP32-2432S028R ("CYD") Christmas demo throughput (`16.6–17.0 tok/s` for 260K INT8 with Wi-Fi promiscuous + ILI9341 TFT): this **`16.84 tok/s`** figure is a calibration anchor (not independent physical hardware validation), using shared I+D 80 MHz QIO SPI Flash (`400` Xtensa LX6 cycles / 32-byte XIP miss = `19.2 MB/s`), real LX6 single-precision FPU MAC cycle costs, `2.0 ms` ILI9341 40 MHz SPI bubble redraws, and `15%` Wi-Fi promiscuous IRQ jitter.
 
 | Real Flash Binary | Real 328 KiB DRAM (Wi-Fi ON) | 32 KiB XIP Hit % | Flash Stall / tok | Emulated 1-Core | Emulated Dual-Core | English Speed (`r50k` 3.27 B/tok) | Parity Through XIP Cache |
 |---|---|---:|---:|---:|---:|---:|---|
-| *Calibration: Lukas 260K INT8* | *Reference (~64 KiB)* | *96.88%* | *13.87 ms* | ***16.84 tok/s*** *(vs 16.6–17.0 physical)* | *22.77 tok/s* | *~41 ch/s (1-core SP512)* | *Calibrated* |
-| **ScAGI-Turbo-O1-473K (NEW)** | **PASS (+105 KiB free, 3 KiB O(1))** | 96.87% | 14.17 ms | **11.01 tok/s** | **16.34 tok/s** | **53.4 ch/s** *(1.3× Lukas!)* | **4/4 (`8.82e-6`)** |
+| *Calibration: Lukas 260K INT8* | *Reference (~64 KiB)* | *96.88%* | *13.87 ms* | ***16.84 tok/s*** *(tuned anchor)* | *22.92 tok/s* | *est. 41.3 (1c) / 56.1 (2c) ch/s (SP512)* | *Tuned Anchor* |
+| **ScAGI-Turbo-O1-473K (NEW)** | **PASS (+105 KiB free, 3 KiB O(1))** | 96.87% | 14.17 ms | **11.01 tok/s** | **16.34 tok/s** | **est. 36.0 (1c) / 53.4 (2c) ch/s** *(matched 0.87×/0.95×)* | **4/4 (`8.82e-6`)** |
 | **ScAGI-Dyadic-2.4M v3** | **PASS (+91 KiB free, 9 KiB O(1))** | 96.86% | 72.16 ms | 2.18 tok/s | **3.28 tok/s** | **10.7 ch/s** | **4/4 (`1.00e-5`)** |
 | **ScAGI-TS-7.4M v3 (Q3_0)** | **PASS @ `ctx=32` (+28 KiB)** *(naive `ctx=64` OOMs `-36,864 B`!)* | 96.87% | 144.40 ms | 0.72 tok/s | **1.07 tok/s** | **3.5 ch/s** | **4/4 (`1.00e-5`)** |
 | **ScAGI-TS-2.1M (Q4_0)** | **PASS @ `ctx=64` (+36 KiB)** *(naive `ctx=128` OOMs `-28,672 B`!)* | 96.86% | 59.35 ms | 2.53 tok/s | **3.78 tok/s** | **12.4 ch/s** | **4/4 (`7.63e-6`)** |
 | **ScAGI-Counts v3 (0-Matmul)** | **PASS (+102 KiB free, <2 KiB)** | 99.66% | 0.90 ms | 369.5 tok/s | **385.0 tok/s** | **1,259 ch/s** | **4/4 (`1.44e-5`)** |
 
-> **Hardware Honesty Statement:** All model weights, held-out Pure TinyStories & Everyday Conversations evaluations, 5-way parity checks (`PyTorch == Pure Rattle Native == Pure Rattle HW Emulator == C11 == Browser JS`), and formal Rattle proofs (`9/9` negative mutants rejected) are measured and reproducible. All ESP32-2432S028R speeds, XIP cache hit/miss stats, and LiPo runtimes above are **Pure Rattle hardware-emulator measurements** (`benchmarks/hw_emu_scorecard.json`), **NOT physical ESP32 board timings**, until flashed on real hardware.
+> **Hardware Honesty Statement:** All model weights, held-out Pure TinyStories & Everyday Conversations evaluations, 5-way parity checks (`PyTorch == Pure Rattle Native == Pure Rattle HW Emulator == C11 == Browser JS`), and formal Rattle proofs (`9/9` negative mutants rejected) are measured and reproducible. All ESP32-2432S028R speeds, XIP cache hit/miss stats, cross-tokenizer chars/s estimates, and LiPo runtimes above are **Pure Rattle hardware-emulator estimates** (`benchmarks/hw_emu_scorecard.json`) anchored to Lukas's reported `16.6–17.0 tok/s` — **NOT independent physical board measurements**. DRAM figures count raw KV/state payloads before per-group scale/allocator/IDF overhead (e.g. a full `ctx=64` INT4 state with runtime overhead can exceed 200 KiB, so physical ESP32 fit for `TS-7.4M` is not established until flashed on hardware, whereas `O(1)` 3 KiB/9 KiB Dyadic models retain large headroom).
 
 ---
 
