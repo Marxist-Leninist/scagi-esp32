@@ -1,0 +1,24 @@
+{
+  "seed": 20261225,
+  "steps": 800,
+  "train_lines": 308,
+  "dev_lines": 76,
+  "parameters": 2732,
+  "before": {
+    "n": 2140,
+    "nll": 3.7885305657565036,
+    "accuracy": 0.04392523364485981
+  },
+  "float_dev": {
+    "n": 2140,
+    "nll": 0.2569159915641003,
+    "accuracy": 0.8990654205607477
+  },
+  "quantized_dev": {
+    "n": 2140,
+    "nll": 0.2573953788773638,
+    "accuracy": 0.8990654205607477
+  },
+  "corpus_sha256": "8ac508b38a3f7a58b2c77bd6789fad67b797d15f34774ee555d03d16a2cab537",
+  "weights_sha256": "f31e02f99cc47c2f3bfaa54916da7e02f06eacec4d10f78842e60fc4169ca605"
+}
