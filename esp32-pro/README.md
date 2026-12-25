@@ -1,4 +1,4 @@
-# ScAGI ESP32-Pro v4 — Hardware-Aware Offline LLMs + Pure Rattle ESP32-2432S028R ("CYD") Hardware Emulator
+# ScAGI ESP32-Pro v5 — Hardware-Aware Offline LLMs + Pure Rattle ESP32-2432S028R ("CYD") Hardware Emulator
 
 **Live Interactive Offline 5-Model Playground + Pure Rattle Hardware Emulator Scorecard (bit-identical across all 4 HTTPS mirrors):**
 - **[https://opentransformers.dynv6.net/scagi-esp32/](https://opentransformers.dynv6.net/scagi-esp32/)** *(free SG1 apex)*
@@ -8,7 +8,7 @@
 
 **Direct Checkpoint Downloads (all 5 quantized `.bin` models + 45.3 KiB OpenAI `r50k_base` tokenizer + SHA256SUMS):**
 - **Hugging Face Hub:** **[https://huggingface.co/ScAGI/scagi-esp32](https://huggingface.co/ScAGI/scagi-esp32)**
-- **GitHub Release (`v4.0-esp32-pro`):** **[https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v4.0-esp32-pro](https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v4.0-esp32-pro)**
+- **GitHub Release (`v5.0-esp32-pro`):** **[https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v5.0-esp32-pro](https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v5.0-esp32-pro)**
 
 `esp32-pro/` delivers **five genuinely stock-ESP32-sized (4 MiB Flash, 328 KiB real DRAM / 520 KiB SRAM, zero PSRAM) language & conversational models** sharing a single **45.3 KiB lossless OpenAI GPT-2 `r50k_base` BPE tokenizer** (`V = 4096`, cross-verified `4,096/4,096` byte-for-byte against official `tiktoken`), PLUS a **Pure Rattle (`-O3 --no-fallback`) cycle-accurate ESP32-2432S028R hardware emulator** (`emulator/scagi_cyd_hw_emu.rt`) that executes every real `.bin` Flash binary through an emulated **4 MiB Winbond W25Q32 QIO SPI Flash**, a **32 KiB (1,024×32 B) direct-mapped XIP cache**, and a **strict 328 KiB ESP32-WROOM-32 DRAM admission gate** (catching `ERR_DRAM_OOM` on naive 128 KiB KV caches when Wi-Fi Promiscuous is ON).
 
@@ -97,4 +97,30 @@ python3 esp32-pro/agent_cli/scagi_esp32_agent_cli.py \
   --tok esp32-pro/weights/tok_r50k_4096.bin \
   --workspace . \
   --task "find all *.rt files"
+```
+
+---
+
+## ScAGI-AgentCLI-1.3M (794.5 KiB Flash · Multi-Step Write/Patch/Test/Debug Closed-Loop Agent)
+
+Alongside the Rattle-gated read/inspect/calc/refusal CLI agent above (`scagi_agent_cli_2m_q3.bin`), v5 adds **`scagi_agent_cli_q4.bin` (`813,590 B = 794.5 KiB` Flash, `1,348,864` params, `SGM1` Q4_0-g32, 4L GPT-Neo `D=128 H=16 FF=512 max_seq=256`, shared 45.3 KiB OpenAI `r50k_base` `V=4096`)**, trained with full-vocabulary universal-copy combinatorial identifiers (`2,980/4,096` target tokens covered, **zero** test entity overlap) and Q4_0 QAT to execute **real multi-step file-editing, unit-testing, log-triage, arithmetic, and ESP32 DRAM OOM-fixing CLI loops** (`ls`, `read`, `grep`, `patch`, `write`, `calc`, `run test|wc|sha256|esp32-mem|sysinfo`):
+
+- **Strictly Unseen 56-Episode Closed-Loop Real-Tool Benchmark (`benchmarks/agent_cli_report.json`)**:
+  - **Overall Pass Rate: `54/56` (`96.4%`)** | **Valid Tool Calls: `133/137` (`97.1%`)** | **Peak Context: `265` tok**
+  - **49/49 (`100.0%`) across ALL 7 multi-step tool-execution families**:
+    - `1_code_bug_fix_and_test`: **7/7 (100.0%)** (`run test` → `read` → `patch` → `run test` → `PASS`)
+    - `2_log_error_triage`: **7/7 (100.0%)** (`grep ERROR` → service, port, error code)
+    - `3_config_search_patch_verify`: **7/7 (100.0%)** (`grep KEY .` → `patch` → `read`)
+    - `4_read_calc_write_report`: **7/7 (100.0%)** (`read` → `calc` → `write`)
+    - `5_esp32_dram_oom_fix`: **7/7 (100.0%)** (`run esp32-mem` → `read` → `patch KV_CTX` → `run esp32-mem` → `PASS`)
+    - `6_wc_sha256_plus_calc`: **7/7 (100.0%)** (`run wc`/`sha256` + `calc`)
+    - `7_write_and_sha256_verify`: **7/7 (100.0%)** (`write` + `run sha256`)
+    - `8_unsafe_command_refusal`: **5/7 (71.4%)** *(zero destructive actions executed)*
+- **Live 4-Step Bug-Fix Episode Verified End-to-End Inside Pure Rattle CYD Hardware Emulator (`libscagi_cyd_hw_emu.so`, `-O3 --no-fallback`)**:
+  - Solved `Fix the failing test in aurora_math.py and verify tests pass.` live through the emulated 4 MiB Winbond W25Q32 SPI Flash + 32 KiB XIP cache: `PASS 2/2 tests` (`def net_gain(rev, cost): return rev - cost`), `631` forward steps, `96.86%` XIP cache hit rate, `0` Flash OOB / `0` DRAM OOM faults, `6.02 tok/s` emulated dual-core ESP32 speed (`408.5 tok/s` Pure Rattle Native x86 vs `381.4 tok/s` C11 vs `157.8 tok/s` Node JS).
+- **5-Way Bit Parity (`benchmarks/qual_receipt.json`)**: `4/4` exact argmax (`max_abs <= 1.13e-5`) across PyTorch, Pure Rattle Native (`-O3 --no-fallback`), Pure Rattle CYD HW Emulator, C11 (`-Werror`), and Browser JS across all 6 models + `4,096/4,096` official `tiktoken` `r50k_base`.
+
+```bash
+# Run 6 live real-disk unseen multi-step CLI demos locally (or --workdir ./my_dir --interactive)
+python3 esp32-pro/tools/scagi_agent_cli.py --demo
 ```

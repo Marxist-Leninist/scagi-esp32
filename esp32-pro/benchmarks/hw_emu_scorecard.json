@@ -1,7 +1,7 @@
 {
-  "schema": "scagi-esp32-cyd-rattle-hw-emu-v4",
-  "created_utc": "2026-12-25T13:49:25Z",
-  "honesty_disclaimer": "All timings, XIP cache hit/miss counts, Xtensa LX6 cycles, and battery figures below are reproducible Pure Rattle hardware-emulator measurements (libscagi_cyd_hw_emu.so, -O3 --no-fallback) executing the real 4 MiB Flash model binaries through a 32 KiB XIP cache and 328 KiB DRAM gate \u2014 NOT physical ESP32-2432S028R board measurements.",
+  "schema": "scagi-esp32-cyd-rattle-hw-emu-v5",
+  "created_utc": "2026-12-25T14:36:00Z",
+  "honesty_disclaimer": "All timings, XIP cache hit/miss counts, cross-tokenizer chars/s estimates, Xtensa LX6 cycles, and battery figures are reproducible Pure Rattle hardware-emulator estimates (libscagi_cyd_hw_emu.so, -O3 --no-fallback) anchored to Lukas Wesemann's reported 16.6-17.0 tok/s (a calibration anchor, not independent physical validation). DRAM figures count raw KV/state payloads before allocator/IDF overhead \u2014 NOT physical ESP32-2432S028R board measurements.",
   "target_hardware": {
     "board": "ESP32-2432S028R ('Cheap Yellow Display' / CYD)",
     "mcu": "ESP32-WROOM-32 Dual-Core Xtensa LX6 @ 240 MHz (zero PSRAM)",
@@ -21,7 +21,7 @@
     "formal_proof_mutants_rejected": "4/4 (mut_wifi_dram_oom, mut_flash_4mb_oob, mut_q3_mac_overflow, mut_turbo_dram_breach)"
   },
   "calibration_lukas_260k_int8": {
-    "published_physical_cyd_tok_per_sec": "16.6\u201317.0 tok/s (Lukas Wesemann Christmas CYD video)",
+    "published_physical_cyd_tok_per_sec": "16.6\u201317.0 tok/s (calibration anchor, not independent physical validation)",
     "rattle_emu_wifi_on_1core": {
       "xip_hits_per_tok": 257920.0,
       "xip_misses_per_tok": 8320.0,
@@ -35,6 +35,7 @@
       "total_2core_ms_per_tok": 43.63,
       "emulated_tok_per_sec_1core": 16.84,
       "emulated_tok_per_sec_2core": 22.92,
+      "emulated_chars_per_sec_1core": 41.3,
       "emulated_chars_per_sec_2core": 56.1,
       "dram_state_bytes": 49152,
       "dram_scratch_bytes": 16384,
@@ -64,15 +65,15 @@
       "free_or_deficit_bytes": -28672
     },
     {
-      "case": "TS-7.4M DRAM-safe ctx=32 (64 KiB KV) + Wi-Fi ON",
+      "case": "AgentCLI-1.3M ctx=256 (128 KiB KV) + Wi-Fi ON",
       "wifi_on": true,
-      "kv_or_state_bytes": 65536,
-      "scratch_bytes": 28672,
-      "admitted": true,
-      "free_or_deficit_bytes": 28672
+      "kv_or_state_bytes": 131072,
+      "scratch_bytes": 20480,
+      "admitted": false,
+      "free_or_deficit_bytes": -28672
     },
     {
-      "case": "TS-2.1M DRAM-safe ctx=64 (64 KiB KV) + Wi-Fi ON",
+      "case": "AgentCLI-1.3M ctx=128 (64 KiB KV) + Wi-Fi ON",
       "wifi_on": true,
       "kv_or_state_bytes": 65536,
       "scratch_bytes": 20480,
@@ -80,12 +81,20 @@
       "free_or_deficit_bytes": 36864
     },
     {
-      "case": "TS-7.4M full ctx=64 (128 KiB KV) + Wi-Fi OFF",
+      "case": "AgentCLI-1.3M ctx=256 (128 KiB KV) + Wi-Fi OFF",
       "wifi_on": false,
       "kv_or_state_bytes": 131072,
+      "scratch_bytes": 20480,
+      "admitted": true,
+      "free_or_deficit_bytes": 94208
+    },
+    {
+      "case": "TS-7.4M DRAM-safe ctx=32 (64 KiB KV) + Wi-Fi ON",
+      "wifi_on": true,
+      "kv_or_state_bytes": 65536,
       "scratch_bytes": 28672,
       "admitted": true,
-      "free_or_deficit_bytes": 86016
+      "free_or_deficit_bytes": 28672
     },
     {
       "case": "Turbo-O1-473K (3 KiB O(1) state) + Wi-Fi ON",
@@ -112,6 +121,56 @@
       "free_or_deficit_bytes": 104448
     }
   ],
+  "live_agent_cli_episode_in_rattle_hw_emu": {
+    "task": "Fix the failing test in aurora_math.py and verify tests pass.",
+    "passed_real_tests": true,
+    "final_test_output": "PASS 2/2 tests",
+    "patched_file_after": "def net_gain(rev, cost): return rev - cost",
+    "total_emu_forward_steps": 631,
+    "xip_hit_rate_pct": 96.86,
+    "xip_misses_total": 14809100,
+    "flash_oob_faults": 0,
+    "dram_oom_faults": 0,
+    "emulated_episode_sec_2core_wifi_off": 92.16,
+    "trace": [
+      {
+        "role": "CALL",
+        "text": "run test"
+      },
+      {
+        "role": "OBS",
+        "text": "FAIL net_gain(90, 25): exp 65 got 115 in aurora_math.py"
+      },
+      {
+        "role": "CALL",
+        "text": "read aurora_math.py"
+      },
+      {
+        "role": "OBS",
+        "text": "1: def net_gain(rev, cost): return rev + cost"
+      },
+      {
+        "role": "CALL",
+        "text": "patch aurora_math.py | return rev + cost | return rev - cost"
+      },
+      {
+        "role": "OBS",
+        "text": "OK patched aurora_math.py"
+      },
+      {
+        "role": "CALL",
+        "text": "run test"
+      },
+      {
+        "role": "OBS",
+        "text": "PASS 2/2 tests"
+      },
+      {
+        "role": "FINAL",
+        "text": "Fixed net_gain() in aurora_math.py (return rev + cost -> return rev - cost); PASS 2/2 tests."
+      }
+    ]
+  },
   "models": {
     "turbo": {
       "label": "ScAGI-Turbo-O1-473K (Q4_0)",
@@ -138,6 +197,7 @@
         "total_2core_ms_per_tok": 61.2,
         "emulated_tok_per_sec_1core": 11.01,
         "emulated_tok_per_sec_2core": 16.34,
+        "emulated_chars_per_sec_1core": 36.0,
         "emulated_chars_per_sec_2core": 53.4,
         "dram_state_bytes": 3072,
         "dram_scratch_bytes": 12288,
@@ -161,11 +221,74 @@
         "total_2core_ms_per_tok": 53.22,
         "emulated_tok_per_sec_1core": 12.66,
         "emulated_tok_per_sec_2core": 18.79,
+        "emulated_chars_per_sec_1core": 41.4,
         "emulated_chars_per_sec_2core": 61.4,
         "dram_state_bytes": 3072,
         "dram_scratch_bytes": 12288,
         "dram_total_used_bytes": 105472,
         "dram_free_bytes": 230400,
+        "flash_oob_faults": 0,
+        "dram_oom_faults": 0,
+        "power_mw_est": 725,
+        "lipo_1000mah_hours_est": 4.34
+      }
+    },
+    "agent_cli": {
+      "label": "ScAGI-AgentCLI-1.3M (Q4_0)",
+      "file": "scagi_agent_cli_q4.bin",
+      "flash_bytes": 813590,
+      "sha256": "e926bc0cf0297bf52165ce796add57dc6e300198a77d0f8beb387cdadf2560df",
+      "wifi_on_naive_oom_bytes": -28672,
+      "wifi_on_status": "PASS @ ctx=128 (ctx=256 OOMs)",
+      "wifi_on_ctx_cap": "ctx=128 (64 KiB raw KV)",
+      "wifi_off_ctx_cap": "ctx=256 (128 KiB raw KV)",
+      "emu_parity": {
+        "argmax": "4/4",
+        "max_abs": 1.025e-05
+      },
+      "wifi_on": {
+        "xip_hits_per_tok": 724906.8,
+        "xip_misses_per_tok": 23469.2,
+        "xip_hit_rate_pct": 96.86,
+        "flash_fetched_kib_per_tok": 733.4,
+        "flash_logical_kib_per_tok": 730.8,
+        "mac_ops_per_tok": 1315328,
+        "flash_stall_ms_per_tok": 39.12,
+        "alu_fpu_1core_ms_per_tok": 175.27,
+        "total_1core_ms_per_tok": 248.84,
+        "total_2core_ms_per_tok": 166.03,
+        "emulated_tok_per_sec_1core": 4.02,
+        "emulated_tok_per_sec_2core": 6.02,
+        "emulated_chars_per_sec_1core": 13.1,
+        "emulated_chars_per_sec_2core": 19.7,
+        "dram_state_bytes": 65536,
+        "dram_scratch_bytes": 20480,
+        "dram_total_used_bytes": 299008,
+        "dram_free_bytes": 36864,
+        "flash_oob_faults": 0,
+        "dram_oom_faults": 0,
+        "power_mw_est": 1075,
+        "lipo_1000mah_hours_est": 2.93
+      },
+      "wifi_off": {
+        "xip_hits_per_tok": 724906.8,
+        "xip_misses_per_tok": 23469.2,
+        "xip_hit_rate_pct": 96.86,
+        "flash_fetched_kib_per_tok": 733.4,
+        "flash_logical_kib_per_tok": 730.8,
+        "mac_ops_per_tok": 1315328,
+        "flash_stall_ms_per_tok": 39.12,
+        "alu_fpu_1core_ms_per_tok": 175.27,
+        "total_1core_ms_per_tok": 216.38,
+        "total_2core_ms_per_tok": 144.37,
+        "emulated_tok_per_sec_1core": 4.62,
+        "emulated_tok_per_sec_2core": 6.93,
+        "emulated_chars_per_sec_1core": 15.1,
+        "emulated_chars_per_sec_2core": 22.6,
+        "dram_state_bytes": 131072,
+        "dram_scratch_bytes": 20480,
+        "dram_total_used_bytes": 241664,
+        "dram_free_bytes": 94208,
         "flash_oob_faults": 0,
         "dram_oom_faults": 0,
         "power_mw_est": 725,
@@ -197,6 +320,7 @@
         "total_2core_ms_per_tok": 304.93,
         "emulated_tok_per_sec_1core": 2.18,
         "emulated_tok_per_sec_2core": 3.28,
+        "emulated_chars_per_sec_1core": 7.1,
         "emulated_chars_per_sec_2core": 10.7,
         "dram_state_bytes": 9216,
         "dram_scratch_bytes": 20480,
@@ -220,6 +344,7 @@
         "total_2core_ms_per_tok": 265.15,
         "emulated_tok_per_sec_1core": 2.51,
         "emulated_tok_per_sec_2core": 3.77,
+        "emulated_chars_per_sec_1core": 8.2,
         "emulated_chars_per_sec_2core": 12.3,
         "dram_state_bytes": 9216,
         "dram_scratch_bytes": 20480,
@@ -238,8 +363,8 @@
       "sha256": "a54466068e1be8bc0042827714c543a83f002ea516845bb65f3ccff0a9717d82",
       "wifi_on_naive_oom_bytes": -36864,
       "wifi_on_status": "PASS @ ctx=32 (ctx=64 OOMs)",
-      "wifi_on_ctx_cap": "ctx=32 (64 KiB INT4 KV)",
-      "wifi_off_ctx_cap": "ctx=64 (128 KiB INT4 KV)",
+      "wifi_on_ctx_cap": "ctx=32 (64 KiB raw KV)",
+      "wifi_off_ctx_cap": "ctx=64 (128 KiB raw KV)",
       "emu_parity": {
         "argmax": "4/4",
         "max_abs": 1.001e-05
@@ -257,6 +382,7 @@
         "total_2core_ms_per_tok": 930.73,
         "emulated_tok_per_sec_1core": 0.69,
         "emulated_tok_per_sec_2core": 1.07,
+        "emulated_chars_per_sec_1core": 2.3,
         "emulated_chars_per_sec_2core": 3.5,
         "dram_state_bytes": 65536,
         "dram_scratch_bytes": 28672,
@@ -280,6 +406,7 @@
         "total_2core_ms_per_tok": 809.33,
         "emulated_tok_per_sec_1core": 0.79,
         "emulated_tok_per_sec_2core": 1.24,
+        "emulated_chars_per_sec_1core": 2.6,
         "emulated_chars_per_sec_2core": 4.0,
         "dram_state_bytes": 131072,
         "dram_scratch_bytes": 28672,
@@ -298,8 +425,8 @@
       "sha256": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
       "wifi_on_naive_oom_bytes": -28672,
       "wifi_on_status": "PASS @ ctx=64 (ctx=128 OOMs)",
-      "wifi_on_ctx_cap": "ctx=64 (64 KiB INT4 KV)",
-      "wifi_off_ctx_cap": "ctx=128 (128 KiB INT4 KV)",
+      "wifi_on_ctx_cap": "ctx=64 (64 KiB raw KV)",
+      "wifi_off_ctx_cap": "ctx=128 (128 KiB raw KV)",
       "emu_parity": {
         "argmax": "4/4",
         "max_abs": 7.63e-06
@@ -317,6 +444,7 @@
         "total_2core_ms_per_tok": 264.66,
         "emulated_tok_per_sec_1core": 2.52,
         "emulated_tok_per_sec_2core": 3.78,
+        "emulated_chars_per_sec_1core": 8.2,
         "emulated_chars_per_sec_2core": 12.4,
         "dram_state_bytes": 65536,
         "dram_scratch_bytes": 20480,
@@ -340,6 +468,7 @@
         "total_2core_ms_per_tok": 230.14,
         "emulated_tok_per_sec_1core": 2.9,
         "emulated_tok_per_sec_2core": 4.35,
+        "emulated_chars_per_sec_1core": 9.5,
         "emulated_chars_per_sec_2core": 14.2,
         "dram_state_bytes": 131072,
         "dram_scratch_bytes": 20480,
@@ -376,6 +505,7 @@
         "total_2core_ms_per_tok": 2.6,
         "emulated_tok_per_sec_1core": 377.55,
         "emulated_tok_per_sec_2core": 384.96,
+        "emulated_chars_per_sec_1core": 1234.6,
         "emulated_chars_per_sec_2core": 1258.8,
         "dram_state_bytes": 2048,
         "dram_scratch_bytes": 16384,
@@ -399,6 +529,7 @@
         "total_2core_ms_per_tok": 2.26,
         "emulated_tok_per_sec_1core": 434.18,
         "emulated_tok_per_sec_2core": 442.7,
+        "emulated_chars_per_sec_1core": 1419.8,
         "emulated_chars_per_sec_2core": 1447.6,
         "dram_state_bytes": 2048,
         "dram_scratch_bytes": 16384,

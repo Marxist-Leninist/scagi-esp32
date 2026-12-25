@@ -3,35 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ScAGI ESP32-Pro v4 — Hardware-Aware Offline LLMs + Rattle ESP32-2432S028R Emulator</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <title>ScAGI ESP32-Pro v5 — Agentic CLI + Offline Stock-ESP32 LLMs &amp; Rattle Hardware Emulator</title>
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
       <div>
-        <div class="eyebrow">v4 Hardware-Aware Pass · Rattle ESP32-2432S028R Emulator · 100% Client-Side Offline</div>
+        <div class="eyebrow">v5 Agentic CLI Pass · 6 Stock-ESP32 Models · Rattle CYD Emulator · 100% Client-Side Offline</div>
         <h1>ScAGI ESP32-Pro</h1>
         <p class="subtitle">
-          Five genuinely stock-ESP32-sized offline language &amp; chat models running directly on exact 4&nbsp;MB Flash binaries in your browser
-          <b>and verified directly inside a Pure Rattle (<code>-O3 --no-fallback</code>) ESP32-2432S028R hardware emulator</b>
-          (4&nbsp;MB QIO Flash, 32&nbsp;KiB XIP cache, real 328&nbsp;KiB DRAM Wi-Fi OOM gate, Xtensa LX6 240&nbsp;MHz cycles) —
-          now featuring the new <b>265&nbsp;KiB Flash / 3&nbsp;KiB O(1) DRAM <code>ScAGI-Turbo-O1-473K</code></b> real-time speed champion!
+          Six genuinely stock-ESP32-sized offline models running directly on exact 4&nbsp;MiB Flash binaries in your browser
+          <b>and verified inside a Pure Rattle (<code>-O3 --no-fallback</code>) ESP32-2432S028R hardware emulator</b> —
+          now featuring <b><code>ScAGI-AgentCLI-1.3M</code> (794.5&nbsp;KiB Flash)</b>, a live neural CLI agent that runs real multi-step tool loops
+          (<code>ls</code>, <code>read</code>, <code>grep</code>, <code>patch</code>, <code>write</code>, <code>calc</code>, <code>run test/wc/sha256/esp32-mem</code>) completely offline!
         </p>
       </div>
       <div class="hero-links">
         <a class="btn-link" href="https://huggingface.co/ScAGI/scagi-esp32" target="_blank" rel="noopener">Hugging Face Checkpoints</a>
-        <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v4.0-esp32-pro" target="_blank" rel="noopener">GitHub Release v4.0</a>
+        <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v5.0-esp32-pro" target="_blank" rel="noopener">GitHub Releases</a>
         <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/tree/main/esp32-pro" target="_blank" rel="noopener">GitHub Repo</a>
-        <a class="btn-link" href="assets/hw_emu_scorecard.json?v=4" target="_blank" rel="noopener">Rattle HW Emu JSON</a>
-        <a class="btn-link" href="assets/benchmark_report.json?v=4" target="_blank" rel="noopener">Benchmark JSON</a>
-        <a class="btn-link" href="assets/qual_receipt.json?v=4" target="_blank" rel="noopener">5-Model Parity JSON</a>
+        <a class="btn-link" href="assets/agent_cli_report.json?v=5" target="_blank" rel="noopener">Agent CLI Benchmark</a>
+        <a class="btn-link" href="assets/hw_emu_scorecard.json?v=5" target="_blank" rel="noopener">Rattle HW Emu JSON</a>
+        <a class="btn-link" href="assets/qual_receipt.json?v=5" target="_blank" rel="noopener">6-Model Parity JSON</a>
       </div>
     </header>
 
     <section class="stats-strip">
       <div class="stat-card">
-        <div class="stat-label">New: Turbo-O1-473K (Q4_0)</div>
+        <div class="stat-label">NEW: AgentCLI-1.3M (Q4_0)</div>
+        <div class="stat-val" id="statM6Val">Loading...</div>
+        <div class="stat-sub" id="statM6Sub">794.5 KiB Flash · 8 Real CLI Tools · Unseen Eval</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Turbo-O1-473K (Q4_0)</div>
         <div class="stat-val" id="statM5Val">Loading...</div>
         <div class="stat-sub" id="statM5Sub">265 KiB Flash · 3 KiB O(1) DRAM · Wi-Fi ON Safe</div>
       </div>
@@ -41,19 +46,14 @@
         <div class="stat-sub" id="statM4Sub">28.4&times; Lukas 260K · 2.95 MiB Flash</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Scaled O(1) Dyadic 2.43M</div>
-        <div class="stat-val" id="statM2Bpb">Loading...</div>
-        <div class="stat-sub" id="statM2Sub">6L D=192 · 9 KiB O(1) DRAM · Zero KV cache</div>
-      </div>
-      <div class="stat-card">
         <div class="stat-label">Rattle CYD Emulator</div>
-        <div class="stat-val" id="statEmuCal">16.8 tok/s Cal</div>
-        <div class="stat-sub">9/9 Mutants Rejected · 32 KiB XIP + 328 KiB DRAM</div>
+        <div class="stat-val" id="statEmuCal">16.84 tok/s Cal</div>
+        <div class="stat-sub">9/9 Mutants · Live Agent Episode Verified in XIP</div>
       </div>
     </section>
 
     <main class="grid-main">
-      <!-- Left: CYD 320x240 Hardware Simulator + Real 328 KiB DRAM & 4 MB Flash Gauges -->
+      <!-- Left: CYD 320x240 Hardware Simulator + Real 328 KiB DRAM & 4 MiB Flash Gauges -->
       <section class="panel">
         <h2>
           <span>ESP32-2432S028R ("CYD") Live Simulator</span>
@@ -107,7 +107,7 @@
           <div class="bar-track">
             <div id="barRtos" class="bar-seg bar-fw" title="FreeRTOS (64 KiB) + ILI9341 SPI DMA (24 KiB)"></div>
             <div id="barWifi" class="bar-seg bar-wifi" title="Wi-Fi Promiscuous Sniffer (120 KiB when ON)"></div>
-            <div id="barKv" class="bar-seg bar-kv" title="Model State / DRAM-Safe KV + Scratch"></div>
+            <div id="barKv" class="bar-seg bar-kv" title="Model State / Raw KV Payload + Scratch"></div>
           </div>
           <div id="dramVerdictTxt" style="font-family:var(--mono);font-size:11px;margin:4px 0 6px;color:#4ade80;">—</div>
           <div class="bar-legend">
@@ -120,48 +120,81 @@
         </div>
       </section>
 
-      <!-- Right: Live 5-Model Playground + Interactive Chat + Top-5 Probabilities -->
+      <!-- Right: Live 6-Model Playground + LIVE AGENTIC CLI TERMINAL + Multi-Turn Chat -->
       <section class="panel">
         <h2>
-          <span>Offline Browser Inference Playground (5 Models)</span>
+          <span>Offline Browser Inference &amp; Agentic CLI (6 Models)</span>
           <span id="loadStatus" style="font-size:12px;font-weight:400;color:#8fa4c8;">Initializing...</span>
         </h2>
 
-        <div class="model-grid model-grid-5">
-          <button class="model-btn active" data-model="ts7m">
-            <span class="m-title">1. ScAGI-TS-7.4M v3 (Q3_0)</span>
+        <div class="model-grid">
+          <button class="model-btn active" data-model="agent_cli">
+            <span class="m-title">1. ScAGI-AgentCLI-1.3M (NEW)</span>
+            <span class="m-meta">4L D=128 · 794.5 KiB Flash · ctx=128/256</span>
+            <span class="m-badge badge-gold">Real Multi-Step CLI Tool Agent</span>
+          </button>
+          <button class="model-btn" data-model="ts7m">
+            <span class="m-title">2. ScAGI-TS-7.4M v3 (Q3_0)</span>
             <span class="m-meta">8L GPT-Neo D=256 · 2.95 MiB Flash</span>
-            <span class="m-badge">28.4&times; Lukas · Smartest + Chat</span>
+            <span class="m-badge">28.4&times; Lukas · Smartest Story+Chat</span>
           </button>
           <button class="model-btn" data-model="turbo">
-            <span class="m-title">2. ScAGI-Turbo-O1-473K (NEW)</span>
+            <span class="m-title">3. ScAGI-Turbo-O1-473K (Q4_0)</span>
             <span class="m-meta">4L D=96 O(1) · 265 KiB Flash · 3 KB DRAM</span>
-            <span class="m-badge badge-gold">Hardware Speed Champ · Wi-Fi Safe</span>
+            <span class="m-badge">Hardware Speed Champ · Wi-Fi Safe</span>
           </button>
           <button class="model-btn" data-model="dyadic">
-            <span class="m-title">3. ScAGI-Dyadic-2.4M v3 (Q4_0)</span>
+            <span class="m-title">4. ScAGI-Dyadic-2.4M v3 (Q4_0)</span>
             <span class="m-meta">6L D=192 Recurrent · 9 KB O(1) DRAM</span>
             <span class="m-badge">Zero Attention · Infinite Context</span>
           </button>
           <button class="model-btn" data-model="ts2m">
-            <span class="m-title">4. ScAGI-TS-2.1M (Q4_0)</span>
+            <span class="m-title">5. ScAGI-TS-2.1M (Q4_0)</span>
             <span class="m-meta">8L GPT-Neo D=128 · 1.18 MiB Flash</span>
-            <span class="m-badge">8.2&times; Lukas · ctx=64 Wi-Fi Safe</span>
+            <span class="m-badge">8.2&times; Lukas · Balanced Baseline</span>
           </button>
-          <button class="model-btn model-btn-wide" data-model="counts">
-            <span class="m-title">5. ScAGI-Counts v3 (65K Slots · Orders 1–10)</span>
-            <span class="m-meta">Dual-FNV-1a-64 Flash Table · 1.27 MiB Flash · &lt;2 KiB DRAM · 0 Matmuls</span>
-            <span class="m-badge">Instantaneous Pure Lookup · Wi-Fi Safe</span>
+          <button class="model-btn" data-model="counts">
+            <span class="m-title">6. ScAGI-Counts v3 (65K Slots)</span>
+            <span class="m-meta">Orders 1–10 FNV-1a-64 · &lt;2 KB DRAM</span>
+            <span class="m-badge">0 Matmuls · Pure Lookup</span>
           </button>
         </div>
 
         <div class="mode-tabs">
-          <button id="tabPrompt" class="tab-btn active">Prompt Studio &amp; 5-Model Compare</button>
+          <button id="tabCli" class="tab-btn active">Live Agentic CLI Terminal (NEW)</button>
+          <button id="tabPrompt" class="tab-btn">Prompt Studio &amp; Compare</button>
           <button id="tabChat" class="tab-btn">Interactive Multi-Turn Chat</button>
         </div>
 
+        <!-- NEW v5: Live Interactive Offline Agentic CLI Terminal -->
+        <div id="paneCli">
+          <div class="preset-row" id="cliPresetRow"></div>
+          <div class="cli-grid">
+            <div>
+              <div class="cli-term" id="cliTerminal">
+                <div class="cli-sys">ScAGI-AgentCLI-1.3M (794.5 KiB Q4_0 · OpenAI r50k_base) — 100% offline in-browser tool loop. Click any unseen task preset above or type your own CLI task!</div>
+              </div>
+              <div class="chat-input-row" style="margin-top:8px;">
+                <input id="cliInput" type="text" placeholder="Give the 794.5 KiB ESP32 agent a real multi-step CLI task (e.g. Fix the bug in aurora_math.py and verify)...">
+                <button id="btnCliRun" class="btn primary">Run Agent</button>
+                <button id="btnCliReset" class="btn">Reset Sandbox</button>
+              </div>
+              <div class="out-meta" id="cliMeta"></div>
+            </div>
+            <div class="cli-files-panel">
+              <div class="cli-files-head">
+                <span>Live Sandbox Workspace</span>
+                <span id="cliTestBadge" class="tag-warn">Tests: FAIL</span>
+              </div>
+              <div class="cli-file-tabs" id="cliFileTabs"></div>
+              <textarea id="cliFileEditor" class="cli-file-editor" spellcheck="false"></textarea>
+              <div style="font-size:11px;color:#8fa4c8;margin-top:4px;">Edit files live! Tools: <code>ls</code> <code>read</code> <code>grep</code> <code>patch</code> <code>write</code> <code>calc</code> <code>run test|wc|sha256|esp32-mem</code></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Prompt Studio Pane -->
-        <div id="panePrompt">
+        <div id="panePrompt" class="hidden">
           <div class="preset-row" id="presetRow"></div>
           <textarea id="promptInput" spellcheck="false">Snowy says: Look, Santa, I found a shiny red sled!
 Santa says:</textarea>
@@ -184,10 +217,10 @@ Santa says:</textarea>
           </div>
           <div class="action-row">
             <button id="btnGenerate" class="btn primary">Generate Offline</button>
-            <button id="btnCompare" class="btn green">Compare All 5 Models</button>
+            <button id="btnCompare" class="btn green">Compare Story/Chat Models</button>
             <button id="btnStop" class="btn danger" disabled>Stop</button>
           </div>
-          <div class="output-box" id="genOutput"><span class="out-prompt">Loading weights...</span></div>
+          <div class="output-box" id="genOutput"><span class="out-prompt">Select a story/chat model and click Generate Offline...</span></div>
           <div class="out-meta" id="genMeta"></div>
           <div class="compare-grid" id="compareResults"></div>
         </div>
@@ -204,7 +237,7 @@ Santa says:</textarea>
 
         <div class="probs-box">
           <div class="probs-title">Live Top-5 Next-Token Probability Distribution (OpenAI r50k_base)</div>
-          <div id="probsList"><span style="font-size:11.5px;color:#64748b;">Run generation or chat to inspect live token probabilities.</span></div>
+          <div id="probsList"><span style="font-size:11.5px;color:#64748b;">Run the CLI agent, generation, or chat to inspect live token probabilities.</span></div>
         </div>
         <div class="tok-strip" id="tokStrip" title="Live OpenAI r50k_base BPE tokens"></div>
       </section>
@@ -212,32 +245,42 @@ Santa says:</textarea>
 
     <div class="section-stack">
       <div class="honesty-banner">
-        <b>Hardware &amp; Emulation Honesty Note:</b> All 5 model binaries, held-out Pure TinyStories &amp; Everyday Conversations scores, 4-way bit-parity checks (PyTorch = Pure Rattle <code>-O3 --no-fallback</code> = C11 <code>-Werror</code> = Browser JS), and formal Rattle proofs (9/9 negative mutants rejected) are <b>measured and verified</b>. All ESP32-2432S028R speeds, XIP cache hit/miss rates, DRAM OOM checks, and battery runtimes below come from our <b>Pure Rattle cycle-accurate hardware emulator (<code>libscagi_cyd_hw_emu.so</code>) executing the real 4&nbsp;MiB Flash binaries through a 32&nbsp;KiB XIP cache</b>, tuned/calibrated to Lukas's reported CYD throughput (16.84 vs 16.6–17.0 tok/s is a calibration anchor, not independent physical validation; matched-core estimated chars/s: Turbo 36.0 vs 41.3 1-core, 53.4 vs 56.1 2-core; DRAM counts raw KV/state payload before allocator overhead) — <b>NOT physical board measurements</b> until flashed on real hardware.
+        <b>Hardware &amp; Emulation Honesty Note:</b> All 6 model binaries, strictly-disjoint unseen 56-episode closed-loop CLI evaluations, held-out Pure TinyStories &amp; Everyday Conversations scores, 5-way bit-parity checks (PyTorch = Pure Rattle <code>-O3 --no-fallback</code> = Pure Rattle CYD HW Emulator = C11 <code>-Werror</code> = Browser JS), and formal Rattle proofs (9/9 negative mutants rejected) are <b>measured and verified</b>. All ESP32-2432S028R speeds, XIP cache stats, cross-tokenizer chars/s estimates, and battery runtimes below come from our <b>Pure Rattle hardware emulator (<code>libscagi_cyd_hw_emu.so</code>)</b> tuned/calibrated to Lukas's reported CYD throughput (16.84 vs 16.6–17.0 tok/s is a calibration anchor, not independent physical validation; matched-core estimated chars/s: Turbo 36.0 vs 41.3 1-core, 53.4 vs 56.1 2-core; DRAM counts raw KV/state payload before allocator/IDF overhead) — <b>NOT physical board measurements</b> until flashed on real hardware.
       </div>
 
-      <!-- NEW v4 SECTION: Pure Rattle ESP32-2432S028R Hardware Emulator Scorecard -->
+      <!-- NEW v5 SECTION: Strictly Unseen Closed-Loop Agentic CLI Benchmark -->
       <section class="panel">
         <h2>
-          <span>Pure Rattle ESP32-2432S028R ("CYD") Hardware Emulator Scorecard</span>
+          <span>ScAGI-AgentCLI-1.3M — Strictly Disjoint Unseen 56-Episode Closed-Loop CLI Benchmark</span>
+          <span id="cliBenchTag" class="tag-pass">Loading...</span>
+        </h2>
+        <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1;" id="cliBenchSummary">
+          Every test episode uses 100% disjoint unseen filenames, function names, service names, error codes, config keys, and numbers, executing REAL sandboxed tools in a closed loop (and verified end-to-end inside the Pure Rattle ESP32-2432S028R hardware emulator through the 32&nbsp;KiB XIP cache!).
+        </p>
+        <div id="cliFamGrid" class="cli-fam-grid"></div>
+        <div id="cliRattleEmuBox" class="parity-log" style="margin-top:10px;">Loading Rattle CYD Hardware Emulator live CLI episode receipt...</div>
+      </section>
+
+      <!-- Pure Rattle ESP32-2432S028R Hardware Emulator Scorecard -->
+      <section class="panel">
+        <h2>
+          <span>Pure Rattle ESP32-2432S028R ("CYD") Hardware Emulator Scorecard (All 6 Models)</span>
           <div style="display:flex;gap:8px;align-items:center;">
             <button id="btnEmuWifiOn" class="tab-btn active" style="padding:4px 10px;font-size:11.5px;">Wi-Fi Promisc ON (120 KiB DRAM cap)</button>
             <button id="btnEmuWifiOff" class="tab-btn" style="padding:4px 10px;font-size:11.5px;">Wi-Fi OFF (240 KiB DRAM cap)</button>
           </div>
         </h2>
-        <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1;" id="emuSummaryLine">
-          Executing real <code>.bin</code> binaries directly from an emulated 4,194,304&nbsp;B Winbond W25Q32 SPI Flash through a 32&nbsp;KiB (1,024&times;32&nbsp;B) direct-mapped XIP cache (400 LX6 cycles/miss = 19.2&nbsp;MB/s shared I+D QIO) and strict 328&nbsp;KiB DRAM gate in Pure Rattle (<code>-O3 --no-fallback</code>).
-        </p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Model (Real Flash Binary)</th>
-                <th>Real 328 KiB DRAM Verdict</th>
+                <th>Raw 328 KiB DRAM Gate</th>
                 <th>32 KiB XIP Hit %</th>
                 <th>Flash Stall / tok</th>
                 <th>Emulated 1-Core</th>
                 <th>Emulated Dual-Core</th>
-                <th>English Speed (r50k)</th>
+                <th>Est. English Speed</th>
                 <th>XIP Parity</th>
               </tr>
             </thead>
@@ -252,7 +295,7 @@ Santa says:</textarea>
       <!-- Held-out Intelligence & Quality Table -->
       <section class="panel">
         <h2>
-          <span>ESP32 Model Suite Accuracy (Pure TinyStories + Unseen Everyday Conversations Chat)</span>
+          <span>ESP32 Model Suite Accuracy (Pure TinyStories + Unseen Chat + Unseen Agentic CLI)</span>
           <span class="tag-note">SHA-256-Disjoint Held-Out Splits</span>
         </h2>
         <div class="table-wrap">
@@ -262,57 +305,57 @@ Santa says:</textarea>
                 <th>Model</th>
                 <th>Architecture &amp; Tokenizer</th>
                 <th>Flash Binary</th>
-                <th>Wi-Fi-ON DRAM State</th>
-                <th>Pure TinyStories Test</th>
-                <th>Unseen Real Chat Test</th>
+                <th>Raw DRAM State</th>
+                <th>Primary Held-Out Benchmark</th>
+                <th>Secondary / Chat Benchmark</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><b>Lukas <code>SantaStories-260K</code></b><br><small style="color:#8fa4c8;">Physical CYD video baseline</small></td>
-                <td>260K Llama-style Transformer<br><code>SentencePiece 512</code> (~2.45 B/tok)</td>
-                <td>~266 KiB (int8)</td>
-                <td>~64 KiB KV+scratch</td>
-                <td>Not published (16.6–17.0 tok/s physical)</td>
-                <td>—</td>
+                <td><b>1. ScAGI-AgentCLI-1.3M (NEW)</b><br><small style="color:#facc15;">Neural Multi-Step CLI Agent</small></td>
+                <td>4L GPT-Neo D=128 H=16 FF=512<br><code>OpenAI r50k_base V=4096</code></td>
+                <td id="m6FlashCell">794.5 KiB</td>
+                <td>64 KiB KV (ctx=128) / 128 KiB (ctx=256)</td>
+                <td id="m6PrimaryCell">Loading...</td>
+                <td id="m6SecCell">Loading...</td>
               </tr>
               <tr>
-                <td><b>1. ScAGI-TS-7.4M v3 (Q3_0)</b><br><small style="color:#f472b6;">Flagship · 28.4&times; Lukas 260K</small></td>
+                <td><b>2. ScAGI-TS-7.4M v3 (Q3_0)</b><br><small style="color:#f472b6;">Flagship · 28.4&times; Lukas 260K</small></td>
                 <td>8L GPT-Neo D=256 H=16 FF=1024<br><code>OpenAI r50k_base V=4096</code></td>
                 <td id="m4FlashCell">3,017.0 KiB (2.95 MiB)</td>
-                <td>64 KiB INT4 KV (ctx=32; ctx=64 Wi-Fi OFF)</td>
+                <td>64 KiB KV (ctx=32) / 128 KiB (ctx=64)</td>
                 <td id="m4BpbCell">Loading...</td>
                 <td id="m4ChatCell">Loading...</td>
               </tr>
               <tr>
-                <td><b>2. ScAGI-Turbo-O1-473K (NEW)</b><br><small style="color:#facc15;">Hardware Speed Champ · 1.82&times; Lukas</small></td>
+                <td><b>3. ScAGI-Turbo-O1-473K (Q4_0)</b><br><small style="color:#4ade80;">Hardware Speed Champ · 1.82&times; Lukas</small></td>
                 <td>4L Dual-Timescale Dyadic D=96 d_emb=32<br><code>OpenAI r50k_base V=4096</code></td>
-                <td id="m5FlashCell">265.3 KiB (smaller than Lukas!)</td>
-                <td><b>3 KiB O(1) DRAM</b> (+105 KiB free!)</td>
+                <td id="m5FlashCell">265.3 KiB (&lt; Lukas 266 KiB)</td>
+                <td><b>3 KiB O(1) DRAM</b> (+105 KiB free)</td>
                 <td id="m5BpbCell">Loading...</td>
                 <td id="m5ChatCell">Loading...</td>
               </tr>
               <tr>
-                <td><b>3. ScAGI-Dyadic-2.4M v3 (Q4_0)</b><br><small style="color:#38bdf8;">Scaled O(1) · Zero Attention</small></td>
+                <td><b>4. ScAGI-Dyadic-2.4M v3 (Q4_0)</b><br><small style="color:#38bdf8;">Scaled O(1) · Zero Attention</small></td>
                 <td>6L Dual-Timescale Gated-Dyadic D=192<br><code>OpenAI r50k_base V=4096</code></td>
                 <td id="m2FlashCell">1,352.6 KiB (1.32 MiB)</td>
-                <td><b>9 KiB O(1) DRAM</b> (+91 KiB free!)</td>
+                <td><b>9 KiB O(1) DRAM</b> (+91 KiB free)</td>
                 <td id="m2BpbCell">Loading...</td>
                 <td id="m2ChatCell">Loading...</td>
               </tr>
               <tr>
-                <td><b>4. ScAGI-TS-2.1M (Q4_0)</b><br><small style="color:#4ade80;">Balanced · 8.2&times; Lukas 260K</small></td>
+                <td><b>5. ScAGI-TS-2.1M (Q4_0)</b><br><small style="color:#8fa4c8;">Balanced · 8.2&times; Lukas 260K</small></td>
                 <td>8L GPT-Neo D=128 H=16 FF=512<br><code>OpenAI r50k_base V=4096</code></td>
                 <td id="m1FlashCell">1,204.5 KiB</td>
-                <td>64 KiB INT4 KV (ctx=64; ctx=128 Wi-Fi OFF)</td>
+                <td>64 KiB KV (ctx=64) / 128 KiB (ctx=128)</td>
                 <td id="m1BpbCell">0.8278 bpb / 6.48 ppl (56.4%)</td>
                 <td id="m1ChatCell">Loading...</td>
               </tr>
               <tr>
-                <td><b>5. ScAGI-Counts-Dialogue v3</b><br><small style="color:#a78bfa;">Zero Matmuls · Pure Flash Table</small></td>
+                <td><b>6. ScAGI-Counts-Dialogue v3</b><br><small style="color:#a78bfa;">Zero Matmuls · Pure Flash Table</small></td>
                 <td>Orders 1–10 Dual-FNV-1a-64 (65K slots)<br><code>OpenAI r50k_base V=4096</code></td>
                 <td id="m3FlashCell">1,296.0 KiB (1.27 MiB)</td>
-                <td><b>&lt;2 KiB DRAM</b> (+102 KiB free!)</td>
+                <td><b>&lt;2 KiB DRAM</b> (+102 KiB free)</td>
                 <td id="m3BpbCell">Loading...</td>
                 <td id="m3ChatCell">Loading...</td>
               </tr>
@@ -321,24 +364,16 @@ Santa says:</textarea>
         </div>
       </section>
 
-      <!-- 5-Model x 5-Engine Parity & Formal Proofs -->
+      <!-- 6-Model x 5-Engine Parity & Formal Proofs -->
       <section class="panel">
         <h2>
-          <span>5-Way Bit Parity Self-Test &amp; Rattle Formal Hardware Proofs</span>
-          <button id="btnParity" class="btn green">Run 6/6 Browser Parity Self-Test</button>
+          <span>7/7 Client-Side Bit Parity Self-Test &amp; Rattle Formal Proofs</span>
+          <button id="btnParity" class="btn green">Run 7/7 Browser Parity Self-Test</button>
         </h2>
-        <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5e1;">
-          Formal proofs checked by <code>rattle theorem</code> &amp; <code>rattle typing</code> across both <code>Esp32Bounds.antt</code> + <code>esp32_contracts.rt</code> AND <code>Esp32CydHw.antt</code> + <code>cyd_hw_contracts.rt</code>:
-          (1) Transformer KV is strictly not <code>O(1)</code> and naive 128&nbsp;KiB KV strictly exceeds Wi-Fi-ON 328&nbsp;KiB DRAM, while <code>Turbo-O1</code> (3&nbsp;KiB) &amp; <code>Dyadic-2.4M</code> (9&nbsp;KiB) stay strictly <code>O(1)</code> inside Wi-Fi-ON DRAM with &gt;90&nbsp;KiB headroom;
-          (2) Q4_0 group-32 (<code>28,448 &lt; 32,767</code>) &amp; Q3_0 group-64 (<code>32,512 &lt; 32,767</code>) zero-overflow MAC bounds;
-          (3) Exact 4&nbsp;MiB SPI Flash containment (including <code>ScAGI-Turbo-O1-473K</code> exact <code>271,700 B &lt; 276 KiB</code>);
-          (4) 32-byte XIP cache miss cycle monotonicity (<code>400</code> LX6 cycles/miss);
-          (5) <b>9/9 targeted negative mutants rejected</b> (5 model + 4 hardware-emulator mutants). Both native inference &amp; hardware emulator compiled with <code>rattle -O3 --no-fallback</code>.
-        </p>
-        <div class="parity-log" id="parityLog">Click "Run 6/6 Browser Parity Self-Test" to verify this browser's live JS engine against the frozen PyTorch + Rattle Native + Rattle HW Emulator + C11 fixtures across the tokenizer and all 5 models.</div>
+        <div class="parity-log" id="parityLog">Click "Run 7/7 Browser Parity Self-Test" to verify this browser's live JS engine against the frozen PyTorch + Rattle Native + Rattle HW Emulator + C11 fixtures across the tokenizer and all 6 models.</div>
       </section>
 
-      <!-- v5 Offline Agentic CLI Terminal (Rattle Safety-Gated) -->
+<!-- v5 Offline Agentic CLI Terminal (Rattle Safety-Gated) -->
       <section class="panel" id="v5AgentCliPanel">
         <h2>
           <span>Offline Agentic CLI Terminal (Rattle Safety-Gated · 10 Real Tools)</span>
@@ -429,6 +464,13 @@ Click a preset above to run live offline multi-step Agentic CLI inference right 
               </tr>
             </thead>
             <tbody>
+              <tr style="background:rgba(250,204,21,0.08);">
+                <td><code>scagi_agent_cli_q4.bin</code></td>
+                <td><b>SGM1 Q4_0</b> · 1.35M 4L Agentic CLI (<b>54/56 = 96.4% unseen</b>, 49/49 = 100% across all 7 tool families)</td>
+                <td>794.5 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_agent_cli_q4.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_agent_cli_q4.bin?v=5" download>Direct .bin</a></td>
+              </tr>
               <tr>
                 <td><code>scagi_agent_cli_2m_q3.bin</code></td>
                 <td><b>SGM3 Q3_0-g64</b> · Hardware-Aware Agentic CLI Flagship (10 tools + chains)</td>
@@ -496,17 +538,16 @@ Click a preset above to run live offline multi-step Agentic CLI inference right 
           <a href="https://zqx.lat/scagi-esp32/">zqx.lat/scagi-esp32/</a>
         </p>
       </section>
-
     </div>
 
     <footer>
-      <span>ScAGI ESP32-Pro v4 · MIT Code · TinyStories CDLA-Sharing-1.0 · Everyday Conversations Apache-2.0 · OpenAI GPT-2 r50k_base</span>
-      <span><a href="https://github.com/Marxist-Leninist/scagi-esp32" target="_blank" rel="noopener">github.com/Marxist-Leninist/scagi-esp32</a></span>
+      <span>ScAGI ESP32-Pro v5 · MIT Code · TinyStories CDLA-Sharing-1.0 · Everyday Conversations Apache-2.0 · OpenAI GPT-2 r50k_base</span>
+      <span><a href="https://huggingface.co/ScAGI/scagi-esp32" target="_blank" rel="noopener">huggingface.co/ScAGI/scagi-esp32</a> · <a href="https://github.com/Marxist-Leninist/scagi-esp32" target="_blank" rel="noopener">github.com/Marxist-Leninist/scagi-esp32</a></span>
     </footer>
   </div>
 
-  <script src="engine.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="engine.js?v=5"></script>
+  <script src="app.js?v=5"></script>
   <script src="v4_agent_emu.js?v=5"></script>
 </body>
 </html>

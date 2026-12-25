@@ -251,6 +251,17 @@
         "eval_bytes": 26000
       },
       "sha256": "619cd48cf2ebf80b5fa7bdd9f0566ee88b01c5330ea18d59885b78ba9713b11e"
+    },
+    "scagi_agent_cli_q4": {
+      "name": "ScAGI-AgentCLI-1.3M (Q4_0)",
+      "file": "scagi_agent_cli_q4.bin",
+      "format": "SGM1",
+      "params": 1348864,
+      "flash_bytes": 813590,
+      "sha256": "e926bc0cf0297bf52165ce796add57dc6e300198a77d0f8beb387cdadf2560df",
+      "unseen_closed_loop_pass": "54/56 (96.4%)",
+      "tool_validity": "133/137 (97.1%)",
+      "peak_context_tokens": 265
     }
   },
   "samples": {
