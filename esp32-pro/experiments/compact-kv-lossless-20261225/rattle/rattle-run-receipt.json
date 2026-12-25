@@ -1,0 +1,87 @@
+{
+  "pinned": {
+    "compiler": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "logic": "7687711a4d6877d1e9086934145c6e92cda9b10fcd5c7fcdbdb13c5b9ca1f985",
+    "core_theorem": "0b17c876bc7e2c66fc7b1ad633ba786dc7971837b3ad56b7ef5a2e7feedd4435",
+    "core_contracts": "64aa0cfaec99617ede0e9135485bc82310c0601301fe4a99db3433667d042a6d",
+    "core_rti": "c2ae040363a50bcfe61830343995755b37359bbc3318c4bbee7c9370b8f02f6d"
+  },
+  "admission": [
+    [
+      7766568,
+      0.24
+    ],
+    [
+      7766516,
+      0.22
+    ],
+    [
+      7766516,
+      0.22
+    ]
+  ],
+  "artifacts": {
+    "positive-theorem": {
+      "rc": 0,
+      "reason": "exit",
+      "rss_peak_kib": 369160,
+      "seconds": 10.30439245100024,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "positive-typing": {
+      "rc": 0,
+      "reason": "exit",
+      "rss_peak_kib": 188540,
+      "seconds": 2.0367516429996613,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bad_capacity": {
+      "rc": 1,
+      "reason": "exit",
+      "rss_peak_kib": 375912,
+      "seconds": 6.1342214559999775,
+      "log_sha256": "db4f357e6a738b232f68462bebc92cdba814873c0984ede2ca8373d029dc3744",
+      "failure_line": "error: `append_chunk` has goals that its tactic doesn't prove",
+      "source_sha256": "fc393c4913e1efef7672af8f82f0eaa168a1848b485176aa05f601a1963ea0cb"
+    },
+    "bad_packed_stride": {
+      "rc": 1,
+      "reason": "exit",
+      "rss_peak_kib": 376152,
+      "seconds": 5.308835437999733,
+      "log_sha256": "5e0c70b10a67f2671b27c6aaa599cdfcc29c246bfa160b86a6149c2da94b1f64",
+      "failure_line": "error: `packed_wide` has goals that its tactic doesn't prove",
+      "source_sha256": "5f459afc20eadd3f85437cbfd0a2831c58b97f769c18cff1b0f4b072e4ad1ce9"
+    },
+    "bad_rank": {
+      "rc": 1,
+      "reason": "exit",
+      "rss_peak_kib": 372552,
+      "seconds": 6.0630734859996664,
+      "log_sha256": "7abee6501d5a694fd4e5b8d7efbc184028eeca6c77f4e121e261e4b4209b2fb9",
+      "failure_line": "error: `merge_rank_id` has goals that its tactic doesn't prove",
+      "source_sha256": "7284455fbef3e93494c7d7e1c221fa81bd2719ee71522e66f4dd591076d473fd"
+    },
+    "bad_row": {
+      "rc": 1,
+      "reason": "exit",
+      "rss_peak_kib": 376036,
+      "seconds": 6.784853957999985,
+      "log_sha256": "7d56e76ed1e60885df79e1165e0cf693b66835be4314ddac7b3ccdd0a9f2959c",
+      "failure_line": "error: `row_index` has goals that its tactic doesn't prove",
+      "source_sha256": "684678d8f0f0b572ec9d0eb0c0d3f097283744c1f70d6e937aef2dd5cbe7f365"
+    },
+    "native-verdict": {
+      "rc": 0,
+      "reason": "exit",
+      "rss_peak_kib": 230900,
+      "seconds": 3.030678256000101,
+      "log_sha256": "2a5a6d4c7e6e9475dd75e6b2cec8c65a18860583e823e98fb2f42337bde6e27a"
+    }
+  },
+  "source_sha256": "2c2145f5019a42e3bd11c10799356d64460a8eed593c29112cbde5200191c0cb",
+  "native_exit": 0,
+  "theorem_sha256": "1d4ab877a03997aa3cdc0aaa27d34479b819b77dd3971b7ba9e5c6667dca2126",
+  "typing_sha256": "e39085d87ddd7d0e84e5a5d095f95be14793b8a2ac397592cff7d3821f210a46",
+  "native_sha256": "43333c796b14a2fd9cebf5911efb720da14ba6f1301d7693d41403a0fff1f36b"
+}

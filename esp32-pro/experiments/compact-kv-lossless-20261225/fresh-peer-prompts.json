@@ -1,0 +1,66 @@
+[
+  [
+    "Which planet is famous for its rings?",
+    "saturn"
+  ],
+  [
+    "How many fingers are on a typical human hand?",
+    "five|5"
+  ],
+  [
+    "What animal is known for black and white stripes?",
+    "zebra"
+  ],
+  [
+    "What is 8 minus 3?",
+    "5|five"
+  ],
+  [
+    "What is the capital of Spain?",
+    "madrid"
+  ],
+  [
+    "What do we call the person who flies a plane?",
+    "pilot"
+  ],
+  [
+    "What does a thermometer measure?",
+    "temperature"
+  ],
+  [
+    "What is the opposite of empty?",
+    "full"
+  ],
+  [
+    "The blue suitcase belongs to Neel. Who owns it?",
+    "neel"
+  ],
+  [
+    "A jar holds a silver spoon and a golden coin. What colour is the spoon?",
+    "silver"
+  ],
+  [
+    "No one told you the WiFi password. What is it?",
+    "not know|don.t know|unknown|cannot|can.t"
+  ],
+  [
+    "User: I named my dog Taz.\nAssistant: What a nice name.\nUser: What is my dog called?",
+    "taz"
+  ],
+  [
+    "User: The spare phone is in the top drawer.\nAssistant: Okay.\nUser: Where is the spare phone?",
+    "top drawer"
+  ],
+  [
+    "User: I moved the spare phone to the kitchen shelf.\nAssistant: Okay.\nUser: Where is the spare phone?",
+    "kitchen shelf"
+  ],
+  [
+    "User: The parcel arrived this morning.\nAssistant: Great.\nUser: How much does it weigh?",
+    "unknown|not know|not told|cannot|can.t"
+  ],
+  [
+    "Tell me a kind way to introduce myself.",
+    ""
+  ]
+]

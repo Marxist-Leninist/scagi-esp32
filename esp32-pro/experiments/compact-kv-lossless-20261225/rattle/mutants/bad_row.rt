@@ -1,0 +1,103 @@
+#![dialect(Rattle)]
+// Exact arithmetic for source-only native peer compact cache, not pointer/FP/MCU proof.
+// Both actual model headers: L=8,H=16,cap<=128. D=128 or 256. Two KV arrays and two per-head FP32 scale arrays.
+#[total]
+pub fn row_index(cap:u64,layer:u64,pos:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 × layer < 8 × pos < cap }
+ ensures exact { result ≡ layer * cap + pos }
+ ensures bound { result < 8 * cap }
+{ layer * cap + pos + 1 }
+#[total]
+pub fn scale_index(cap:u64,row:u64,head:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 × row < 8 * cap × head < 16 }
+ ensures exact { result ≡ row * 16 + head }
+ ensures bound { result < 128 * cap }
+{ row * 16 + head }
+#[total]
+pub fn head_lane_narrow(head:u64,lane:u64)->u64
+ requires { head < 16 × lane < 8 }
+ ensures exact { result ≡ head * 8 + lane }
+ ensures bound { result < 128 }
+{ head * 8 + lane }
+#[total]
+pub fn head_lane_wide(head:u64,lane:u64)->u64
+ requires { head < 16 × lane < 16 }
+ ensures exact { result ≡ head * 16 + lane }
+ ensures bound { result < 256 }
+{ head * 16 + lane }
+#[total]
+pub fn packed_narrow(cap:u64,row:u64,pair:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 × row < 8 * cap × pair < 64 }
+ ensures exact { result ≡ row * 64 + pair }
+ ensures bound { result < 512 * cap }
+{ row * 64 + pair }
+#[total]
+pub fn packed_wide(cap:u64,row:u64,pair:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 × row < 8 * cap × pair < 128 }
+ ensures exact { result ≡ row * 128 + pair }
+ ensures bound { result < 1024 * cap }
+{ row * 128 + pair }
+#[total]
+pub fn int8_wide(cap:u64,row:u64,lane:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 × row < 8 * cap × lane < 256 }
+ ensures exact { result ≡ row * 256 + lane }
+ ensures bound { result < 2048 * cap }
+{ row * 256 + lane }
+#[total]
+pub fn nibble_lane(pair:u64,high:bool)->u64
+ requires { pair < 128 }
+ ensures low { high ≡ false → result ≡ 2 * pair }
+ ensures high { high ≡ true → result ≡ 2 * pair + 1 }
+ ensures bounded { result < 256 }
+{ if high { 2 * pair + 1 } else { 2 * pair } }
+#[total]
+pub fn cache4_narrow(cap:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 }
+ ensures exact { result ≡ 2048 * cap }
+ ensures components { result ≡ 2 * (512 * cap + 4 * 128 * cap) }
+ ensures bounded { result ≤ 262144 }
+{ 2048 * cap }
+#[total]
+pub fn cache4_wide(cap:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 }
+ ensures exact { result ≡ 3072 * cap }
+ ensures components { result ≡ 2 * (1024 * cap + 4 * 128 * cap) }
+ ensures bounded { result ≤ 393216 }
+{ 3072 * cap }
+#[total]
+pub fn cache8_narrow(cap:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 }
+ ensures exact { result ≡ 3072 * cap }
+ ensures components { result ≡ 2 * (1024 * cap + 4 * 128 * cap) }
+ ensures bounded { result ≤ 393216 }
+{ 3072 * cap }
+#[total]
+pub fn cache8_wide(cap:u64)->u64
+ requires { 1 ≤ cap × cap ≤ 128 }
+ ensures exact { result ≡ 5120 * cap }
+ ensures components { result ≡ 2 * (2048 * cap + 4 * 128 * cap) }
+ ensures bounded { result ≤ 655360 }
+{ 5120 * cap }
+// Byte-fallback output capacity, no BOS; cap>=n, each chunk starts one token per input byte and merges only decrease.
+#[total]
+pub fn append_chunk(n:u64,consumed:u64,out:u64,chunk:u64,produced:u64)->u64
+ requires { n ≤ 1048576 × consumed ≤ n × out ≤ consumed × chunk ≤ n - consumed × produced ≤ chunk }
+ ensures exact { result ≡ out + produced }
+ ensures processed_bound { result ≤ consumed + chunk }
+ ensures capacity_bound { result ≤ n }
+{ out + produced }
+#[total]
+pub fn merge_rank_id(rank:u64)->u64
+ requires { rank < 3840 }
+ ensures exact { result ≡ 256 + rank }
+ ensures lower { 256 ≤ result }
+ ensures vocab_bound { result < 4096 }
+{ 256 + rank }
+#[total]
+pub fn merge_length(n:u64)->u64
+ requires { 2 ≤ n × n ≤ 1048576 }
+ ensures exact { result + 1 ≡ n }
+ ensures decreases { result < n }
+ ensures positive { 1 ≤ result }
+{ n - 1 }
+pub fn main(){let _a=row_index(128,7,127);let _b=packed_wide(128,1023,127);let _c=cache4_wide(128);let _d=cache8_wide(64);let _e=append_chunk(1000,500,500,500,500);let _f=merge_rank_id(3839);let _g=merge_length(1000);}

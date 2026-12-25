@@ -1,0 +1,18 @@
+{
+  "actual_bit_exact_native_logits": 524288,
+  "scope": "cap64 versus cap128 same compact engine/weights at identical 64-token prefix, both INT4 and INT8; no float baseline or board claim",
+  "results": {
+    "4": {
+      "cap64_state_bytes": 224616,
+      "cap64_cache_bytes": 196608,
+      "cap128_state_bytes": 421480,
+      "bit_exact_positions": 64
+    },
+    "8": {
+      "cap64_state_bytes": 355688,
+      "cap64_cache_bytes": 327680,
+      "cap128_state_bytes": 683624,
+      "bit_exact_positions": 64
+    }
+  }
+}

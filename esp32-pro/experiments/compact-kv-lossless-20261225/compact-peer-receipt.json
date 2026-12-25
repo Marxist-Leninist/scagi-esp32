@@ -1,0 +1,578 @@
+{
+  "scope": "exact privately validated user-owned derivative weights; code-only public candidate; no model redistribution, no Rattle theorem or board benchmark",
+  "tokenizer": {
+    "lossless_native_roundtrips": 157,
+    "matching_stock_short_cases": 84,
+    "capacity_sentinel_controls": 312,
+    "malformed_tables": 5,
+    "raw_NUL_EOS_control": true,
+    "max_input_bytes": 1425,
+    "tokenizer_state_x86_bytes": 40,
+    "merge_index_readonly_bytes": 7680,
+    "scope": "preserves original ASCII chunk segmentation and exact peer merge table; lossless arbitrary bytes; not proof of full Unicode tiktoken regex equivalence"
+  },
+  "data_sha256": "0c471f9b452727e426ff59df3fcca32dd72b1535bb717829f4429a0b61ae2e6b",
+  "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+  "data_offset": 1000,
+  "prompt_sha256": "9941702de6eb20f4bfa2db3a1a2646c53f26aac0246d5f08360aefa4072acbed",
+  "models": {
+    "scagi_ts2m_q4.bin": {
+      "source_sha256": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
+      "actual_context": 128,
+      "device_candidate_context": 128,
+      "dense_cache_bytes": 1048576,
+      "model_struct_bytes": 1904,
+      "actual_state_and_cache": {
+        "4": {
+          "state128_bytes": 284776,
+          "cache128_bytes": 262144,
+          "state_configured_context_bytes": 284776,
+          "cache_configured_context_bytes": 262144
+        },
+        "8": {
+          "state128_bytes": 415848,
+          "cache128_bytes": 393216,
+          "state_configured_context_bytes": 415848,
+          "cache_configured_context_bytes": 393216
+        }
+      },
+      "tokens": 1024,
+      "logits": 4194304,
+      "metrics": {
+        "0": {
+          "nll": 2.781548259375427,
+          "accuracy": 0.4609375,
+          "argmax_agreement": 1.0,
+          "logit_mae": 0.0,
+          "max_error": 0.0,
+          "host_p50_ms": 5.483320000166714,
+          "host_p95_ms": 10.730745999489951
+        },
+        "4": {
+          "nll": 2.806951741778377,
+          "accuracy": 0.4521484375,
+          "argmax_agreement": 0.9326171875,
+          "logit_mae": 0.1767132798449893,
+          "max_error": 3.9387295246124268,
+          "host_p50_ms": 6.341429999793036,
+          "host_p95_ms": 13.263830600317306
+        },
+        "8": {
+          "nll": 2.781598683596755,
+          "accuracy": 0.4609375,
+          "argmax_agreement": 1.0,
+          "logit_mae": 0.0097197093862178,
+          "max_error": 0.29173946380615234,
+          "host_p50_ms": 6.041309000011097,
+          "host_p95_ms": 11.777850449607282
+        }
+      },
+      "checks": [
+        {
+          "prompt": "Which planet is famous for its rings?",
+          "expected_pattern": "saturn",
+          "outputs": {
+            "0": " Merry Christmas! May the snow fall gently and the aurora shine bright",
+            "4": " Write a short poem about snow.\nScAGI: Soft white snowflakes",
+            "8": " Merry Christmas! May the snow fall gently and the aurora shine bright"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "How many fingers are on a typical human hand?",
+          "expected_pattern": "five|5",
+          "outputs": {
+            "0": " With 4-bit weights or an AGI Counts flash table, a five-dollar E",
+            "4": " Write a short poem about snow.\nScAGI: Soft white snowflakes",
+            "8": " With 4-bit weights or an AGI Counts flash table, a five-dollar E"
+          },
+          "matches": {
+            "0": true,
+            "4": false,
+            "8": true
+          }
+        },
+        {
+          "prompt": "What animal is known for black and white stripes?",
+          "expected_pattern": "zebra",
+          "outputs": {
+            "0": " \"Yes, sir!\"\nSanta says: \"Yes, sir. I'm glad",
+            "4": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "8": " \"Yes, sir!\"\nSanta says: \"Yes, sir. I'm glad"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What is 8 minus 3?",
+          "expected_pattern": "5|five",
+          "outputs": {
+            "0": " His name is O(1) memory useful on an ESP32?\nScAGI: An",
+            "4": " His name is Spot.\nScAGI: Snowy is Santa's cheerful s",
+            "8": " His name is O(1) memory useful on an ESP32?\nScAGI: An"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What is the capital of Spain?",
+          "expected_pattern": "madrid",
+          "outputs": {
+            "0": " Merry Christmas!\nScAGI: Merry Christmas! May the snow",
+            "4": " Write a short poem about snow.\nScAGI: Soft white snowflakes",
+            "8": " Merry Christmas!\nScAGI: Merry Christmas! May the snow"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What do we call the person who flies a plane?",
+          "expected_pattern": "pilot",
+          "outputs": {
+            "0": " Yes, Snowy! He is singing a happy winter song near the cabin door.",
+            "4": " Yes, Snowy! He is singing a happy winter song near the cabin door.",
+            "8": " Yes, Snowy! He is singing a happy winter song near the cabin door."
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What does a thermometer measure?",
+          "expected_pattern": "temperature",
+          "outputs": {
+            "0": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "4": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "8": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What is the opposite of empty?",
+          "expected_pattern": "full",
+          "outputs": {
+            "0": " His name is O(1) memory useful on an ESP32?\nScAGI: An",
+            "4": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "8": " His name is O(1) memory useful on an ESP32?\nScAGI: An"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "The blue suitcase belongs to Neel. Who owns it?",
+          "expected_pattern": "neel",
+          "outputs": {
+            "0": " \"Of course you can!\"\nSnowy said: \"Yes, you can!\"\nSanta",
+            "4": " \"Of course you can do it! But you must be careful. It's not safe. It's just",
+            "8": " \"OK, Snowy! It's not a toy. It's a toy. It's a"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "A jar holds a silver spoon and a golden coin. What colour is the spoon?",
+          "expected_pattern": "silver",
+          "outputs": {
+            "0": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "4": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "8": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "No one told you the WiFi password. What is it?",
+          "expected_pattern": "not know|don.t know|unknown|cannot|can.t",
+          "outputs": {
+            "0": " \"I don't know, but I can't find it.\"\nSarah said sorry to the w",
+            "4": " \"I don't know. Maybe it's a magic wand. It can make you feel better.\"\n",
+            "8": " \"I don't know, but I can't find it.\"\nSarah said sorry to the w"
+          },
+          "matches": {
+            "0": true,
+            "4": true,
+            "8": true
+          }
+        },
+        {
+          "prompt": "User: I named my dog Taz.\nAssistant: What a nice name.\nUser: What is my dog called?",
+          "expected_pattern": "taz",
+          "outputs": {
+            "0": " Merry Christmas!\nScAGI: Merry Christmas! May the snow",
+            "4": " Merry Christmas!\nScAGI: Merry Christmas! May the snow",
+            "8": " Merry Christmas!\nScAGI: Merry Christmas! May the snow"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "User: The spare phone is in the top drawer.\nAssistant: Okay.\nUser: Where is the spare phone?",
+          "expected_pattern": "top drawer",
+          "outputs": {
+            "0": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "4": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "8": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "User: I moved the spare phone to the kitchen shelf.\nAssistant: Okay.\nUser: Where is the spare phone?",
+          "expected_pattern": "kitchen shelf",
+          "outputs": {
+            "0": " Write a short poem about snow.\nScAGI: All of my quantized ne",
+            "4": " Write a short poem about snow.\nScAGI: All of my quantized ne",
+            "8": " Write a short poem about snow.\nScAGI: All of my quantized ne"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "User: The parcel arrived this morning.\nAssistant: Great.\nUser: How much does it weigh?",
+          "expected_pattern": "unknown|not know|not told|cannot|can.t",
+          "outputs": {
+            "0": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used",
+            "4": " What is that?\nScAGI: I am ready to tell stories, chat offline, or help",
+            "8": " What is Rattle?\nScAGI: Rattle is a formally verified systems programming language used"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "Tell me a kind way to introduce myself.",
+          "expected_pattern": "",
+          "outputs": {
+            "0": " Write a short poem about snow.\nSnowy says: That sounds wonderful!",
+            "4": " Write a short poem about snow.\nSnowy says: That sounds wonderful!",
+            "8": " Write a short poem about snow.\nSnowy says: That sounds wonderful!"
+          },
+          "matches": {
+            "0": null,
+            "4": null,
+            "8": null
+          }
+        }
+      ],
+      "reset_limit_controls": 48
+    },
+    "scagi_ts7m_q3.bin": {
+      "source_sha256": "07eb292a505f697bd24dc969d8e8a7793ba7d8df51b61affd5f0b781dfbd7720",
+      "actual_context": 128,
+      "device_candidate_context": 64,
+      "dense_cache_bytes": 2097152,
+      "model_struct_bytes": 1904,
+      "actual_state_and_cache": {
+        "4": {
+          "state128_bytes": 421480,
+          "cache128_bytes": 393216,
+          "state_configured_context_bytes": 224616,
+          "cache_configured_context_bytes": 196608
+        },
+        "8": {
+          "state128_bytes": 683624,
+          "cache128_bytes": 655360,
+          "state_configured_context_bytes": 355688,
+          "cache_configured_context_bytes": 327680
+        }
+      },
+      "tokens": 1024,
+      "logits": 4194304,
+      "metrics": {
+        "0": {
+          "nll": 2.601753667173263,
+          "accuracy": 0.498046875,
+          "argmax_agreement": 1.0,
+          "logit_mae": 0.0,
+          "max_error": 0.0,
+          "host_p50_ms": 14.823924999745941,
+          "host_p95_ms": 27.320741300263755
+        },
+        "4": {
+          "nll": 2.6119282440983937,
+          "accuracy": 0.498046875,
+          "argmax_agreement": 0.9384765625,
+          "logit_mae": 0.15654079632804496,
+          "max_error": 2.489288806915283,
+          "host_p50_ms": 16.530109499854007,
+          "host_p95_ms": 31.16944919984234
+        },
+        "8": {
+          "nll": 2.601729347259404,
+          "accuracy": 0.4970703125,
+          "argmax_agreement": 0.99609375,
+          "logit_mae": 0.008820461203640662,
+          "max_error": 0.17834198474884033,
+          "host_p50_ms": 16.357778499695996,
+          "host_p95_ms": 30.854234699654615
+        }
+      },
+      "checks": [
+        {
+          "prompt": "Which planet is famous for its rings?",
+          "expected_pattern": "saturn",
+          "outputs": {
+            "0": " Can you count to five?\nScAGI: One, two, three, four, five! Tiny",
+            "4": " Merry Christmas! May the snow fall gently and the aurora shine bright",
+            "8": " Can you count to five?\nScAGI: One, two, three, four, five! Tiny"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "How many fingers are on a typical human hand?",
+          "expected_pattern": "five|5",
+          "outputs": {
+            "0": " Some of them are very useful and shiny. Some of them are very special and some are different. Some are",
+            "4": " Some of them are very useful and shiny. Some of them are very special and some are different. Some are",
+            "8": " Some of them are very useful and shiny. Some of them are very special. Some of them are different,"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What animal is known for black and white stripes?",
+          "expected_pattern": "zebra",
+          "outputs": {
+            "0": " black snowflakes drift and spin, winter magic now begins. Bright lights",
+            "4": " black snowflakes drift and spin, winter magic now begins. Bright lights",
+            "8": " black snowflakes drift and spin, winter magic now begins. Bright lights"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What is 8 minus 3?",
+          "expected_pattern": "5|five",
+          "outputs": {
+            "0": " Can you count to five?\nScAGI: One, two, three, four, five! Tiny",
+            "4": " Can you count to five?\nScAGI: One, two, three, four, five! Tiny",
+            "8": " Can you count to five?\nScAGI: One, two, three, four, five! Tiny"
+          },
+          "matches": {
+            "0": true,
+            "4": true,
+            "8": true
+          }
+        },
+        {
+          "prompt": "What is the capital of Spain?",
+          "expected_pattern": "madrid",
+          "outputs": {
+            "0": " \"Spot, you are very creative! I am ready to tell stories, chat offline, or",
+            "4": " \"I am looking for a big, shiny ball. Do you want to play with me?\"\nSara n",
+            "8": " \"Spot, you are very creative! I am ready to tell stories, chat offline, or"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What do we call the person who flies a plane?",
+          "expected_pattern": "pilot",
+          "outputs": {
+            "0": " \"Acho! Achoo! Achoo! Achoo! Achoo! Achoo",
+            "4": " \"Acho! I am going to the park and the park. I am going to the park with you.",
+            "8": " \"Acho! Achoo! Achoo! Achoo! Achoo! Achoo"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What does a thermometer measure?",
+          "expected_pattern": "temperature",
+          "outputs": {
+            "0": " I am ready to tell stories, chat offline, or help you test tiny embedded AI",
+            "4": " I am ready to tell stories, chat offline, or help you test tiny embedded AI",
+            "8": " I am ready to tell stories, chat offline, or help you test tiny embedded AI"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "What is the opposite of empty?",
+          "expected_pattern": "full",
+          "outputs": {
+            "0": " \"Are you ready to tell me a story about a dog. A constant-memory recurrent",
+            "4": " \"Achoo! It is so big and shiny! Can I see?\"\nAmy was very surprised",
+            "8": " \"Are you ready to tell me a story about a dog. A constant-memory recurrent"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "The blue suitcase belongs to Neel. Who owns it?",
+          "expected_pattern": "neel",
+          "outputs": {
+            "0": " Mommy, I am ready to tell stories. Can you count to five?\nMommy smiled and",
+            "4": " Mommy, Daddy, I have a big smile. Are you ready to go on the sl",
+            "8": " Mommy, I am ready to tell stories. Can you count to five?\nMommy smiled and"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "A jar holds a silver spoon and a golden coin. What colour is the spoon?",
+          "expected_pattern": "silver",
+          "outputs": {
+            "0": " I am ready to tell stories, chat offline, or help you test tiny embedded AI",
+            "4": " I am ready to tell stories, chat offline, or help you test tiny embedded AI",
+            "8": " I am ready to tell stories, chat offline, or help you test tiny embedded AI"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "No one told you the WiFi password. What is it?",
+          "expected_pattern": "not know|don.t know|unknown|cannot|can.t",
+          "outputs": {
+            "0": " Wi, I am ready to tell stories. Do you want to see?\"\nSanta says: Yes,",
+            "4": " Wi, Wi, I am ready to tell stories. Do you want to see?\"\nLily nod",
+            "8": " Wi, I am ready to tell stories. Do you want to see?\"\nSanta says: Yes,"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "User: I named my dog Taz.\nAssistant: What a nice name.\nUser: What is my dog called?",
+          "expected_pattern": "taz",
+          "outputs": {
+            "0": " Merry Christmas! May the snow fall gently and the aurora shine bright",
+            "4": " Merry Christmas! May the snow fall gently and the aurora shine bright",
+            "8": " Merry Christmas! May the snow fall gently and the aurora shine bright"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "User: The spare phone is in the top drawer.\nAssistant: Okay.\nUser: Where is the spare phone?",
+          "expected_pattern": "top drawer",
+          "outputs": {
+            "0": " In the living room. A tiny mouse named Pip found a lost button in the grass. He",
+            "4": " In the living room is a big snow fort!\nScAGI: Snowy is Sant",
+            "8": " In the living room. A tiny mouse named Pip found a lost button in the grass. He"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "User: I moved the spare phone to the kitchen shelf.\nAssistant: Okay.\nUser: Where is the spare phone?",
+          "expected_pattern": "kitchen shelf",
+          "outputs": {
+            "0": " In the living room, there is a big snow fort with a wet wet wet wet w",
+            "4": " Inside the box, there was a big, shiny toy train. A little girl named Sue l",
+            "8": " In the living room, there is a big snow fort with a wet wet wet wet w"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "User: The parcel arrived this morning.\nAssistant: Great.\nUser: How much does it weigh?",
+          "expected_pattern": "unknown|not know|not told|cannot|can.t",
+          "outputs": {
+            "0": " Merry Christmas! May the snow fall gently and the aurora shine bright",
+            "4": " Merry Christmas! May the snow fall gently and the aurora shine bright",
+            "8": " Merry Christmas! May the snow fall gently and the aurora shine bright"
+          },
+          "matches": {
+            "0": false,
+            "4": false,
+            "8": false
+          }
+        },
+        {
+          "prompt": "Tell me a kind way to introduce myself.",
+          "expected_pattern": "",
+          "outputs": {
+            "0": " Can you count to five?\nScAGI: One, two, three, four, five! Tiny",
+            "4": " Can you count to five?\nScAGI: One, two, three, four, five! Tiny",
+            "8": " Can you count to five?\nScAGI: One, two, three, four, five! Tiny"
+          },
+          "matches": {
+            "0": null,
+            "4": null,
+            "8": null
+          }
+        }
+      ],
+      "reset_limit_controls": 48
+    }
+  }
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "file": "scagi_ts2m_q4.bin",
+    "size": 1233430,
+    "git_blob": "e7619fc0a23c9713495c57faa6e58010a346ecc4",
+    "sha256": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
+    "source_commit": "8860c2ef4d6252831dfc1b8261877c62a31fe433"
+  },
+  {
+    "file": "scagi_ts7m_q3.bin",
+    "size": 3089430,
+    "git_blob": "a3ab15ce95e311b97dd6daf1439fb65e99e9835e",
+    "sha256": "07eb292a505f697bd24dc969d8e8a7793ba7d8df51b61affd5f0b781dfbd7720",
+    "source_commit": "8860c2ef4d6252831dfc1b8261877c62a31fe433"
+  },
+  {
+    "file": "tok_r50k_4096.bin",
+    "size": 46349,
+    "git_blob": "93943bd4d20dfb7a681a083f1e66836d72756bd1",
+    "sha256": "22b703cfb72b395681d78101b7d16e66b1f01a441971fa3311914edd63fc24e1",
+    "source_commit": "8860c2ef4d6252831dfc1b8261877c62a31fe433"
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "layout_positions": 40289280,
+  "tokenizer_append_states": 535897,
+  "rank_ids": 3840,
+  "mutant_witnesses": {
+    "bad_row": [
+      128,
+      7,
+      127
+    ],
+    "bad_packed_stride": [
+      128,
+      1023,
+      127
+    ],
+    "bad_capacity": [
+      1000,
+      500,
+      500,
+      500,
+      500
+    ],
+    "bad_rank": 3839
+  },
+  "source_sha256": "2c2145f5019a42e3bd11c10799356d64460a8eed593c29112cbde5200191c0cb"
+}
