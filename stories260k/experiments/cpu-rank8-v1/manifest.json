@@ -1,0 +1,178 @@
+{
+  "base_sha256": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+  "source_pins": [
+    {
+      "file": "stories-0.json",
+      "sha256": "39361c226bcf150c3cd3adefecac10bf90a7ba60275538ae24bcd34563ccb556",
+      "size": 82695,
+      "dataset": "roneneldan/TinyStories",
+      "observed_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "split": "train",
+      "offset": 0,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=roneneldan%2FTinyStories&config=default&split=train&offset=0&length=100"
+    },
+    {
+      "file": "stories-100.json",
+      "sha256": "1415bdd2bddb6355212db65d130d1908a4a530d5da7cd55b84e962e0b71c0b62",
+      "size": 91186,
+      "dataset": "roneneldan/TinyStories",
+      "observed_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "split": "train",
+      "offset": 100,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=roneneldan%2FTinyStories&config=default&split=train&offset=100&length=100"
+    },
+    {
+      "file": "stories-200.json",
+      "sha256": "5da1d90e1c0f7e048532a729d51a109b8a3145bb9a3851297be4819320c1829a",
+      "size": 91483,
+      "dataset": "roneneldan/TinyStories",
+      "observed_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "split": "train",
+      "offset": 200,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=roneneldan%2FTinyStories&config=default&split=train&offset=200&length=100"
+    },
+    {
+      "file": "stories-300.json",
+      "sha256": "40600265ed678b7c19d210a04d748ad236a5b184f3adb2c1369e3f0a07c8dabb",
+      "size": 88447,
+      "dataset": "roneneldan/TinyStories",
+      "observed_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "split": "train",
+      "offset": 300,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=roneneldan%2FTinyStories&config=default&split=train&offset=300&length=100"
+    },
+    {
+      "file": "stories-400.json",
+      "sha256": "c1d99635dbd6eb9b3eedb23dac59e30eca0f1a8c6489646c7cfaacd2d1d79fe7",
+      "size": 83899,
+      "dataset": "roneneldan/TinyStories",
+      "observed_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "split": "train",
+      "offset": 400,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=roneneldan%2FTinyStories&config=default&split=train&offset=400&length=100"
+    },
+    {
+      "file": "stories_test-400.json",
+      "sha256": "a35b1040670ab7f14c23b0dcb6efd60250538861c5a7a81383d8224736a6303c",
+      "size": 80751,
+      "dataset": "roneneldan/TinyStories",
+      "observed_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "split": "validation",
+      "offset": 400,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=roneneldan%2FTinyStories&config=default&split=validation&offset=400&length=100"
+    },
+    {
+      "file": "chat-0.json",
+      "sha256": "d5fdd9f8a66aea4016adf07ce1dd9aa1a3c548111e98a8ce63e2d909e0ade143",
+      "size": 690913,
+      "dataset": "HuggingFaceH4/ultrachat_200k",
+      "observed_revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+      "split": "train_sft",
+      "offset": 0,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceH4%2Fultrachat_200k&config=default&split=train_sft&offset=0&length=100"
+    },
+    {
+      "file": "chat-100.json",
+      "sha256": "7ac36a8a74414420a5ad796ba5f75da38c5c6e4442cda75a988e868a56e224a0",
+      "size": 658547,
+      "dataset": "HuggingFaceH4/ultrachat_200k",
+      "observed_revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+      "split": "train_sft",
+      "offset": 100,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceH4%2Fultrachat_200k&config=default&split=train_sft&offset=100&length=100"
+    },
+    {
+      "file": "chat-200.json",
+      "sha256": "ccbae54aae6bf95e33a82db09e15757e5b82d0b8325800ae4a4d9e37f8c2d61b",
+      "size": 705681,
+      "dataset": "HuggingFaceH4/ultrachat_200k",
+      "observed_revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+      "split": "train_sft",
+      "offset": 200,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceH4%2Fultrachat_200k&config=default&split=train_sft&offset=200&length=100"
+    },
+    {
+      "file": "chat-300.json",
+      "sha256": "2696d9f5889857c49e345bd65e1a0a55496470523dd75660c1a72396687281c5",
+      "size": 631563,
+      "dataset": "HuggingFaceH4/ultrachat_200k",
+      "observed_revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+      "split": "train_sft",
+      "offset": 300,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceH4%2Fultrachat_200k&config=default&split=train_sft&offset=300&length=100"
+    },
+    {
+      "file": "chat-400.json",
+      "sha256": "521bc8c0e6f5b425c8a9a48011137b941370df4699be57cd2653910363f7e051",
+      "size": 661947,
+      "dataset": "HuggingFaceH4/ultrachat_200k",
+      "observed_revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+      "split": "train_sft",
+      "offset": 400,
+      "length": 100,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceH4%2Fultrachat_200k&config=default&split=train_sft&offset=400&length=100"
+    },
+    {
+      "file": "chat_test-200.json",
+      "sha256": "83e5d06095e4ca20573f73e53c1e8c8045d399f474c35a4d7d72825e600efcba",
+      "size": 339196,
+      "dataset": "HuggingFaceH4/ultrachat_200k",
+      "observed_revision": "8049631c405ae6576f93f445c6b8166f76f5505a",
+      "split": "test_sft",
+      "offset": 200,
+      "length": 50,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceH4%2Fultrachat_200k&config=default&split=test_sft&offset=200&length=50"
+    }
+  ],
+  "sets": {
+    "story_train": {
+      "documents": 500,
+      "positions": 32000,
+      "doc_hash": "2d3a1642df6d27594d70cbb7d8f835565537b3a4247d473176c016766d21ddec",
+      "targets_sha256": "77ad060ea6f17baface75a475acacff1692266a0263ec79108d0b2b54bd037c6"
+    },
+    "story_dev": {
+      "documents": 50,
+      "positions": 3200,
+      "doc_hash": "ea04d49eb020401dab53d2c8d853d8d9952eecae0cc2519827fba1dda9a0e87a",
+      "targets_sha256": "621d554cfcb9d61f6ebd44734cedc3b13674e079ce7c5f20d78782a346ad02f8"
+    },
+    "story_test": {
+      "documents": 50,
+      "positions": 3200,
+      "doc_hash": "fde7202d2591b9b68b42a2ee0420f9bba49204b6c8a7fbf09422a487e3223a07",
+      "targets_sha256": "75690abf6535708e237e84069515d52f7cb6babd91231b27a214eb8b640b8cce"
+    },
+    "chat_train": {
+      "documents": 500,
+      "positions": 3392,
+      "doc_hash": "7ce75f60ecf9c8d64a07265910599d158229090c03f631ff5e8809ac2e4f9f35",
+      "targets_sha256": "80edeeadf4e87b0a43fadb92dca8be175749e867cac77a23c71fd083b19f36dd"
+    },
+    "chat_dev": {
+      "documents": 25,
+      "positions": 162,
+      "doc_hash": "1318d771411809dadee3c98d4cc8329a5c95a6a5e972688ad39bf4f62c06b434",
+      "targets_sha256": "496763fee35006b5b6e1f55d41bdb02eee48716971afe228b8ca9d79cd0dca3e"
+    },
+    "chat_test": {
+      "documents": 25,
+      "positions": 165,
+      "doc_hash": "c0942b79f13049eae6e445f36b8aa35c8ceeea597c508a2ab9eb129d4d1c100f",
+      "targets_sha256": "b3388310746527e1db15781371d75b5e1e5c1b076689ca067142c9b1be3de2f9"
+    }
+  },
+  "context": 64,
+  "rank": 8,
+  "seed": 20261225
+}
