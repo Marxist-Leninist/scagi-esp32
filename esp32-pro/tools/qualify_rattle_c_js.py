@@ -112,7 +112,8 @@ c_m1_tps = 64.0 / (time.perf_counter() - t_b)
 
 # C11 M2 (874K Dyadic O(1))
 c_m2_max, c_m2_ok = 0.0, 0
-sf = np.zeros((4, 128), dtype=np.float32); ss = np.zeros((4, 128), dtype=np.float32)
+_, _, _, _, _d2c, _nl2c, _, _, _ = struct.unpack_from("<4sHHHHHHHH", m2_raw, 0)
+sf = np.zeros((_nl2c, _d2c), dtype=np.float32); ss = np.zeros((_nl2c, _d2c), dtype=np.float32)
 for tc in fixtures["m2_dyadic_q4"]:
     sf.fill(0); ss.fill(0)
     for tid in tc["ids"]: libc.scagi_dyadic_step(dyad_c, tid, sf.ctypes.data, ss.ctypes.data, logits_c.ctypes.data)

@@ -1,20 +1,20 @@
 {
-  "created_utc": "2026-12-25T11:52:50Z",
+  "created_utc": "2026-12-25T13:29:46Z",
   "host": "geth (x86_64 Linux, single-thread CPU benchmark; NOT physical ESP32 hardware timings)",
   "tiktoken_r50k_base_exact_tokens": "4096/4096",
   "rattle_proofs": {
     "Esp32Bounds_antt_sha256": "860959028dfb30a4ce139fb92865f1a203d89bdafa733f454cac47e7b60a6cf6",
-    "esp32_contracts_rt_sha256": "4c2a033582e6dfbfd305fc3dc45e8f776ba1047e80d9098e25e95ba57ed93fdb",
+    "esp32_contracts_rt_sha256": "4a47c7d0fcdfbe5d88eed015688190a9506570765adba34f0a593cb2b374603d",
     "theorem_rc": 0,
     "typing_rc": 0,
     "mutants_rejected": "5/5 (mutant_flash_overflow, mutant_q4_overflow, mutant_q3_overflow, mutant_sram_breach, mutant_vocab_oob)"
   },
   "artifacts_sha256": {
     "tok_r50k_4096.bin": "22b703cfb72b395681d78101b7d16e66b1f01a441971fa3311914edd63fc24e1",
-    "scagi_ts7m_q3.bin": "07eb292a505f697bd24dc969d8e8a7793ba7d8df51b61affd5f0b781dfbd7720",
+    "scagi_ts7m_q3.bin": "a54466068e1be8bc0042827714c543a83f002ea516845bb65f3ccff0a9717d82",
     "scagi_ts2m_q4.bin": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
-    "scagi_dyadic_q4.bin": "fd2a20d8f4a348687e01db90961f42873f03706a05734607b0ac7d82b9d6cbf8",
-    "scagi_counts_r50k.bin": "bcfc1d3816ca6897082e484ba9e6ce69f307fdeb4ce93e0218fe8081a05f4d33",
+    "scagi_dyadic_q4.bin": "b37654c633a0c13feedb147aec303c3d218f5246673cf58d1c98db7a8e2f7180",
+    "scagi_counts_r50k.bin": "758e18b209caebaf2b4a57bdc7812e61531556ea82a8d25c4751c856c44870a1",
     "libscagi_esp32_rattle.so": "ebbbd7a7ad1de8f7935e815847073c0f19bce88248a21474ebe0ce0d1a522538",
     "libscagi_esp32_c.so": "56e2206d934682234e6fcb9951a4f151f2852fd2c30095c9498676ec8a2eccaa",
     "engine.js": "c0b97101e37edbff96a19d1f693cf2dff596089a2256d057b57335ebcb1ead36"
@@ -24,68 +24,68 @@
       "tokenizer_exact": "4/4",
       "m4_ts7m_q3": {
         "argmax": "4/4",
-        "max_abs": 8.82e-06,
-        "x86_tok_per_sec": 89.6
+        "max_abs": 7.63e-06,
+        "x86_tok_per_sec": 90.8
       },
       "m1_ts2m_q4": {
         "argmax": "4/4",
         "max_abs": 9.54e-06,
-        "x86_tok_per_sec": 296.3
+        "x86_tok_per_sec": 301.3
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
         "max_abs": 5.72e-06,
-        "x86_tok_per_sec": 759.1
+        "x86_tok_per_sec": 189.2
       },
       "m3_counts_v2": {
         "argmax": "4/4",
-        "max_abs": 7.56e-06,
-        "x86_tok_per_sec": 57352.5
+        "max_abs": 1.435e-05,
+        "x86_tok_per_sec": 49826.9
       }
     },
     "rattle_native_o3_no_fallback": {
       "m4_ts7m_q3": {
         "argmax": "4/4",
-        "max_abs": 7.75e-06,
-        "x86_tok_per_sec": 88.0
+        "max_abs": 1.001e-05,
+        "x86_tok_per_sec": 77.4
       },
       "m1_ts2m_q4": {
         "argmax": "4/4",
         "max_abs": 7.63e-06,
-        "x86_tok_per_sec": 269.9
+        "x86_tok_per_sec": 168.5
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
-        "max_abs": 7.63e-06,
-        "x86_tok_per_sec": 683.2
+        "max_abs": 1.001e-05,
+        "x86_tok_per_sec": 211.2
       },
       "m3_counts_v2": {
         "argmax": "4/4",
-        "max_abs": 7.56e-06,
-        "x86_tok_per_sec": 46996.3
+        "max_abs": 1.435e-05,
+        "x86_tok_per_sec": 39491.5
       }
     },
     "browser_js_engine": {
       "tokenizer_exact": "4/4",
       "m4_ts7m_q3": {
         "argmax": "4/4",
-        "max_abs": 6.02e-06,
-        "js_tok_per_sec": 43.2
+        "max_abs": 6.65e-06,
+        "js_tok_per_sec": 39.3
       },
       "m1_ts2m_q4": {
         "argmax": "4/4",
         "max_abs": 6.85e-06,
-        "js_tok_per_sec": 112.8
+        "js_tok_per_sec": 119.7
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
-        "max_abs": 6.79e-06,
-        "js_tok_per_sec": 321.1
+        "max_abs": 5.37e-06,
+        "js_tok_per_sec": 124.6
       },
       "m3_counts_v2": {
         "argmax": "4/4",
         "max_abs": 4.8e-07,
-        "js_tok_per_sec": 18436.2
+        "js_tok_per_sec": 19023.2
       }
     }
   }

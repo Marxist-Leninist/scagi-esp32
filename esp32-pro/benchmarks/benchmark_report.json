@@ -9,7 +9,14 @@
     "val_docs_pure_tinystories": 500,
     "test_docs_pure_tinystories": 500,
     "val_sha256": "aaa45a775fa0405cfb59e17bbe86d96e257ae515afab88f20680d0872adcf6b6",
-    "test_sha256": "3ef179d4a5d395db875662a46cae9e476b7b0779d6ef6aae26765feb0f9bc0d8"
+    "test_sha256": "3ef179d4a5d395db875662a46cae9e476b7b0779d6ef6aae26765feb0f9bc0d8",
+    "everyday_conversations": {
+      "name": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "license": "apache-2.0",
+      "train_docs": 2260,
+      "test_docs_heldout": 119,
+      "test_sha256": "92ec50d74f4c71b22739232456232cd438176e0c800f30eb769fd0abb0365c28"
+    }
   },
   "tokenizer": {
     "name": "OpenAI GPT-2 r50k_base exact closed BPE prefix",
@@ -51,19 +58,27 @@
         "eval_tokens": 16384,
         "eval_bytes": 53352
       },
-      "sha256": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c"
+      "sha256": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
+      "chat_heldout_test": {
+        "tok_nll": 5.6831,
+        "tok_ppl": 293.859,
+        "bpb": 2.5833,
+        "top1_acc_pct": 27.56,
+        "eval_tokens": 8192,
+        "eval_bytes": 26000
+      }
     },
     "scagi_dyadic_q4": {
-      "name": "ScAGI-Dyadic-O1-874K-OpenAI (Q4_0)",
-      "base": "ScAGI Dual-Timescale Gated-Dyadic Recurrent (O(1) SRAM, distilled from M1 on RTX 2060)",
-      "arch": "4L Gated-Dyadic D=128 d_emb=64 FF=256, O(1) 4 KB state",
-      "params": 873600,
-      "flash_bytes": 498964,
-      "sram_state_bytes": 4096,
-      "sram_total_est_bytes": 22528,
-      "train_steps": 2800,
-      "train_tokens": 11468800,
-      "train_wall_sec": 312.43,
+      "name": "ScAGI-Dyadic-O1-2.4M-OpenAI v3 (6L D=192 Q4_0, 9 KB O(1) SRAM)",
+      "base": "ScAGI 6-Layer Dual-Timescale Gated-Dyadic Recurrent (distilled from 7.4M Flagship on RTX 2060)",
+      "arch": "6L Gated-Dyadic D=192 d_emb=96 FF=384, O(1) 9 KB state (zero KV cache)",
+      "params": 2432448,
+      "flash_bytes": 1385108,
+      "sram_state_bytes": 9216,
+      "sram_total_est_bytes": 29696,
+      "train_steps": 3600,
+      "train_tokens": 14745600,
+      "train_wall_sec": 682.0,
       "fp32_val": {
         "tok_nll": 2.239,
         "tok_ppl": 9.384,
@@ -81,31 +96,39 @@
         "eval_bytes": 53352
       },
       "q4_0_val": {
-        "tok_nll": 2.2289,
-        "tok_ppl": 9.29,
-        "bpb": 0.9831,
-        "top1_acc_pct": 50.23,
+        "tok_nll": 2.0287,
+        "tok_ppl": 7.604,
+        "bpb": 0.8948,
+        "top1_acc_pct": 53.19,
         "eval_tokens": 16384,
         "eval_bytes": 53592
       },
       "q4_0_test": {
-        "tok_nll": 2.2142,
-        "tok_ppl": 9.154,
-        "bpb": 0.981,
-        "top1_acc_pct": 49.87,
+        "tok_nll": 2.0094,
+        "tok_ppl": 7.459,
+        "bpb": 0.8903,
+        "top1_acc_pct": 53.61,
         "eval_tokens": 16384,
         "eval_bytes": 53352
       },
-      "sha256": "fd2a20d8f4a348687e01db90961f42873f03706a05734607b0ac7d82b9d6cbf8"
+      "sha256": "b37654c633a0c13feedb147aec303c3d218f5246673cf58d1c98db7a8e2f7180",
+      "chat_heldout_test": {
+        "tok_nll": 2.4243,
+        "tok_ppl": 11.295,
+        "bpb": 1.102,
+        "top1_acc_pct": 55.18,
+        "eval_tokens": 8192,
+        "eval_bytes": 26000
+      }
     },
     "scagi_counts_r50k": {
-      "name": "ScAGI-Counts-Dialogue-OpenAI (Variable-Order Flash Table)",
+      "name": "ScAGI-Counts-Dialogue v3 (65,536-Slot Variable-Order 1..10 Flash Table)",
       "base": "Pure AGI Counts (orders 1-3 + unigram, FNV-1a open-addressing Flash table)",
-      "arch": "32,768-slot x 20B FNV-1a-64 flat hash table (orders 1..10), top-4 next tokens, 0 matmuls",
-      "entries": 24000,
-      "flash_bytes": 671760,
+      "arch": "65,536-slot x 20B FNV-1a-64 flat hash table (orders 1..10, TinyStories + Chat + CYD), 0 matmuls",
+      "entries": 38000,
+      "flash_bytes": 1327120,
       "sram_total_est_bytes": 2048,
-      "build_wall_sec": 19.76,
+      "build_wall_sec": 36.76,
       "val": {
         "tok_nll": 4.0948,
         "tok_ppl": 60.027,
@@ -115,25 +138,33 @@
         "eval_bytes": 13314
       },
       "test": {
-        "tok_nll": 3.9901,
-        "tok_ppl": 54.058,
-        "bpb": 1.75,
-        "top1_acc_pct": 37.67,
+        "tok_nll": 4.5727,
+        "tok_ppl": 96.805,
+        "bpb": 2.0056,
+        "top1_acc_pct": 32.74,
         "eval_tokens": 4096,
         "eval_bytes": 13473
       },
-      "sha256": "bcfc1d3816ca6897082e484ba9e6ce69f307fdeb4ce93e0218fe8081a05f4d33"
+      "sha256": "758e18b209caebaf2b4a57bdc7812e61531556ea82a8d25c4751c856c44870a1",
+      "chat_heldout_test": {
+        "tok_nll": 4.1039,
+        "tok_ppl": 60.576,
+        "bpb": 1.8558,
+        "top1_acc_pct": 43.58,
+        "eval_tokens": 4096,
+        "eval_bytes": 13068
+      }
     },
     "scagi_ts7m_q3": {
-      "name": "ScAGI-TinyStories-7.4M-OpenAI (Q3_0-g64 Flagship)",
+      "name": "ScAGI-TinyStories-7.4M-OpenAI v3 (Q3_0-g64 Flagship + Real Chat)",
       "base": "roneneldan/TinyStories-8M (all 8 layers pruned to OpenAI r50k_base V=4096 + RTX 2060 fine-tuned + 800-step Q3_0 QAT)",
       "arch": "GPT-Neo 8L D=256 H=16 FF=1024, Q3_0 group-64 (3.25 bpw), ctx=128 (ESP32 INT4 KV ctx=64 = 128 KB)",
       "params": 7393792,
       "flash_bytes": 3089430,
       "sram_kv_int4_ctx64_bytes": 131072,
-      "train_steps": 2600,
-      "train_tokens": 10649600,
-      "train_wall_sec": 167.61,
+      "train_steps": 5200,
+      "train_tokens": 21299200,
+      "train_wall_sec": 351.9,
       "zero_shot_pruned_test": {
         "tok_nll": 4.3061,
         "tok_ppl": 74.149,
@@ -159,48 +190,59 @@
         "eval_bytes": 53352
       },
       "q3_0_val": {
-        "tok_nll": 1.7319,
+        "tok_nll": 1.7318,
         "tok_ppl": 5.651,
-        "bpb": 0.7639,
-        "top1_acc_pct": 58.4,
+        "bpb": 0.7638,
+        "top1_acc_pct": 58.31,
         "eval_tokens": 16384,
         "eval_bytes": 53592
       },
       "q3_0_test": {
-        "tok_nll": 1.6962,
-        "tok_ppl": 5.453,
-        "bpb": 0.7515,
-        "top1_acc_pct": 59.34,
+        "tok_nll": 1.6944,
+        "tok_ppl": 5.444,
+        "bpb": 0.7507,
+        "top1_acc_pct": 59.64,
         "eval_tokens": 16384,
         "eval_bytes": 53352
       },
-      "sha256": "07eb292a505f697bd24dc969d8e8a7793ba7d8df51b61affd5f0b781dfbd7720"
+      "sha256": "a54466068e1be8bc0042827714c543a83f002ea516845bb65f3ccff0a9717d82",
+      "chat_heldout_test": {
+        "tok_nll": 2.2758,
+        "tok_ppl": 9.736,
+        "bpb": 1.0345,
+        "top1_acc_pct": 57.78,
+        "eval_tokens": 8192,
+        "eval_bytes": 26000
+      }
     }
   },
   "samples": {
     "Once upon a time, there was a little girl named Lily.": {
-      "ts2m_q4": "Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she found a big, red ball. She wanted to play with it.\nLily went to her friend, Tom. \"Tom, can",
-      "dyadic_q4": "Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she found a big, red ball. She thought it was a funny ball.\nLily went to her friend, Tom, to help him",
-      "counts": "Once upon a time, there was a little girl named Lily. She loved to play with his toys. One day, Tim saw a big, red ball. He wanted to play with it.\nTim's mom saw him",
-      "ts7m_q3": "Once upon a time, there was a little girl named Lily. She loved to play with her toys and eat yummy food. One day, she found a big, red ball. She was very happy and wanted to play with it.\nLily asked her mom, \"C"
+      "ts7m_q3": "Once upon a time, there was a little girl named Lily. She loved to play with her toys and make funny faces. One day, she found a big box of toys in her room. She was very happy and wanted to play with them.\nLily took the toys and started to",
+      "dyadic_q4": "Once upon a time, there was a little girl named Lily. She had a big, red ball that she loved to play with. One day, she saw a big, red ball. She wanted to play with it, but she was too small.\nLily's friend, Tom, came to play.",
+      "counts": "Once upon a time, there was a little girl named Lily. She loved to play with his toys. One day, she saw a big tree. The tree had many friends. They played together every day.\nOne day, a little girl named Lily."
     },
     "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says:": {
-      "ts2m_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there,",
-      "dyadic_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there,",
-      "counts": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! It smells so sweet and keeps our hands cozy in the cold.\nSnowy says: That sounds",
-      "ts7m_q3": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there, is that a friend"
+      "ts7m_q3": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there, is that a friendly little robin",
+      "dyadic_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there, is that a pair of ice",
+      "counts": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! It smells so sweet and keeps our hands cozy in the cold.\nSnowy says: That sounds wonderful! Look over there"
     },
     "User: What are you?\nScAGI:": {
-      "ts2m_q4": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.",
+      "ts7m_q3": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.\nUser: How do you work without internet",
       "dyadic_q4": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.",
-      "counts": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-ver",
-      "ts7m_q3": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels."
+      "counts": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.\nUser"
     },
     "User: Merry Christmas!\nScAGI:": {
       "ts2m_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
       "dyadic_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
       "counts": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.\nUser: What are",
       "ts7m_q3": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop."
+    },
+    "User: Hi! How is your day going? Do you have any weekend plans?\nScAGI:": {
+      "ts7m_q3": "User: Hi! How is your day going? Do you have any weekend plans?\nScAGI: I do. What's your sister's birthday?\nUser: She's birthday. I have a lot of siblings and a lot of siblings. Do you have any siblings?\nScAG",
+      "dyadic_q4": "User: Hi! How is your day going? Do you have any weekend plans?\nScAGI: Yes, I can help you with that. What type of exercise is best for beginners?\nUser: I'm looking for a new hobby, something creative. What are some popular hobbies right now?\nSc",
+      "counts": "User: Hi! How is your day going? Do you have any weekend plans?\nScAGI: Once upon a time, a tiny mouse named Pip found a lost button in the grass. He carried it back to the tailor, who smiled and gave Pip a war"
     }
-  }
+  },
+  "v3_upgrade_utc": "2026-12-25T13:28:11Z"
 }

@@ -3,42 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ScAGI ESP32-Pro — OpenAI BPE + Rattle-Verified Offline LLMs for $5 ESP32</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <title>ScAGI ESP32-Pro v3 — OpenAI BPE + Rattle-Verified Offline LLMs &amp; Chat for $5 ESP32</title>
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
       <div>
-        <div class="eyebrow">100% Client-Side Offline Inference · Zero Server API · Rattle Verified</div>
+        <div class="eyebrow">v3 Upgrade · 100% Client-Side Offline Inference · Zero Server API · Rattle Verified</div>
         <h1>ScAGI ESP32-Pro</h1>
         <p class="subtitle">
-          Four genuinely ESP32-sized offline language models running directly on exact 4&nbsp;MB Flash binaries in your browser:
-          <b>28.4&times; larger Q3_0 Flagship (7.38M)</b>, <b>8.2&times; Q4_0 GPT-Neo (2.12M)</b>, <b>O(1) 4&nbsp;KB SRAM Gated-Dyadic Recurrent (874K)</b>, and
-          <b>0-Matmul AGI Counts Flash Table</b> — all sharing an exact lossless <b>OpenAI GPT-2 <code>r50k_base</code></b> BPE tokenizer (45.3&nbsp;KiB) and formally verified Rattle kernels.
+          Four genuinely stock-ESP32-sized offline language &amp; chat models running directly on exact 4&nbsp;MB Flash binaries in your browser:
+          <b>28.4&times; Q3_0 Flagship (7.39M)</b>, <b>Scaled 6L O(1) Gated-Dyadic Recurrent (2.43M, 9&nbsp;KB SRAM)</b>,
+          <b>8.2&times; Q4_0 GPT-Neo (2.12M)</b>, and <b>65K-Slot 0-Matmul AGI Counts</b> — all sharing an exact lossless
+          <b>OpenAI GPT-2 <code>r50k_base</code></b> BPE tokenizer (45.3&nbsp;KiB) and formally verified Rattle kernels.
         </p>
       </div>
       <div class="hero-links">
-        <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32" target="_blank" rel="noopener">GitHub Repo</a>
-        <a class="btn-link" href="assets/benchmark_report.json" target="_blank" rel="noopener">Benchmark JSON</a>
+        <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/tree/main/esp32-pro" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn-link" href="assets/benchmark_report.json?v=3" target="_blank" rel="noopener">Benchmark JSON</a>
+        <a class="btn-link" href="assets/qual_receipt.json?v=3" target="_blank" rel="noopener">Parity Receipt</a>
       </div>
     </header>
 
     <section class="stats-strip">
       <div class="stat-card">
-        <div class="stat-label">Flagship 7.38M (Q3_0)</div>
+        <div class="stat-label">Flagship 7.39M v3 (Q3_0)</div>
         <div class="stat-val" id="statM4Bpb">Loading...</div>
         <div class="stat-sub" id="statM4Sub">28.4&times; Lukas 260K · 2.95 MiB Flash</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">O(1) Dyadic Recurrent</div>
-        <div class="stat-val" id="statM2Bpb">0.981 bpb</div>
-        <div class="stat-sub">4 KB persistent SRAM · Zero KV cache</div>
+        <div class="stat-label">Scaled O(1) Dyadic 2.43M</div>
+        <div class="stat-val" id="statM2Bpb">Loading...</div>
+        <div class="stat-sub" id="statM2Sub">6L D=192 · 9 KB O(1) SRAM · Zero KV cache</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Tokenizer</div>
         <div class="stat-val">OpenAI r50k</div>
-        <div class="stat-sub">V=4096 exact closed prefix · 45.3 KiB</div>
+        <div class="stat-sub">V=4096 · 4,096/4,096 tiktoken exact · 45.3 KiB</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Rattle Verification</div>
@@ -48,7 +50,7 @@
     </section>
 
     <main class="grid-main">
-      <!-- Left: Cheap Yellow Display (CYD) Hardware Simulator -->
+      <!-- Left: CYD 320x240 Hardware Simulator + Live Hardware Partition Gauges -->
       <section class="panel">
         <h2>
           <span>ESP32-2432S028R ("CYD") Live Simulator</span>
@@ -76,7 +78,7 @@
           <input id="rfSlider" type="range" min="0" max="100" value="55">
           <div class="rf-row" style="margin:6px 0 0; font-size:11.5px; color:#8fa4c8;">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-              <input id="rfAutoChk" type="checkbox" checked> Auto RF Drift (simulates ambient 2.4&nbsp;GHz beacon flux)
+              <input id="rfAutoChk" type="checkbox" checked> Auto RF Drift (ambient 2.4&nbsp;GHz beacon flux)
             </label>
           </div>
           <div class="cyd-controls">
@@ -84,9 +86,29 @@
             <button id="btnSceneToggle" class="btn">Toggle CYD Scene</button>
           </div>
         </div>
+
+        <div class="hw-gauge-box">
+          <div class="rf-row"><span>4 MB Stock Flash Partition (Rattle Proved)</span><code id="flashBudgetTxt">—</code></div>
+          <div class="bar-track">
+            <div id="barFw" class="bar-seg bar-fw" title="ESP-IDF + CYD TFT Firmware (900 KiB)"></div>
+            <div id="barTok" class="bar-seg bar-tok" title="OpenAI r50k_base Tokenizer (45.3 KiB)"></div>
+            <div id="barMod" class="bar-seg bar-model" title="Active Model Weights"></div>
+          </div>
+          <div class="rf-row"><span>520 KB Stock SRAM (Zero PSRAM)</span><code id="sramBudgetTxt">—</code></div>
+          <div class="bar-track">
+            <div id="barRtos" class="bar-seg bar-fw" title="FreeRTOS + Display Buffer (220 KiB)"></div>
+            <div id="barKv" class="bar-seg bar-kv" title="Model State / KV Cache + Scratch"></div>
+          </div>
+          <div class="bar-legend">
+            <span><i class="dot bar-fw"></i>Firmware/RTOS</span>
+            <span><i class="dot bar-tok"></i>OpenAI Tok</span>
+            <span><i class="dot bar-model"></i>Weights</span>
+            <span><i class="dot bar-kv"></i>State/KV</span>
+          </div>
+        </div>
       </section>
 
-      <!-- Right: Live Model Playground -->
+      <!-- Right: Live Model Playground + Interactive Chat + Top-5 Probabilities -->
       <section class="panel">
         <h2>
           <span>Offline Browser Inference Playground</span>
@@ -95,73 +117,91 @@
 
         <div class="model-grid">
           <button class="model-btn active" data-model="ts7m">
-            <span class="m-title">1. ScAGI-TS-7.4M (Q3_0 Flagship)</span>
+            <span class="m-title">1. ScAGI-TS-7.4M v3 (Q3_0)</span>
             <span class="m-meta">8L GPT-Neo D=256 · 2.95 MiB Flash</span>
-            <span class="m-badge">28.4&times; Lukas 260K · Smartest</span>
-          </button>
-          <button class="model-btn" data-model="ts2m">
-            <span class="m-title">2. ScAGI-TS-2.1M (Q4_0)</span>
-            <span class="m-meta">8L GPT-Neo D=128 · 1.18 MiB Flash</span>
-            <span class="m-badge">8.2&times; Lukas 260K · Balanced</span>
+            <span class="m-badge">28.4&times; Lukas 260K · Flagship + Chat</span>
           </button>
           <button class="model-btn" data-model="dyadic">
-            <span class="m-title">3. ScAGI-Dyadic-O1 (Q4_0)</span>
-            <span class="m-meta">4L Dual-Timescale · 4 KB SRAM</span>
-            <span class="m-badge">O(1) Infinite Context</span>
+            <span class="m-title">2. ScAGI-Dyadic-2.4M v3 (Q4_0)</span>
+            <span class="m-meta">6L D=192 Recurrent · 9 KB O(1) SRAM</span>
+            <span class="m-badge">Zero Attention · Infinite Context</span>
+          </button>
+          <button class="model-btn" data-model="ts2m">
+            <span class="m-title">3. ScAGI-TS-2.1M (Q4_0)</span>
+            <span class="m-meta">8L GPT-Neo D=128 · 1.18 MiB Flash</span>
+            <span class="m-badge">8.2&times; Lukas 260K · Fast Baseline</span>
           </button>
           <button class="model-btn" data-model="counts">
-            <span class="m-title">4. ScAGI-Counts-Dialogue</span>
-            <span class="m-meta">FNV-1a-64 Table · &lt;2 KB SRAM</span>
+            <span class="m-title">4. ScAGI-Counts v3 (65K Slots)</span>
+            <span class="m-meta">Orders 1–10 FNV-1a-64 · &lt;2 KB SRAM</span>
             <span class="m-badge">0 Matmuls · Pure Lookup</span>
           </button>
         </div>
 
-        <div class="preset-row" id="presetRow"></div>
+        <div class="mode-tabs">
+          <button id="tabPrompt" class="tab-btn active">Prompt Studio &amp; 4-Model Compare</button>
+          <button id="tabChat" class="tab-btn">Interactive Multi-Turn Chat</button>
+        </div>
 
-        <textarea id="promptInput" spellcheck="false">Snowy says: Look, Santa, I found a shiny red sled!
+        <!-- Prompt Studio Pane -->
+        <div id="panePrompt">
+          <div class="preset-row" id="presetRow"></div>
+          <textarea id="promptInput" spellcheck="false">Snowy says: Look, Santa, I found a shiny red sled!
 Santa says:</textarea>
-
-        <div class="decode-row">
-          <label>Temperature (0 = greedy)
-            <input id="tempInput" type="number" min="0" max="1.5" step="0.05" value="0.0">
-          </label>
-          <label>Top-K
-            <input id="topKInput" type="number" min="1" max="100" step="1" value="20">
-          </label>
-          <label>Rep. Penalty
-            <input id="repInput" type="number" min="1.0" max="1.6" step="0.05" value="1.05">
-          </label>
-          <label>Max New Tokens
-            <input id="maxTokInput" type="number" min="8" max="160" step="4" value="44">
-          </label>
-          <label>Seed
-            <input id="seedInput" type="number" min="1" max="999999" step="1" value="2026">
-          </label>
+          <div class="decode-row">
+            <label>Temperature (0 = greedy)
+              <input id="tempInput" type="number" min="0" max="1.5" step="0.05" value="0.0">
+            </label>
+            <label>Top-K
+              <input id="topKInput" type="number" min="1" max="100" step="1" value="20">
+            </label>
+            <label>Rep. Penalty
+              <input id="repInput" type="number" min="1.0" max="1.6" step="0.05" value="1.05">
+            </label>
+            <label>Max New Tokens
+              <input id="maxTokInput" type="number" min="8" max="160" step="4" value="48">
+            </label>
+            <label>Seed
+              <input id="seedInput" type="number" min="1" max="999999" step="1" value="2026">
+            </label>
+          </div>
+          <div class="action-row">
+            <button id="btnGenerate" class="btn primary">Generate Offline</button>
+            <button id="btnCompare" class="btn green">Compare All 4 Models</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+          <div class="output-box" id="genOutput"><span class="out-prompt">Loading weights...</span></div>
+          <div class="out-meta" id="genMeta"></div>
+          <div class="compare-grid" id="compareResults"></div>
         </div>
 
-        <div class="action-row">
-          <button id="btnGenerate" class="btn primary">Generate Offline</button>
-          <button id="btnCompare" class="btn green">Compare All 4 Models</button>
-          <button id="btnStop" class="btn danger" disabled>Stop</button>
+        <!-- Interactive Multi-Turn Chat Pane -->
+        <div id="paneChat" class="hidden">
+          <div class="chat-box" id="chatThread"></div>
+          <div class="chat-input-row">
+            <input id="chatInput" type="text" placeholder="Type a message to chat offline with the selected ESP32 model...">
+            <button id="btnChatSend" class="btn primary">Send</button>
+            <button id="btnChatClear" class="btn">Clear</button>
+          </div>
         </div>
 
-        <div class="output-box" id="genOutput"><span class="out-prompt">Loading weights...</span></div>
-        <div class="out-meta" id="genMeta"></div>
+        <div class="probs-box">
+          <div class="probs-title">Live Top-5 Next-Token Probability Distribution (OpenAI r50k_base)</div>
+          <div id="probsList"><span style="font-size:11.5px;color:#64748b;">Run generation or chat to inspect live token probabilities.</span></div>
+        </div>
         <div class="tok-strip" id="tokStrip" title="Live OpenAI r50k_base BPE tokens"></div>
-        <div class="compare-grid" id="compareResults"></div>
       </section>
     </main>
 
     <div class="section-stack">
       <div class="honesty-banner">
-        <b>Hardware Honesty Note:</b> All model weights, quantization, held-out TinyStories evaluations, 4-way bit-parity checks (PyTorch = Rattle native <code>-O3 --no-fallback</code> = C11 = Browser JS), and Rattle formal Flash/SRAM proofs are <b>measured and verified</b>. Speeds displayed in this playground are live browser JS speeds on your device; no physical ESP32-2432S028R board has been flashed yet, so physical board tok/s is not claimed until measured on hardware.
+        <b>Hardware Honesty Note:</b> All model weights, Q3_0/Q4_0 QAT quantization, dual held-out evaluations (pure TinyStories + Everyday Conversations), 4-way bit-parity checks (PyTorch = Pure Rattle <code>-O3 --no-fallback</code> = C11 <code>-Werror</code> = Browser JS), and formal Rattle Flash/SRAM/overflow proofs are <b>measured and verified</b>. Speeds in this playground are live browser JS speeds on your device; no physical ESP32-2432S028R board has been flashed yet, so physical board tok/s is not claimed until measured on hardware.
       </div>
 
-      <!-- Benchmark Comparison Table -->
       <section class="panel">
         <h2>
-          <span>ESP32 Model Suite Comparison (vs. Lukas Wesemann's Christmas CYD Demo)</span>
-          <span class="tag-note">Frozen Pure TinyStories Held-Out Test Split</span>
+          <span>ESP32 Model Suite Comparison (Pure TinyStories + Unseen Everyday Conversations Chat)</span>
+          <span class="tag-note">SHA-256-Disjoint Held-Out Splits</span>
         </h2>
         <div class="table-wrap">
           <table>
@@ -171,8 +211,8 @@ Santa says:</textarea>
                 <th>Architecture &amp; Tokenizer</th>
                 <th>Flash Binary</th>
                 <th>ESP32 SRAM State</th>
-                <th>Frozen Test Metric</th>
-                <th>Verification</th>
+                <th>Pure TinyStories Test</th>
+                <th>Unseen Real Chat Test</th>
               </tr>
             </thead>
             <tbody>
@@ -181,47 +221,46 @@ Santa says:</textarea>
                 <td>260K Llama-style Transformer<br><code>SentencePiece 512</code></td>
                 <td>~260 KB (int8)</td>
                 <td>O(L) KV cache</td>
-                <td>Not published (measured 16.6–17.0 tok/s on CYD)</td>
-                <td>Hardware video demo</td>
+                <td>Not published (17 tok/s on CYD)</td>
+                <td>—</td>
               </tr>
               <tr>
-                <td><b>ScAGI-TinyStories-7.4M (Q3_0)</b><br><small style="color:#f472b6;">Flagship · 28.4&times; Lukas 260K</small></td>
+                <td><b>1. ScAGI-TS-7.4M v3 (Q3_0)</b><br><small style="color:#f472b6;">Flagship · 28.4&times; Lukas 260K</small></td>
                 <td>8L GPT-Neo D=256 H=16 FF=1024<br><code>OpenAI r50k_base V=4096</code></td>
                 <td id="m4FlashCell">3,017.0 KiB (2.95 MiB)</td>
                 <td>128 KB INT4 KV (ctx=64)</td>
                 <td id="m4BpbCell">Loading...</td>
-                <td><span class="tag-pass">Q3_0 Rattle + C11 + JS</span></td>
+                <td id="m4ChatCell">Loading...</td>
               </tr>
               <tr>
-                <td><b>ScAGI-TinyStories-2.1M (Q4_0)</b><br><small style="color:#4ade80;">Highest Intelligence · 8.2&times; params</small></td>
+                <td><b>2. ScAGI-Dyadic-2.4M v3 (Q4_0)</b><br><small style="color:#38bdf8;">Scaled O(1) · Zero Attention</small></td>
+                <td>6L Dual-Timescale Gated-Dyadic D=192<br><code>OpenAI r50k_base V=4096</code></td>
+                <td id="m2FlashCell">1,352.6 KiB (1.32 MiB)</td>
+                <td><b>9 KB O(1) state</b> (0 KV cache)</td>
+                <td id="m2BpbCell">Loading...</td>
+                <td id="m2ChatCell">Loading...</td>
+              </tr>
+              <tr>
+                <td><b>3. ScAGI-TS-2.1M (Q4_0)</b><br><small style="color:#4ade80;">Balanced · 8.2&times; Lukas 260K</small></td>
                 <td>8L GPT-Neo D=128 H=16 FF=512<br><code>OpenAI r50k_base V=4096</code></td>
                 <td id="m1FlashCell">1,204.5 KiB</td>
                 <td>128 KB INT4 KV (ctx=128)</td>
-                <td id="m1BpbCell">0.8278 bpb / 6.48 ppl (56.4% acc)</td>
-                <td><span class="tag-pass">Rattle + C11 + JS Parity</span></td>
+                <td id="m1BpbCell">0.8278 bpb / 6.48 ppl (56.4%)</td>
+                <td id="m1ChatCell">Loading...</td>
               </tr>
               <tr>
-                <td><b>ScAGI-Dyadic-O1-874K (Q4_0)</b><br><small style="color:#38bdf8;">Infinite Context · O(1) SRAM</small></td>
-                <td>4L Dual-Timescale Gated-Dyadic<br><code>OpenAI r50k_base V=4096</code></td>
-                <td id="m2FlashCell">~504 KiB</td>
-                <td><b>4 KB O(1) state</b> (0 KV cache)</td>
-                <td id="m2BpbCell">Loading...</td>
-                <td><span class="tag-pass">O(1) Rattle Theorem</span></td>
-              </tr>
-              <tr>
-                <td><b>ScAGI-Counts-Dialogue</b><br><small style="color:#facc15;">Zero Matmuls · Pure Flash Table</small></td>
-                <td>Orders 1–3 FNV-1a Open-Addressing<br><code>OpenAI r50k_base V=4096</code></td>
-                <td id="m3FlashCell">~656 KiB</td>
+                <td><b>4. ScAGI-Counts-Dialogue v3</b><br><small style="color:#facc15;">Zero Matmuls · Pure Flash Table</small></td>
+                <td>Orders 1–10 Dual-FNV-1a-64 (65K slots)<br><code>OpenAI r50k_base V=4096</code></td>
+                <td id="m3FlashCell">1,296.0 KiB (1.27 MiB)</td>
                 <td><b>&lt;2 KB SRAM</b> (0 matmuls)</td>
                 <td id="m3BpbCell">Loading...</td>
-                <td><span class="tag-pass">O(1) Lookup Proof</span></td>
+                <td id="m3ChatCell">Loading...</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- Live Browser Parity + Rattle Proof Receipts -->
       <section class="panel">
         <h2>
           <span>4-Way Bit Parity Self-Test &amp; Rattle Formal Proofs</span>
@@ -231,7 +270,7 @@ Santa says:</textarea>
           Formal proofs checked by <code>rattle theorem</code> &amp; <code>rattle typing</code> (<code>Esp32Bounds.antt</code> + <code>esp32_contracts.rt</code>):
           (1) Transformer KV cache is strictly not <code>O(1)</code> while Dual-Timescale Dyadic &amp; AGI Counts are <code>O(1)</code>;
           (2) Q4_0 group-32 bound <code>32 &times; 7 &times; 127 = 28,448 &lt; 32,767</code> AND Q3_0 group-64 bound <code>64 &times; 4 &times; 127 = 32,512 &lt; 32,767</code> (zero int16 overflow);
-          (3) Exact 4&nbsp;MB Flash (including 2.95&nbsp;MiB 7.38M Q3_0 flagship with 133.7&nbsp;KiB slack!) &amp; 520&nbsp;KB SRAM budgets proved;
+          (3) Exact 4&nbsp;MB Flash (including 2.95&nbsp;MiB 7.39M Q3_0 flagship and 1.32&nbsp;MiB 6L 2.43M O(1) Dyadic) &amp; 520&nbsp;KB SRAM budgets proved;
           (4) Lossless OpenAI <code>r50k_base</code> byte-fallback invariant;
           (5) 5/5 targeted negative mutants rejected. Native Rattle inference compiled with <code>-O3 --no-fallback</code>.
         </p>
@@ -240,12 +279,12 @@ Santa says:</textarea>
     </div>
 
     <footer>
-      <span>ScAGI ESP32-Pro · MIT Code · TinyStories CDLA-Sharing-1.0 · OpenAI GPT-2 r50k_base</span>
+      <span>ScAGI ESP32-Pro v3 · MIT Code · TinyStories CDLA-Sharing-1.0 · Everyday Conversations Apache-2.0 · OpenAI GPT-2 r50k_base</span>
       <span><a href="https://github.com/Marxist-Leninist/scagi-esp32" target="_blank" rel="noopener">github.com/Marxist-Leninist/scagi-esp32</a></span>
     </footer>
   </div>
 
-  <script src="engine.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="engine.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

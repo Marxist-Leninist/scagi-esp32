@@ -153,16 +153,16 @@ pub fn main() {
     // Model 1 (ScAGI-TinyStories-2.1M Q4_0): 65,664 Q4 groups + 22,272 f16 params + 46,349 B tok + 900 KB fw <= 4 MB Flash
     let FlashPlan { q4_bytes: _q1, f16_bytes: _f1, total_bytes: _t1, slack_bytes: _s1 } =
         esp32_flash_budget(921600, 46349, 65664, 22272, 4194304);
-    // Model 2 (ScAGI-Dyadic-O1 874K Q4_0): 27,200 Q4 groups + 4,096 f16 params + 46,349 B tok + 900 KB fw <= 4 MB Flash
+    // Model 2 v3 (ScAGI-Dyadic-O1 1.9M 6L D=192 Q4_0): 75,648 Q4 groups + 11,712 f16 params + 46,349 B tok + 900 KB fw <= 4 MB Flash
     let FlashPlan { q4_bytes: _q2, f16_bytes: _f2, total_bytes: _t2, slack_bytes: _s2 } =
-        esp32_flash_budget(921600, 46349, 27200, 4096, 4194304);
+        esp32_flash_budget(921600, 46349, 75648, 11712, 4194304);
     // Zero-overflow MAC proofs (Q4_0 group-32 AND Q3_0 group-64)
     let _mac4 = q4_group32_mac_bound(7, 127);
     let _mac3 = q3_group64_mac_bound(4, 127);
     // SRAM check: Flagship M4 (INT4 KV ctx=64 = 131,072 B + 32 KB scratch + 220 KB RTOS/TFT = 389,120 <= 532,480)
     let SramPlan { used_bytes: _u4, slack_bytes: _sl4 } = esp32_sram_budget(131072, 32768, 225280, 532480);
-    // SRAM check: Model 2 (O(1) Dyadic state = 4,096 B + 18 KB scratch + 220 KB RTOS/TFT <= 532,480)
-    let SramPlan { used_bytes: _u2, slack_bytes: _sl2 } = esp32_sram_budget(4096, 18432, 225280, 532480);
+    // SRAM check: Model 2 v3 (O(1) 6L D=192 Dyadic state = 9,216 B + 20 KB scratch + 220 KB RTOS/TFT <= 532,480)
+    let SramPlan { used_bytes: _u2, slack_bytes: _sl2 } = esp32_sram_budget(9216, 20480, 225280, 532480);
     // Lossless OpenAI r50k_base V=4096 byte fallback
     let _ok = openai_bpe_byte_in_bounds(255, 4096);
 }
