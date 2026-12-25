@@ -1,0 +1,15 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.dot_cross.crate.given use dot-given
+from Rattle.dot_cross.specs use Positive, Negative
+from Prim.Native.Nat use ◌+◌, ◌*◌, ◌≤◌
+from native.List use length
+from std.Path use ◌≡◌
+abbrev pub dot {𝓁} : dot-given {𝓁, _}
+dot = record {
+ loop-x = λ now.
+ (now.i + length now.x-iterator ≡ length now.a.now) ×
+ (now.p + now.q ≤ 16384 * now.i) ×
+ (now.p + Positive now.i now.x-iterator now.b.now ≡ Positive 0 now.a.now now.b.now) ×
+ (now.q + Negative now.i now.x-iterator now.b.now ≡ Negative 0 now.a.now now.b.now);
+}

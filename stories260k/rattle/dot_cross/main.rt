@@ -1,0 +1,37 @@
+#![dialect(Rattle)]
+// Signed i8 two's-complement bytes, separated nonnegative sums.
+// A negative byte x>=128 has magnitude 256-x. No signed overflow.
+#[total]
+pub fn term(a:u8,b:u8)->(u64,u64)
+ ensures exact { result.0 ≡ specs.Pos a b × result.1 ≡ specs.Neg a b }
+ ensures bound { result.0 + result.1 ≤ 16384 }
+{
+ let na=a>=128;let nb=b>=128;
+ let x=if na {256-(a as u64)} else {a as u64};
+ let y=if nb {256-(b as u64)} else {b as u64};
+ let p=x*y;
+ if na==nb {(p,0)} else {(0,p)}
+}
+#[total]
+pub fn at(b:&[u8],i:usize)->u8
+ ensures exact { result ≡ specs.At b.now i }
+{
+ if i>=b.len(){return 0;}
+ b[i]
+}
+// Exact cross sums for n<=172, same lengths. Callers subtract the two
+// returned unsigned sums as int32; both <=172*16384 = 2818048.
+#[total]
+pub fn dot(a:&[u8],b:&[u8])->(u64,u64)
+ requires { length a.now ≤ 172 × length a.now ≡ length b.now }
+ ensures exact { result.0 ≡ specs.Positive 0 a.now b.now × result.1 ≡ specs.Negative 0 a.now b.now }
+ ensures range { result.0 + result.1 ≤ 2818048 }
+{
+ let mut i=0usize;
+ let mut p=0u64;let mut q=0u64;
+ for &x in a {
+  let (u,v)=term(x,at(b,i));
+  p+=u;q+=v;i+=1;
+ }
+ (p,q)
+}

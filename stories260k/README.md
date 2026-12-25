@@ -43,3 +43,7 @@ Actual prior Rattle-generated sm75 AdamW PTX and scoped Rattle guard sources sta
 
 ## Browser inference (local only)
 `browser/engine.mjs` and `browser/weights.mjs` are a self-contained ES-module implementation of the same quantized Transformer. No prompts leave the browser. Import `generate` from `engine.mjs`; `generate(prompt,{maxNew:64,temperature:0.8,seed:20261225,context:96})` returns `{text,tokens,elapsedMs,context,used}`. `Stories260K` and `encode` are also exported for stepwise UI. Browser tokenizer and all 46,592 logits across 91 prompt positions matched the host C implementation within 5e-8 (printed C decimal representation), 91/91 argmax. Test with `node stories260k/browser/test.mjs ./stories`. This Node test is not a physical ESP32 benchmark.
+
+The compact OpenAI vocabulary initializer `tools/adapt_vocab.py --mode compact --out data/stories260k/compact-initial.bin` maps 307 rows directly from the native pretrained vocabulary and initializes 203 unmatched rows using averaged native byte embeddings; BOS/EOS map to the native special rows. Transformer core is unchanged, classifier tied. This is an initialization only, not a trained compact tokenizer model or compatible native firmware export. See `tests/compact_initial.json`.
+
+An additional staged Rattle integer-dot cross-sum candidate in `rattle/dot_cross/` has 65,536 exhaustive pair and 1,384 independent vector oracle checks, without new theorem/MIR/native execution. It is not substituted into actual C inference.

@@ -1,0 +1,19 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌<◌
+from std.List use List, [], ◌∷◌
+from native.List use get_or, length
+from native.Bool use ltb
+from std.Bool use cond
+abbrev pub Mag : ℕ → ℕ
+Mag x = cond (ltb x 128) x (256-x)
+abbrev pub Pos : ℕ → ℕ → ℕ
+Pos a b = cond (ltb a 128) (cond (ltb b 128) (Mag a * Mag b) 0) (cond (ltb b 128) 0 (Mag a * Mag b))
+abbrev pub Neg : ℕ → ℕ → ℕ
+Neg a b = cond (ltb a 128) (cond (ltb b 128) 0 (Mag a * Mag b)) (cond (ltb b 128) (Mag a * Mag b) 0)
+abbrev pub At : List ℕ → ℕ → ℕ
+At b i = cond (ltb i (length b)) (get_or b i 0) 0
+abbrev pub Positive : ℕ → List ℕ → List ℕ → ℕ
+Positive i [] b = 0
+Positive i (x ∷ rest) b = Pos x (At b i) + Positive (i+1) rest b
+abbrev pub Negative : ℕ → List ℕ → List ℕ → ℕ
+Negative i [] b = 0
+Negative i (x ∷ rest) b = Neg x (At b i) + Negative (i+1) rest b
