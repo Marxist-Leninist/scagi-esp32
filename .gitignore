@@ -4,3 +4,5 @@ sdkconfig.old
 __pycache__/
 *.o
 scagi
+
+data/

@@ -1,13 +1,15 @@
 # ScAGI ESP32 — tiny offline neural language model
-An initial **working host-tested** int8 recurrent character language model intended for common ESP32 and ESP32-S3 boards. It learns a next-character distribution from a small self-authored synthetic corpus; there is no network access, cloud inference, retrieval, scripted answer table, or downloaded model. This is an embedded learning demo, not a general-purpose chatbot.
+A real int8 recurrent character language model intended for ESP32 and ESP32-S3. It runs locally without Wi-Fi, cloud inference, retrieval, or scripted answer tables. The default model is now trained on the actual public [Salesforce WikiText-2 raw-v1 dataset](https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1), not the synthetic prototype corpus.
 
 ## Try it on a computer (no dependencies beyond C compiler and Python 3)
 ```sh
 python3 tests/test_host.py
+python3 tests/test_integer.py
 cc -std=c11 -O2 main/model.c main/host.c -o scagi
-./scagi "the oak"
+./scagi "the history of"
+./scagi "the history of" --sample 123
 ```
-The first command compares actual C hidden states and logits exactly against independently generated Python integer fixtures.
+The tests compare actual C hidden states and logits against independent integer references: six training-generated fixtures and 132 additional stdlib cases. Seeded top-6 integer sampling is optional; it is an approximation to a Boltzmann distribution, not exact softmax.
 
 ## ESP32 / ESP32-S3
 With the official ESP-IDF installed and activated:
@@ -16,23 +18,35 @@ idf.py set-target esp32      # or esp32s3
 idf.py build
 idf.py -p /dev/ttyUSB0 flash monitor
 ```
-On Windows replace the serial port with its COM number. On boot the serial console prints an 80-character greedy completion; enter a short prompt and press Enter for another. The console can be closed with Ctrl+]. No Wi-Fi, PSRAM, filesystem, model download, microphone or cloud account is required.
+On Windows use the correct COM port. On boot the serial console shows an 80-character seeded completion; enter a short prompt and press Enter for another. Ctrl+] closes the monitor. No PSRAM, filesystem, external model download, microphone or cloud account is required.
 
-**Qualification:** only the core/host executable has been built and tested here. ESP-IDF toolchain and a physical board were not available; the firmware project is staged for those checks, not represented as already flashed, benchmarked or hardware-verified.
+**Qualification:** actual portable C inference has been compiled and tested. Firmware entry host syntax was checked against minimal FreeRTOS declarations. A physical board and ESP-IDF toolchain were not available; no firmware build, flash, ESP32 timing or memory measurement is claimed.
+
+## Real-data improvement pass
+All numbers below are for the same frozen 7,936 held-out **normalized character** prediction positions, four 32-character windows per test article. Train/validation/test article hashes are disjoint (613/60/62 docs). The two WikiText models use the exact same seeded 409,600 training positions and 800 updates; selection uses validation NLL only.
+
+| Model | Int8 parameters | Test NLL (nat/char) | Test next-char accuracy |
+|---|---:|---:|---:|
+| Original synthetic 24 hidden | 2,732 | 7.4324 | 9.75% |
+| WikiText 24 hidden | 2,732 | 2.2514 | 34.63% |
+| WikiText 64 hidden (default) | 9,772 | 2.1271 | 38.34% |
+
+The wider model's float NLL was 2.1269; int8 2.1271. Its quantized validation NLL was 2.1037 (versus 2.2302 for real-data H24). The raw generated samples remain fragmentary; greedy output frequently repeats, and seeded sampling yields more varied but often misspelled text. This is a small embedded language-model research demo, not a general chatbot or full-WikiText benchmark. Exact results, greedy sample outputs and frozen evaluation hashes are in `tests/wikitext_training.json`. The old synthetic baseline remains available at commit `2b0584502ad8b6ba732c58876359f585c72addc6` and under `baselines/synthetic-v1/`; matched WikiText H24 weights are included separately.
 
 ## Model and memory
-- 44-character vocabulary, 24 recurrent hidden units; learned embedding, full recurrent matrix, output head and bias, 2,732 int8 parameters.
-- Recurrent state is 24 bytes, logits 176 bytes, temporary hidden state 24 bytes. Weight payload 2,732 bytes (~2.67 KiB) in read-only firmware data, plus vocabulary and code. These are array-size calculations, not measured ESP-IDF total memory; the RTOS, standard I/O, stack and firmware image add overhead.
-- Integer softsign activation, int32 accumulation, deterministic lowest-index argmax. Worst-case accumulation bounded by 25×127×127 = 403,225; numerator 51,209,575, safely within int32. Unsupported characters map to space.
-- 800 seeded CPU-only training updates, 308 training sentences, 76 distinct held-out combinations. Quantized held-out next-character accuracy 89.91% (1,924/2,140), NLL 0.2574 nat/character. This highly templated corpus is deliberately tiny; high accuracy is not evidence of generalization beyond the template. Greedy continuations may repeat.
-- Rattle: `rattle/integer_kernel.rt` contains a source-only host contract candidate for integer softsign magnitude. It is not yet machine-checked or compiled to ESP32. The actual firmware uses portable C, not an unverified Xtensa/RISC-V compiler backend.
+- 44-character vocabulary; lowercase ASCII, unsupported characters map to space. The corpus normalization lowercases Unicode and maps unrepresented characters to space. These metrics are not lossless raw-byte metrics.
+- 64 recurrent hidden units, learned embedding, recurrent matrix, output head and bias: 9,772 int8 parameters (~9.54 KiB read-only weight payload). State 64 bytes, logits 176 bytes, temporary hidden 64 bytes; sampler scratch arrays 48 bytes. Actual RTOS, stack, model code and I/O add overhead.
+- Integer softsign activation, int32 accumulation, deterministic lowest-index argmax. Worst-case accumulation bounded by 65×127×127 = 1,048,385; numerator 133,144,895, safely within int32.
+- Rattle: `rattle/integer_kernel.rt` is a source-only host contract candidate for integer softsign magnitude. It has not been machine-checked or compiled to ESP32. Firmware uses portable C, not an unverified Xtensa/RISC-V backend.
 
-## Reproduce training (offline)
-Python 3 and NumPy 2.2.6:
+## Reproduce real-data training
+Python 3, NumPy 2.2.6 and PyArrow (the fetch script verifies pinned parquet SHA-256 hashes):
 ```sh
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tools/train.py
+python3 tools/fetch_wikitext.py
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tools/train_wikitext.py
 python3 tests/test_host.py
+python3 tests/test_integer.py
 ```
-The script contains all self-authored training text, freezes a separate held-out split, trains a real recurrent neural network and emits reproducible int8 weights, fixtures and measured metrics. See `tests/training.json`. Code, model weights and synthetic corpus are MIT-licensed.
+The downloaded corpus stays in ignored `data/`, not in the Git repository. Source manifests in `tests/wikitext_manifest.json` include revision, SHA-256, article counts and OOV counts. Original synthetic training is separately reproducible via `python3 baselines/synthetic-v1/train.py`.
 
-Additional host checks: run `python3 tests/test_integer.py` for 132 independent standard-library integer parity prompts (including out-of-vocabulary characters) and host syntax checking of the actual firmware entry against minimal FreeRTOS API declarations. This syntax check is not an ESP-IDF or hardware qualification. The included training run was repeated on the same NumPy 2.2.6 environment and emitted byte-identical weight, fixture and metric files.
+Code is MIT; WikiText-trained weights are distributed with CC BY-SA 3.0 attribution and share-alike terms as described in [DATA_LICENSE.md](DATA_LICENSE.md). No original WikiText articles are redistributed in this repository.

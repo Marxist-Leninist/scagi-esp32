@@ -1,0 +1,7 @@
+# Training data provenance and attribution
+
+The real-data weights were trained from **WikiText-2**, raw configuration `wikitext-2-raw-v1`, published by Salesforce and hosted on Hugging Face: https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1.
+
+WikiText was introduced by Stephen Merity, Caiming Xiong, James Bradbury, and Richard Socher, *Pointer Sentinel Mixture Models* (2016), https://arxiv.org/abs/1609.07843. The original dataset is derived from English Wikipedia articles by their respective contributors. Hugging Face lists the dataset licenses CC BY-SA 3.0 and GFDL, see the dataset card and original Wikipedia attribution/history. The published weights are offered under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) to preserve dataset attribution and share-alike; no raw WikiText text is included. The code is MIT-licensed as described in LICENSE; the original self-authored synthetic model and corpus remain MIT.
+
+Processing: article-boundary parsing, document-disjoint official splits and hash checks, character lowercasing and unknown-character replacement, seeded training windows, 800 optimizer updates for each hidden width. Split hashes and outcome metrics are in tests/wikitext_manifest.json and tests/wikitext_training.json. The model generates imperfect character continuations, not factual answers, and the training sample is a small subset of WikiText-2.

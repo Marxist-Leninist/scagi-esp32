@@ -1,0 +1,38 @@
+{
+  "repo": "Salesforce/wikitext",
+  "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+  "config": "wikitext-2-raw-v1",
+  "licenses": [
+    "CC-BY-SA-3.0",
+    "GFDL"
+  ],
+  "splits": {
+    "train": {
+      "parquet_sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7",
+      "bytes": 6357543,
+      "documents": 613,
+      "raw_characters": 10892461,
+      "normalized_characters": 10892462,
+      "oov_normalized_to_space": 169714,
+      "document_manifest_sha256": "17172cedc225c9f5468b3ac6a7eb245388cdf374b5d2b00a0886cd265911ce6e"
+    },
+    "validation": {
+      "parquet_sha256": "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c",
+      "bytes": 657209,
+      "documents": 60,
+      "raw_characters": 1142150,
+      "normalized_characters": 1142150,
+      "oov_normalized_to_space": 16702,
+      "document_manifest_sha256": "200550b1d2efba22d39be367d69863c59559ab0388df714a818225f2d09ade83"
+    },
+    "test": {
+      "parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "bytes": 732610,
+      "documents": 62,
+      "raw_characters": 1285622,
+      "normalized_characters": 1285622,
+      "oov_normalized_to_space": 19591,
+      "document_manifest_sha256": "096a0a9f39a346ca76bcd9cd7119be9bd46b55574966a1fe0aeffc9975606fc5"
+    }
+  }
+}

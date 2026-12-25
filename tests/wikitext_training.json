@@ -1,0 +1,100 @@
+{
+  "seed": 20261225,
+  "steps_per_arm": 800,
+  "batch": 16,
+  "sequence": 32,
+  "training_positions_per_arm": 409600,
+  "eval_windows_per_document": 4,
+  "synthetic_baseline": {
+    "hidden": 24,
+    "parameters": 2732,
+    "quantized_dev": {
+      "n": 7680,
+      "nll": 7.412663461009076,
+      "accuracy": 0.10065104166666666,
+      "bpc": 10.694212814976614
+    },
+    "quantized_test": {
+      "n": 7936,
+      "nll": 7.4324095437615085,
+      "accuracy": 0.09753024193548387,
+      "bpc": 10.722700390640531
+    }
+  },
+  "wikitext_h24": {
+    "hidden": 24,
+    "parameters": 2732,
+    "float_dev": {
+      "n": 7680,
+      "nll": 2.229813321431478,
+      "accuracy": 0.34296875,
+      "bpc": 3.2169406209373417
+    },
+    "float_test": {
+      "n": 7936,
+      "nll": 2.2498133220980243,
+      "accuracy": 0.34564012096774194,
+      "bpc": 3.2457945227167437
+    },
+    "quantized_dev": {
+      "n": 7680,
+      "nll": 2.230237321526495,
+      "accuracy": 0.34296875,
+      "bpc": 3.217552323771759
+    },
+    "quantized_test": {
+      "n": 7936,
+      "nll": 2.251413697542071,
+      "accuracy": 0.34627016129032256,
+      "bpc": 3.2481033764334306
+    }
+  },
+  "wikitext_h64": {
+    "hidden": 64,
+    "parameters": 9772,
+    "float_dev": {
+      "n": 7680,
+      "nll": 2.103921810785929,
+      "accuracy": 0.3873697916666667,
+      "bpc": 3.0353175628389883
+    },
+    "float_test": {
+      "n": 7936,
+      "nll": 2.1269054835842502,
+      "accuracy": 0.3860887096774194,
+      "bpc": 3.0684759936065404
+    },
+    "quantized_dev": {
+      "n": 7680,
+      "nll": 2.1037110117705233,
+      "accuracy": 0.38697916666666665,
+      "bpc": 3.035013444144838
+    },
+    "quantized_test": {
+      "n": 7936,
+      "nll": 2.1270825165529854,
+      "accuracy": 0.3834425403225806,
+      "bpc": 3.0687313981926088
+    }
+  },
+  "selected_hidden": 64,
+  "selection": "quantized validation NLL only",
+  "samples": [
+    {
+      "prompt": "the history of",
+      "greedy_continuation": " the a conter a deare the rece to the a for the rece to the a for the rece to th"
+    },
+    {
+      "prompt": "the machine",
+      "greedy_continuation": " the rece to the a for the rece to the a for the rece to the a for the rece to t"
+    },
+    {
+      "prompt": "the river flows",
+      "greedy_continuation": " . \n the a for the rece to the a for the rece to the a for the rece to the a for"
+    }
+  ],
+  "weights_sha256": "e125e43fc82543c2b2f8f9f7362b2162ba2c9552c26816144e320ba9e8f6168b",
+  "train_positions_sha256": "f4b869309ffa5bcb22ffeaf9ccd89aeb76b2916306de1a4d55e2b074112ad133",
+  "dev_windows_sha256": "c23779bc59ffe4b2018de4984dcdd4f6e139d9b2fa4cd0d7f3cd62dcaf5032b9",
+  "test_windows_sha256": "cf682cca59ffa1ab6ef3c8f96c9884babbc55f5b61655b61a22654e9b9254022"
+}
