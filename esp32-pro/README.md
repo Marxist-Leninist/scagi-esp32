@@ -1,7 +1,7 @@
 # ScAGI ESP32-Pro v3 — OpenAI `r50k_base` + Rattle-Verified Offline LLMs & Multi-Turn Chat for Stock $5 ESP32
 
 **Live Interactive Offline Playground (runs directly on all 4 exact ESP32 Flash `.bin` files in your browser + Interactive Multi-Turn Chat + Live Top-5 Token Probabilities + Live 4 MB Flash/520 KB SRAM Gauges + CYD 320×240 Simulator):**
-**[https://zqx.lat/scagi-esp32/](https://zqx.lat/scagi-esp32/)**
+**[https://opentransformers.dynv6.net/scagi-esp32/](https://opentransformers.dynv6.net/scagi-esp32/)** (free SG1 apex) · **[https://sg1.opentransformers.dynv6.net/scagi-esp32/](https://sg1.opentransformers.dynv6.net/scagi-esp32/)** (free SG1) · **[https://sg2.opentransformers.dynv6.net/scagi-esp32/](https://sg2.opentransformers.dynv6.net/scagi-esp32/)** (free SG2 mirror) · **[https://zqx.lat/scagi-esp32/](https://zqx.lat/scagi-esp32/)**
 
 `esp32-pro/` delivers **four genuinely stock-ESP32-sized (4 MB Flash, 520 KB SRAM, zero PSRAM) language & conversational models** sharing a single **45.3 KiB lossless OpenAI GPT-2 `r50k_base` BPE tokenizer** (`V = 4096`, cross-verified 4,096/4,096 tokens byte-for-byte against official `tiktoken`), **formally proved Rattle Flash/SRAM/Q3_0/Q4_0 overflow contracts**, **pure Rattle `-O3 --no-fallback` native inference kernels** (reaching **211.2 tok/s** on 6L 2.43M O(1) Dyadic — **11.6% faster than GCC `-O3` C11's 189.2 tok/s!**), **portable C11 (`-Werror`) + ESP32-2432S028R ("Cheap Yellow Display") ILI9341 firmware**, and **4-way `<= 1.44e-5` bit-level parity** across PyTorch, pure Rattle native, C11, and client-side browser JS.
 
