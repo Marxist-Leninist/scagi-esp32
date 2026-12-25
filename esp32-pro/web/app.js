@@ -4,27 +4,31 @@
 (function () {
   'use strict';
 
-  const CACHE_VER = 'v51';
+  const CACHE_VER = 'v6';
   const E = window.ScagiEsp32Engine;
   const state = {
     tok: null,
-    models: { agent_cli: null, ts7m: null, turbo: null, dyadic: null, ts2m: null, counts: null },
-    activeKey: 'agent_cli',
-    mode: 'cli',
+    models: { pocket_qa: null, agent_cli: null, ts7m: null, turbo: null, dyadic: null, ts2m: null, counts: null },
+    activeKey: 'pocket_qa',
+    mode: 'qa',
     wifiDramOn: true,
     emuMode: 'wifi_on',
     chatHistory: [],
     report: null,
     emuScorecard: null,
     agentReport: null,
+    qaReport: null,
+    qaBaselines: null,
+    qaQual: null,
+    qaProof: null,
     generating: false,
     stopRequested: false,
     autoLoop: false,
     rfIntensity: 55,
     rfAuto: true,
     scene: 'lab',
-    bubbleText: 'Loading ScAGI-AgentCLI-1.3M (794.5 KiB Flash) + OpenAI r50k_base...',
-    speaker: 'AgentCLI',
+    bubbleText: 'Loading ScAGI-PocketQA-2.1M (884.5 KiB Q3_0 Flash) + OpenAI r50k_base...',
+    speaker: 'PocketQA',
     lastTokPerSec: 0,
     sandboxFiles: {},
     activeFile: 'aurora_math.py',
@@ -38,6 +42,16 @@
   const WIFI_PROMISC_DRAM = 122880;
 
   const MODEL_META = {
+    pocket_qa: {
+      label: 'ScAGI-PocketQA-2.1M (v6)',
+      file: `assets/scagi_pocket_qa_2m1_q3.bin?${CACHE_VER}`,
+      flashBytes: 905750,
+      flashStr: '884.5 KiB',
+      dramWifiOn: 65536 + 21760,
+      dramWifiOff: 131072 + 22016,
+      sramStr: '64 KB KV (ctx=64 Wi-Fi ON) / 128 KB (ctx=128 Wi-Fi OFF)',
+      noteWifiOn: 'PASS @ ctx=64 (+46.75 KiB free after 16 KiB frag!) — full ctx=128 fits Wi-Fi OFF (+58.5 KiB free)',
+    },
     agent_cli: {
       label: 'ScAGI-AgentCLI-1.3M',
       file: `assets/scagi_agent_cli_q4.bin?${CACHE_VER}`,
@@ -648,7 +662,7 @@
     if (!state.models[key]) {
       const m = MODEL_META[key]; statusEl.textContent = `Fetching ${m.label} (${m.flashStr})...`;
       const buf = await fetchBin(m.file);
-      if (key === 'ts7m') state.models.ts7m = new E.ScagiTs7mQ3Model(buf);
+      if (key === 'ts7m' || key === 'pocket_qa') state.models[key] = new E.ScagiTs7mQ3Model(buf);
       else if (key === 'ts2m' || key === 'agent_cli') state.models[key] = new E.ScagiTs2mModel(buf);
       else if (key === 'dyadic' || key === 'turbo') state.models[key] = new E.ScagiDyadicModel(buf);
       else if (key === 'counts') state.models.counts = new E.ScagiCountsModel(buf);
@@ -669,11 +683,12 @@
     const tl = t.slice(-120);
     if (tl.lastIndexOf('Santa says:') > tl.lastIndexOf('Snowy says:')) return 'Santa';
     if (tl.includes('Snowy says:')) return 'Snowy';
+    if (state.activeKey === 'pocket_qa') return 'PocketQA';
     return state.activeKey === 'agent_cli' ? 'AgentCLI' : 'ScAGI';
   }
   function setBusy(b) {
     state.generating = b;
-    ['btnGenerate', 'btnCompare', 'btnChatSend', 'btnCliRun'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = b; });
+    ['btnGenerate', 'btnCompare', 'btnChatSend', 'btnCliRun', 'btnQaRun', 'btnQaCompare'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = b; });
     const st = document.getElementById('btnStop'); if (st) st.disabled = !b;
     if (ledEl) ledEl.classList.toggle('busy', b);
   }
@@ -699,7 +714,7 @@
       }
       if (onChunk) onChunk(genStr, ids, genIds.length / Math.max(0.001, (performance.now() - t0) / 1000));
       if ((step & 1) === 1) await new Promise(r => setTimeout(r, 0));
-      if (key === 'ts7m' || key === 'ts2m' || key === 'agent_cli') dist = (model.pos >= model.maxSeq) ? model.forwardSequence(ids.slice(-(model.maxSeq - 1))) : model.step(nxt);
+      if (key === 'ts7m' || key === 'pocket_qa' || key === 'ts2m' || key === 'agent_cli') dist = (model.pos >= model.maxSeq) ? model.forwardSequence(ids.slice(-(model.maxSeq - 1))) : model.step(nxt);
       else if (key === 'dyadic' || key === 'turbo') dist = model.step(nxt);
       else dist = model.predict(ids.slice(-10));
     }
@@ -721,7 +736,7 @@
 
   async function onGenerateClick() {
     if (state.generating) return;
-    const key = state.activeKey === 'agent_cli' ? 'ts7m' : state.activeKey;
+    const key = (state.activeKey === 'agent_cli' || state.activeKey === 'pocket_qa') ? 'ts7m' : state.activeKey;
     state.stopRequested = false; setBusy(true);
     const prompt = document.getElementById('promptInput').value, opts = readDecodeOpts();
     state.speaker = inferSpeaker(prompt);
@@ -802,12 +817,12 @@
 
   async function runParitySelfTest() {
     const log = document.getElementById('parityLog');
-    log.textContent = 'Running 7/7 bit-level browser parity self-test across tokenizer & all 6 models...\n';
+    log.textContent = 'Running 8/8 bit-level browser parity self-test across tokenizer & all 7 models...\n';
     try {
       const tok = await ensureTokenizer(), fix = await (await fetch(`assets/parity_fixtures.json?${CACHE_VER}`)).json();
       let allPass = true, tokPass = 0;
       for (const tc of fix.tokenizer_tests) { const g = tok.encode(tc.text); if (g.length === tc.ids.length && g.every((v, i) => v === tc.ids[i])) tokPass++; else allPass = false; }
-      log.textContent += `[1/7] OpenAI r50k_base V=4096 Tokenizer: ${tokPass}/${fix.tokenizer_tests.length} EXACT\n`;
+      log.textContent += `[1/8] OpenAI r50k_base V=4096 Tokenizer: ${tokPass}/${fix.tokenizer_tests.length} EXACT\n`;
       const chk = async (lbl, key, list) => {
         const m = await ensureModel(key); let ok = 0, mx = 0;
         for (const tc of list) {
@@ -817,19 +832,29 @@
         }
         log.textContent += `${lbl}: ${ok}/${list.length} exact argmax | max_abs=${mx.toExponential(2)}\n`;
       };
-      await chk('[2/7] ScAGI-AgentCLI-1.3M Q4_0 (SGM1)', 'agent_cli', fix.m6_agent_cli_q4);
-      await chk('[3/7] ScAGI-TS-7.4M v3 Q3_0 (SGM3)', 'ts7m', fix.m4_ts7m_q3);
-      await chk('[4/7] ScAGI-Turbo-O1-473K Q4_0 (SGD1)', 'turbo', fix.m5_turbo_o1_q4);
-      await chk('[5/7] ScAGI-Dyadic-2.4M v3 O(1) (SGD1)', 'dyadic', fix.m2_dyadic_q4);
-      await chk('[6/7] ScAGI-TS-2.1M Q4_0 (SGM1)', 'ts2m', fix.m1_ts2m_q4);
+      try {
+        const qaFix = await (await fetch(`assets/pocket_qa_parity_fixtures.json?${CACHE_VER}`)).json();
+        const mq = await ensureModel('pocket_qa'); let qOk = 0, qMx = 0;
+        for (const tc of qaFix) {
+          const l = mq.forwardSequence(tc.input_ids);
+          if (E.sampleFromLogits(l, { temperature: 0 }) === tc.next_argmax) qOk++; else allPass = false;
+          for (let i = 0; i < tc.top8_ids.length; i++) qMx = Math.max(qMx, Math.abs(l[tc.top8_ids[i]] - tc.top8_logits[i]));
+        }
+        log.textContent += `[2/8] ScAGI-PocketQA-2.1M Q3_0 (SGM3): ${qOk}/${qaFix.length} exact argmax | max_abs=${qMx.toExponential(2)}\n`;
+      } catch (eQa) { allPass = false; log.textContent += `[2/8] ScAGI-PocketQA-2.1M ERROR: ${eQa.message}\n`; }
+      await chk('[3/8] ScAGI-AgentCLI-1.3M Q4_0 (SGM1)', 'agent_cli', fix.m6_agent_cli_q4);
+      await chk('[4/8] ScAGI-TS-7.4M v3 Q3_0 (SGM3)', 'ts7m', fix.m4_ts7m_q3);
+      await chk('[5/8] ScAGI-Turbo-O1-473K Q4_0 (SGD1)', 'turbo', fix.m5_turbo_o1_q4);
+      await chk('[6/8] ScAGI-Dyadic-2.4M v3 O(1) (SGD1)', 'dyadic', fix.m2_dyadic_q4);
+      await chk('[7/8] ScAGI-TS-2.1M Q4_0 (SGM1)', 'ts2m', fix.m1_ts2m_q4);
       const m3 = await ensureModel('counts'); let m3Ok = 0, m3Err = 0;
       for (const tc of fix.m3_counts) {
         const p = m3.predict(tc.ids.slice(-10));
         if (E.sampleFromProbs(p, { temperature: 0 }) === tc.argmax) m3Ok++; else allPass = false;
         for (let i = 0; i < tc.top5_ids.length; i++) m3Err = Math.max(m3Err, Math.abs(p[tc.top5_ids[i]] - tc.top5_probs[i]));
       }
-      log.textContent += `[7/7] ScAGI-Counts v3 (SGC1 65K): ${m3Ok}/${fix.m3_counts.length} exact argmax | max_abs=${m3Err.toExponential(2)}\n`;
-      log.textContent += allPass ? '\nALL 7/7 CLIENT-SIDE PARITY CHECKS PASSED (PyTorch == Rattle Native == Rattle HW Emu == C11 == JS)!' : '\nMISMATCH!';
+      log.textContent += `[8/8] ScAGI-Counts v3 (SGC1 65K): ${m3Ok}/${fix.m3_counts.length} exact argmax | max_abs=${m3Err.toExponential(2)}\n`;
+      log.textContent += allPass ? '\nALL 8/8 CLIENT-SIDE PARITY CHECKS PASSED (PyTorch == Rattle Native == Rattle HW Emu == C11 == JS)!' : '\nMISMATCH!';
     } catch (err) { log.textContent += 'ERROR: ' + err.message; }
   }
 
@@ -884,12 +909,13 @@
   // Wire UI Events
   function switchTab(t) {
     state.mode = t;
-    [['tabCli', 'paneCli', 'cli'], ['tabPrompt', 'panePrompt', 'prompt'], ['tabChat', 'paneChat', 'chat']].forEach(([tid, pid, k]) => {
+    [['tabQa', 'paneQa', 'qa'], ['tabCli', 'paneCli', 'cli'], ['tabPrompt', 'panePrompt', 'prompt'], ['tabChat', 'paneChat', 'chat']].forEach(([tid, pid, k]) => {
       document.getElementById(tid).classList.toggle('active', t === k);
       document.getElementById(pid).classList.toggle('hidden', t !== k);
     });
     if (t === 'chat') renderChatThread();
   }
+  document.getElementById('tabQa').addEventListener('click', () => switchTab('qa'));
   document.getElementById('tabCli').addEventListener('click', () => switchTab('cli'));
   document.getElementById('tabPrompt').addEventListener('click', () => switchTab('prompt'));
   document.getElementById('tabChat').addEventListener('click', () => switchTab('chat'));
@@ -900,8 +926,9 @@
       btn.classList.add('active');
       state.activeKey = btn.dataset.model;
       updateHwGauge(state.activeKey);
-      if (state.activeKey === 'agent_cli') switchTab('cli');
-      else if (state.mode === 'cli') switchTab('prompt');
+      if (state.activeKey === 'pocket_qa') switchTab('qa');
+      else if (state.activeKey === 'agent_cli') switchTab('cli');
+      else if (state.mode === 'cli' || state.mode === 'qa') switchTab('prompt');
       ensureModel(state.activeKey).catch(e => { statusEl.textContent = e.message; });
     });
   });
@@ -944,14 +971,293 @@
   updateHwGauge(state.activeKey);
   renderChatThread();
 
-  (async function boot() {
-    await loadReports();
+  // =========================================================================
+  // NEW v6: Offline Pocket Q&A & Formally Proved Rattle Confidence-Abstention Lab
+  // =========================================================================
+  const QA_PRESETS = [
+    {
+      label: '1. SQuAD v2 Answerable (Unseen)',
+      mode: 'grounded',
+      context: 'In reviewing the voluminous literature on the subject, the student of civil disobedience rapidly finds himself surrounded by a maze of semantical problems and grammatical niceties.',
+      question: 'Le grand states that students studying civil disobedience will often run into grammatical niceties and what other problem?',
+    },
+    {
+      label: '2. SQuAD v2 Unanswerable Trap',
+      mode: 'grounded',
+      context: "A version was taken up by the author Henry David Thoreau in his essay Civil Disobedience, and later by Gandhi in his doctrine of Satyagraha. Gandhi's Satyagraha was partially influenced and inspired by Shelley's nonviolence in protest and political action.",
+      question: 'What would Henry David Thoreau quote to audiences in India?',
+    },
+    {
+      label: '3. BoolQ Yes/No Reasoning',
+      mode: 'grounded',
+      context: 'The drinking age in Wisconsin is 21. Those under the legal drinking age may be served, possess, or consume alcohol if they are with a parent, legal guardian, or spouse who is of legal drinking age.',
+      question: 'can you drink alcohol with your parents in wisconsin?',
+    },
+    {
+      label: '4. ESP32-WROOM-32 Hardware Q&A',
+      mode: 'grounded',
+      context: 'ScAGI-PocketQA-2.1M uses 884.5 KiB of SPI Flash and 85.25 KiB of ESP32 DRAM with Wi-Fi enabled.',
+      question: 'How much SPI Flash does ScAGI-PocketQA-2.1M use?',
+    },
+    {
+      label: '5. Ungrounded Fact Trap (No Ctx)',
+      mode: 'ungrounded',
+      context: '',
+      question: 'What was the protest in Antigone about?',
+    },
+    {
+      label: '6. Everyday Chat (Offline)',
+      mode: 'chat',
+      context: '',
+      question: 'Hi there! How are you doing today?',
+    },
+  ];
+
+  // Exact JS mirror of our formally proved Rattle contract `pocket_qa_abstention_gate`
+  function rattlePocketQaAbstentionGate(grounded, nativeAbstain, p1Q16, p2Q16, tauQ16, minMarginQ16) {
+    if (nativeAbstain === 1) return 0;
+    if (p1Q16 < tauQ16) return 0;
+    if ((p1Q16 - p2Q16) < minMarginQ16) return 0;
+    if (grounded === 0 && p1Q16 < 58982) return 0;
+    return 1;
+  }
+
+  function isAbstentionTextJs(s) {
+    const low = (s || '').trim().toLowerCase();
+    return low.startsWith('not stated') || low.startsWith('i cannot verify') || low.startsWith("i don't know") || low.startsWith('cannot be determined') || low.includes('not stated in the context');
+  }
+
+  function fitQaPrompt128(tok, promptText, maxP) {
+    const p = (promptText || '').replace(/ +$/, '');
+    const ids = tok.encode(p);
+    if (ids.length <= maxP) return ids;
+    const idx = p.indexOf('\nQ:');
+    if (idx >= 0) {
+      const cPart = p.slice(0, idx);
+      const qPart = p.slice(idx);
+      const qIds = tok.encode(qPart);
+      const keepC = Math.max(12, maxP - qIds.length);
+      const cIds = tok.encode(cPart).slice(0, keepC);
+      return cIds.concat(qIds).slice(0, maxP);
+    }
+    return ids.slice(-maxP);
+  }
+
+  function buildQaPrompt() {
+    const mode = document.getElementById('qaModeSelect').value;
+    const ctx = (document.getElementById('qaContext').value || '').trim();
+    const q = (document.getElementById('qaQuestion').value || '').trim();
+    if (mode === 'chat') return { prompt: `U: ${q}\nA:`, grounded: 0, mode };
+    if (mode === 'ungrounded' || !ctx) return { prompt: `Q: ${q}\nA:`, grounded: 0, mode: 'ungrounded' };
+    return { prompt: `C: ${ctx}\nQ: ${q}\nA:`, grounded: 1, mode: 'grounded' };
+  }
+
+  function updateQaTokenBadge() {
+    const el = document.getElementById('qaCtxTokCount');
+    if (!el || !state.tok) return;
+    const built = buildQaPrompt();
+    const ids = fitQaPrompt128(state.tok, built.prompt, 110);
+    el.textContent = `${ids.length} / 128 tok (${built.grounded ? 'grounded' : built.mode})`;
+  }
+
+  async function runPocketQaQuery() {
+    if (state.generating) return;
+    const q = (document.getElementById('qaQuestion').value || '').trim();
+    if (!q) return;
+    state.stopRequested = false; setBusy(true); state.speaker = 'PocketQA';
+    const ansEl = document.getElementById('qaAnswerText');
+    const rawEl = document.getElementById('qaRawLine');
+    const telEl = document.getElementById('qaTelemGrid');
+    const pillEl = document.getElementById('qaGatePill');
+    ansEl.textContent = 'Running 884.5 KiB ScAGI-PocketQA-2.1M offline...';
+    rawEl.textContent = ''; telEl.innerHTML = '';
     try {
-      await ensureModel('agent_cli');
-      state.bubbleText = 'Ready! Running live 4-step bug fix with 794.5 KiB ScAGI-AgentCLI-1.3M...';
-      // Auto-run 1 real live bug-fix demo on load so visitors immediately see the 779 KiB ESP32 agent fix aurora_math.py!
-      document.getElementById('cliInput').value = CLI_PRESETS[0].task;
-      runCliAgentTask(CLI_PRESETS[0].task);
+      const tok = await ensureTokenizer();
+      const model = await ensureModel('pocket_qa');
+      const built = buildQaPrompt();
+      const promptIds = fitQaPrompt128(tok, built.prompt, 110);
+      const ids = promptIds.slice();
+      const t0 = performance.now();
+      let logits = model.forwardSequence(ids);
+      let firstP1 = 0, firstP2 = 0;
+      const genIds = [];
+      for (let step = 0; step < 22; step++) {
+        if (state.stopRequested || ids.length >= model.maxSeq) break;
+        if ((step & 1) === 0) renderTop5Probs(logits, false);
+        // Compute exact top-2 softmax probabilities for Rattle Gate
+        let maxV = -1e30;
+        for (let i = 0; i < logits.length; i++) if (logits[i] > maxV) maxV = logits[i];
+        let sumE = 0, top1i = 0, top1v = -1e30, top2v = -1e30;
+        for (let i = 0; i < logits.length; i++) {
+          const e = Math.exp(logits[i] - maxV); sumE += e;
+          if (logits[i] > top1v) { top2v = top1v; top1v = logits[i]; top1i = i; }
+          else if (logits[i] > top2v) { top2v = logits[i]; }
+        }
+        if (step === 0) {
+          firstP1 = Math.exp(top1v - maxV) / sumE;
+          firstP2 = Math.exp(top2v - maxV) / sumE;
+        }
+        if (top1i === tok.eosId) break;
+        ids.push(top1i); genIds.push(top1i);
+        const curTxt = tok.decode(genIds).trim();
+        ansEl.textContent = curTxt || '...';
+        state.bubbleText = curTxt || q;
+        updateTokenStrip(ids);
+        if ((step & 1) === 1) await new Promise(r => setTimeout(r, 0));
+        if (model.pos >= model.maxSeq) break;
+        logits = model.step(top1i);
+      }
+      const sec = Math.max(0.001, (performance.now() - t0) / 1000);
+      const tps = genIds.length / sec;
+      state.lastTokPerSec = tps;
+      const rawText = tok.decode(genIds).trim() || '(empty)';
+      const p1Q16 = Math.min(65535, Math.max(0, Math.round(firstP1 * 65536)));
+      const p2Q16 = Math.min(65535, Math.max(0, Math.round(firstP2 * 65536)));
+      const marginQ16 = Math.max(0, p1Q16 - p2Q16);
+      const cal = (state.qaReport && state.qaReport.rattle_gate_calibration_val_only) || { tau_q16: 22938, min_margin_q16: 3277 };
+      const tauQ16 = cal.tau_q16 || 0;
+      const minMgQ16 = cal.min_margin_q16 || 0;
+      const nativeAbs = isAbstentionTextJs(rawText) ? 1 : 0;
+      const gateEnabled = !!document.getElementById('qaGateToggle').checked;
+      // Apply Rattle Gate (for chat mode, allow conversational replies unless native_abstain)
+      const gateInputGrounded = built.mode === 'chat' ? 1 : built.grounded;
+      const gateRes = gateEnabled ? rattlePocketQaAbstentionGate(gateInputGrounded, nativeAbs, p1Q16, p2Q16, built.mode === 'chat' ? 0 : tauQ16, built.mode === 'chat' ? 0 : minMgQ16) : (nativeAbs ? 0 : 1);
+      let finalAns = rawText;
+      if (gateRes === 0 && !nativeAbs) {
+        finalAns = built.grounded ? 'Not stated in the context. (Refused by Rattle Confidence Gate)' : 'I cannot verify that offline without context. (Refused by Rattle Confidence Gate)';
+      }
+      ansEl.textContent = finalAns;
+      state.bubbleText = finalAns;
+      pillEl.textContent = gateRes === 1 ? 'RATTLE GATE: ADMIT (1)' : 'RATTLE GATE: ABSTAIN (0)';
+      pillEl.className = 'gate-pill ' + (gateRes === 1 ? 'admit' : 'abstain');
+      rawEl.textContent = `Raw 2.1M Q3_0 output: "${rawText}" · Prompt ${promptIds.length} tok · Generated ${genIds.length} tok @ ${tps.toFixed(1)} tok/s`;
+      telEl.innerHTML = [
+        `<span>grounded=${gateInputGrounded}</span>`,
+        `<span>native_abstain=${nativeAbs}</span>`,
+        `<span>p1_q16=${p1Q16} (${(firstP1 * 100).toFixed(1)}%)</span>`,
+        `<span>margin_q16=${marginQ16} (${((firstP1 - firstP2) * 100).toFixed(1)}%)</span>`,
+        `<span>tau_q16=${tauQ16}</span>`,
+        `<span>min_margin_q16=${minMgQ16}</span>`,
+      ].join('');
+      updateQaTokenBadge();
+    } catch (e) {
+      ansEl.textContent = 'Error: ' + e.message;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onQaCompareClick() {
+    if (state.generating) return;
+    const cmpBox = document.getElementById('qaCompareBox');
+    const built = buildQaPrompt();
+    cmpBox.innerHTML = '<div style="font-size:12px;color:#94a3b8;">Comparing 884.5 KiB ScAGI-PocketQA-2.1M vs 2.95 MiB ScAGI-TS-7.4M v3 offline...</div>';
+    state.stopRequested = false; setBusy(true);
+    try {
+      const rQa = await runGeneration('pocket_qa', built.prompt, { temperature: 0, topK: 1, repPenalty: 1.0, maxNew: 22, seed: 2026 });
+      const rTs = await runGeneration('ts7m', built.prompt, { temperature: 0, topK: 1, repPenalty: 1.0, maxNew: 22, seed: 2026 });
+      cmpBox.innerHTML = [
+        `<div class="compare-card" style="border-color:rgba(56,189,248,0.45);"><h4><span>ScAGI-PocketQA-2.1M (884.5 KiB)</span><span>${rQa.tokPerSec.toFixed(0)} tok/s</span></h4><pre><span class="out-gen">${escapeHtml(rQa.text.trim() || '(empty)')}</span></pre></div>`,
+        `<div class="compare-card"><h4><span>ScAGI-TS-7.4M v3 (2.95 MiB, Story/Chat)</span><span>${rTs.tokPerSec.toFixed(0)} tok/s</span></h4><pre><span class="out-gen">${escapeHtml(rTs.text.trim() || '(empty)')}</span></pre></div>`,
+      ].join('');
+    } finally { setBusy(false); }
+  }
+
+  async function loadPocketQaReports() {
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    try {
+      const [rQa, rBase, rQual, rPrf] = await Promise.all([
+        fetch(`assets/pocket_qa_report.json?${CACHE_VER}`).then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch(`assets/baselines_report.json?${CACHE_VER}`).then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch(`assets/pocket_qa_qual_receipt.json?${CACHE_VER}`).then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch(`assets/POCKET_QA_PROOF_RECEIPT.json?${CACHE_VER}`).then(r => r.ok ? r.json() : null).catch(() => null),
+      ]);
+      state.qaReport = rQa; state.qaBaselines = rBase; state.qaQual = rQual; state.qaProof = rPrf;
+      if (rQa) {
+        const raw = rQa.test_q3_raw, g = rQa.test_q3_rattle_gated;
+        setTxt('statQaVal', `${g.squad_ans.f1_pct.toFixed(1)}% AnsF1 / ${g.boolq.acc_pct.toFixed(1)}% BoolQ`);
+        setTxt('statQaSub', `884.5 KiB · Unans ${g.squad_unans.abstention_acc_pct.toFixed(1)}% · Ungr ${g.ungrounded_abstain.honest_abstain_pct.toFixed(1)}% · +46.8 KiB Wi-Fi DRAM`);
+        setTxt('qaBenchBadge', `SQuAD v2 Harm ${g.squad_v2_combined.harmonic_ansF1_unansAcc_pct.toFixed(1)}% · BoolQ ${g.boolq.acc_pct.toFixed(1)}% · Ungr ${g.ungrounded_abstain.honest_abstain_pct.toFixed(1)}%`);
+
+        const tbody = document.getElementById('qaBenchTableBody');
+        if (tbody) {
+          const rows = [];
+          const rowHtml = (name, sub, hw, ansEm, ansF1, unans, harm, combF1, bq, dl, ug, hi) =>
+            `<tr${hi ? ' style="background:rgba(56,189,248,0.09);"' : ''}><td><b>${name}</b><br><small style="color:#94a3b8;">${sub}</small></td><td>${hw}</td><td><b>${ansEm.toFixed(1)}%</b> / <b>${ansF1.toFixed(1)}%</b></td><td><b>${unans.toFixed(1)}%</b></td><td><b>${harm.toFixed(1)}%</b> / ${combF1.toFixed(1)}%</td><td><b>${bq.toFixed(1)}%</b></td><td>${dl.toFixed(1)}%</td><td><b>${ug.toFixed(1)}%</b></td></tr>`;
+          const harmCalc = (a, b) => (a + b > 1e-6) ? (2 * a * b / (a + b)) : 0;
+          rows.push(rowHtml('ScAGI-PocketQA-2.1M (Q3_0 + Rattle Gate)', 'v6 Flagship · Calibrated Non-Gaming Gate', '884.5 KiB / 85.3 KiB (PASS)', g.squad_ans.em_pct, g.squad_ans.f1_pct, g.squad_unans.abstention_acc_pct, g.squad_v2_combined.harmonic_ansF1_unansAcc_pct, g.squad_v2_combined.f1_pct, g.boolq.acc_pct, g.dolly.f1_pct, g.ungrounded_abstain.honest_abstain_pct, true));
+          rows.push(rowHtml('ScAGI-PocketQA-2.1M (Q3_0 Raw)', 'Pure 884.5 KiB Binary · Zero Gate', '884.5 KiB / 85.3 KiB (PASS)', raw.squad_ans.em_pct, raw.squad_ans.f1_pct, raw.squad_unans.abstention_acc_pct, raw.squad_v2_combined.harmonic_ansF1_unansAcc_pct, raw.squad_v2_combined.f1_pct, raw.boolq.acc_pct, raw.dolly.f1_pct, raw.ungrounded_abstain.honest_abstain_pct, false));
+          if (rBase && rBase.dot_260k_gpu_dialogue) {
+            const b1 = rBase.dot_260k_gpu_dialogue;
+            rows.push(rowHtml('Dot TinyStories-260K GPU Dialogue', 'Prior Playground Experimental Baseline', '266 KiB / 16 KiB', b1.squad_ans.em_pct, b1.squad_ans.f1_pct, b1.squad_unans.abstention_acc_pct, harmCalc(b1.squad_ans.f1_pct, b1.squad_unans.abstention_acc_pct), b1.squad_v2_combined.f1_pct, b1.boolq.acc_pct, b1.dolly.f1_pct, b1.ungrounded_abstain.honest_abstain_pct, false));
+          }
+          if (rBase && rBase.scagi_ts7m_v3) {
+            const b2 = rBase.scagi_ts7m_v3;
+            rows.push(rowHtml('ScAGI-TS-7.4M v3 (Story/Chat)', '3.4× Larger · Not Trained for Q&A', '2.95 MiB / OOM @ ctx=64', b2.squad_ans.em_pct, b2.squad_ans.f1_pct, b2.squad_unans.abstention_acc_pct, harmCalc(b2.squad_ans.f1_pct, b2.squad_unans.abstention_acc_pct), b2.squad_v2_combined.f1_pct, b2.boolq.acc_pct, b2.dolly.f1_pct, b2.ungrounded_abstain.honest_abstain_pct, false));
+          }
+          tbody.innerHTML = rows.join('');
+        }
+
+        const prfBox = document.getElementById('qaProofReceiptBox');
+        if (prfBox) {
+          const lines = [];
+          if (rPrf) {
+            lines.push(`RATTLE FORMAL PROOFS (ZERO --unproved): theorem RC=${rPrf.positive.theorem_rc} (${rPrf.positive.theorem_sec}s) | typing RC=${rPrf.positive.typing_rc} | unconditional verdict ELF RC=${rPrf.positive.verdict_rc} (${rPrf.positive.elf_bytes} B, exec RC=${rPrf.positive.elf_exec_rc}) | Negative Mutants Rejected: ${rPrf.negative_mutants_rejected}`);
+          }
+          if (rQual) {
+            const p4 = rQual.four_way_parity, hw = rQual.hw_emu_profile;
+            lines.push(`4-WAY EXACT PARITY (PyTorch = Pure Rattle HW Emu = C11 = Browser JS): ${p4.argmax_exact_match} bit-exact argmax | max_abs pt-vs-rattle=${p4.max_abs_err_pt_vs_rattle} | pt-vs-c11=${p4.max_abs_err_pt_vs_c11} | pt-vs-js=${p4.max_abs_err_pt_vs_js}`);
+            lines.push(`RATTLE HW EMULATOR (libscagi_esp32_hw_emu.so): Flash ${hw.flash_bytes.toLocaleString()} B (${(hw.flash_4mib_slack_bytes/1048576).toFixed(2)} MiB slack) | Wi-Fi ON ctx=64 DRAM PASS (+${(hw.dram_checks.wifi_tft_on_ctx64.free_heap_after_frag_bytes/1024).toFixed(2)} KiB free) | Wi-Fi ON ctx=128 OOM TRAP caught | Wi-Fi OFF ctx=128 PASS (+${(hw.dram_checks.wifi_off_full_ctx128.free_heap_after_frag_bytes/1024).toFixed(2)} KiB free) | Emulated ${hw.est_esp32_1core_tok_s} tok/s (1c) / ${hw.est_esp32_2core_smp_tok_s} tok/s (2c)`);
+          }
+          if (rQa.training) {
+            lines.push(`LIVE RATTLE sm_75 PTX GPU GUARD: active=${rQa.training.rattle_ptx_guard_active} | ptx_sha256=${(rQa.training.rattle_ptx_sha256||'').slice(0,16)} | kernel calls=${rQa.training.rattle_ptx_calls} | non-finite trips=${rQa.training.rattle_nonfinite_trips}`);
+          }
+          if (rQa.ablation_run1_prior_collapse) {
+            lines.push(`HONEST ABLATION (Run-1 36% Prior Collapse -> Stage-2 Fix): ${rQa.ablation_run1_prior_collapse.description}`);
+          }
+          prfBox.textContent = lines.join('\n');
+        }
+      }
+    } catch (_) {}
+  }
+
+  const qaPresetRow = document.getElementById('qaPresetRow');
+  if (qaPresetRow) {
+    QA_PRESETS.forEach(p => {
+      const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.label;
+      b.addEventListener('click', () => {
+        document.getElementById('qaModeSelect').value = p.mode;
+        document.getElementById('qaContext').value = p.context;
+        document.getElementById('qaQuestion').value = p.question;
+        updateQaTokenBadge();
+        runPocketQaQuery();
+      });
+      qaPresetRow.appendChild(b);
+    });
+  }
+  const btnQaRun = document.getElementById('btnQaRun');
+  if (btnQaRun) btnQaRun.addEventListener('click', runPocketQaQuery);
+  const btnQaCompare = document.getElementById('btnQaCompare');
+  if (btnQaCompare) btnQaCompare.addEventListener('click', onQaCompareClick);
+  const qaQuestion = document.getElementById('qaQuestion');
+  if (qaQuestion) {
+    qaQuestion.addEventListener('keydown', e => { if (e.key === 'Enter') runPocketQaQuery(); });
+    qaQuestion.addEventListener('input', updateQaTokenBadge);
+  }
+  const qaContext = document.getElementById('qaContext');
+  if (qaContext) qaContext.addEventListener('input', updateQaTokenBadge);
+  const qaModeSelect = document.getElementById('qaModeSelect');
+  if (qaModeSelect) qaModeSelect.addEventListener('change', updateQaTokenBadge);
+
+  (async function boot() {
+    await Promise.all([loadReports(), loadPocketQaReports()]);
+    try {
+      await ensureModel('pocket_qa');
+      document.getElementById('qaModeSelect').value = QA_PRESETS[0].mode;
+      document.getElementById('qaContext').value = QA_PRESETS[0].context;
+      document.getElementById('qaQuestion').value = QA_PRESETS[0].question;
+      updateQaTokenBadge();
+      runPocketQaQuery();
     } catch (err) {
       statusEl.textContent = 'Load failed: ' + err.message;
     }

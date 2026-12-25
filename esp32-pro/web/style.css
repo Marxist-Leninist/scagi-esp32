@@ -1,4 +1,4 @@
-/* ScAGI ESP32-Pro v5 Stylesheet (Agentic CLI Terminal + CYD Simulator + Rattle HW Emulator) */
+/* ScAGI ESP32-Pro v6 Stylesheet (Agentic CLI Terminal + CYD Simulator + Rattle HW Emulator) */
 :root {
   --bg: #080d18;
   --bg2: #0e1627;
@@ -196,3 +196,34 @@ td code { font-family: var(--mono); font-size: 12px; color: #bae6fd; }
 .honesty-banner { background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.32); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #fef3c7; }
 footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .hidden { display: none !important; }
+
+/* NEW v6: Offline Pocket Q&A & Formally Proved Rattle Confidence-Abstention Lab */
+.model-btn .m-badge.badge-v6 { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+.qa-field-label { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--muted); margin: 6px 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+textarea#qaContext {
+  width: 100%; min-height: 82px; resize: vertical; background: #050912; color: #e2e8f0;
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-family: var(--sans); font-size: 12.5px; line-height: 1.45;
+}
+textarea#qaContext:focus, input#qaQuestion:focus { outline: none; border-color: var(--accent); }
+input#qaQuestion {
+  flex: 1; background: #050912; color: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; font-size: 13px;
+}
+.qa-controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.qa-mode-sel {
+  background: #0b1221; color: #e2e8f0; border: 1px solid var(--border); border-radius: 9px;
+  padding: 6px 10px; font-family: var(--mono); font-size: 11.5px;
+}
+.qa-gate-card {
+  background: #040812; border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 12px;
+  padding: 12px 14px; margin-top: 8px;
+}
+.qa-gate-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.gate-pill { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.gate-pill.admit { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.5); }
+.gate-pill.abstain { background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.5); }
+.qa-answer-text { font-size: 15px; font-weight: 600; color: #f8fafc; line-height: 1.45; margin-bottom: 6px; white-space: pre-wrap; }
+.qa-raw-line { font-family: var(--mono); font-size: 11.5px; color: #94a3b8; margin-bottom: 6px; }
+.qa-telem-grid { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 11px; color: #bae6fd; }
+.qa-telem-grid span { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; }
+.qa-cmp-box { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }

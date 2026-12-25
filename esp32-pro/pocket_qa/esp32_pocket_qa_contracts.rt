@@ -1,0 +1,217 @@
+#![dialect(Rattle)]
+
+pub struct FlashCheck {
+    total_flash: u64,
+    slack_bytes: u64,
+}
+
+#[total]
+pub fn pocket_qa_flash_layout_check(
+    boot_nvs: u64,
+    app_bytes: u64,
+    tok_bytes: u64,
+    model_bytes: u64,
+    flash_cap: u64,
+) -> FlashCheck
+    requires {
+        boot_nvs ≡ 65536
+        × app_bytes ≤ 1572864
+        × tok_bytes ≤ 131072
+        × model_bytes ≤ 2097152
+        × flash_cap ≤ 4194304
+        × boot_nvs + app_bytes + tok_bytes + model_bytes ≤ flash_cap
+    }
+    ensures {
+        result.total_flash ≡ boot_nvs + app_bytes + tok_bytes + model_bytes
+        × result.total_flash ≤ flash_cap
+        × result.total_flash + result.slack_bytes ≡ flash_cap
+    }
+{
+    let total_flash = boot_nvs + app_bytes + tok_bytes + model_bytes;
+    let slack_bytes = flash_cap - total_flash;
+    FlashCheck { total_flash, slack_bytes }
+}
+
+pub struct DramCheck {
+    model_dram: u64,
+    free_heap: u64,
+}
+
+#[total]
+pub fn pocket_qa_dram_wifi_fullctx_check(
+    kv_bytes: u64,
+    scratch_bytes: u64,
+    rtos_wifi_tft: u64,
+    frag_reserve: u64,
+    dram_cap: u64,
+) -> DramCheck
+    requires {
+        kv_bytes ≤ 131072
+        × scratch_bytes ≤ 65536
+        × rtos_wifi_tft ≤ 204800
+        × 16384 ≤ frag_reserve
+        × frag_reserve ≤ 65536
+        × dram_cap ≤ 327680
+        × kv_bytes + scratch_bytes + rtos_wifi_tft + frag_reserve ≤ dram_cap
+    }
+    ensures {
+        result.model_dram ≡ kv_bytes + scratch_bytes
+        × result.model_dram + rtos_wifi_tft + frag_reserve + result.free_heap ≡ dram_cap
+        × result.model_dram + rtos_wifi_tft + frag_reserve ≤ dram_cap
+    }
+{
+    let model_dram = kv_bytes + scratch_bytes;
+    let used = model_dram + rtos_wifi_tft + frag_reserve;
+    let free_heap = dram_cap - used;
+    DramCheck { model_dram, free_heap }
+}
+
+pub struct Q3BlockSpec {
+    n_groups: u64,
+    packed_bytes: u64,
+    max_i16_dot: u64,
+}
+
+#[total]
+pub fn pocket_qa_q3_block_bounds(n_groups: u64) -> Q3BlockSpec
+    requires {
+        1 ≤ n_groups
+        × n_groups ≤ 65536
+    }
+    ensures {
+        result.n_groups ≡ n_groups
+        × result.packed_bytes ≡ n_groups * 26
+        × result.packed_bytes ≤ 1703936
+        × result.max_i16_dot ≡ 32512
+        × result.max_i16_dot ≤ 32767
+    }
+{
+    let packed_bytes = n_groups * 26;
+    let max_i16_dot = 64 * 4 * 127;
+    Q3BlockSpec { n_groups, packed_bytes, max_i16_dot }
+}
+
+#[total]
+pub fn pocket_qa_window_bounds(
+    ctx_toks: u64,
+    q_toks: u64,
+    ans_toks: u64,
+    max_seq: u64,
+) -> u64
+    requires {
+        max_seq ≤ 256
+        × ctx_toks ≤ max_seq
+        × q_toks ≤ max_seq
+        × 1 ≤ ans_toks
+        × ans_toks ≤ max_seq
+        × ctx_toks + q_toks + ans_toks ≤ max_seq
+    }
+    ensures {
+        result ≡ ctx_toks + q_toks + ans_toks
+        × result ≤ max_seq
+        × 1 ≤ result
+    }
+{
+    ctx_toks + q_toks + ans_toks
+}
+
+// Contract 5: Calibrated Q&A Grounding & Confidence-Abstention Gate (full bi-directional iff).
+#[total]
+pub fn pocket_qa_abstention_gate(
+    grounded: u64,
+    native_abstain: u64,
+    p1_q16: u64,
+    p2_q16: u64,
+    tau_q16: u64,
+    min_margin_q16: u64,
+) -> u64
+    requires {
+        grounded ≤ 1
+        × native_abstain ≤ 1
+        × p1_q16 ≤ 65536
+        × p2_q16 ≤ p1_q16
+        × tau_q16 ≤ 65536
+        × min_margin_q16 ≤ 65536
+    }
+    ensures {
+        result ≤ 1
+        × (native_abstain ≡ 1 → result ≡ 0)
+        × (p1_q16 < tau_q16 → result ≡ 0)
+        × (p1_q16 - p2_q16 < min_margin_q16 → result ≡ 0)
+        × (grounded ≡ 0 × p1_q16 < 58982 → result ≡ 0)
+        × (native_abstain ≡ 0 × tau_q16 ≤ p1_q16 × min_margin_q16 ≤ p1_q16 - p2_q16 × grounded ≡ 1 → result ≡ 1)
+    }
+{
+    if native_abstain == 1 {
+        0
+    } else if p1_q16 < tau_q16 {
+        0
+    } else if p1_q16 - p2_q16 < min_margin_q16 {
+        0
+    } else if grounded == 0 && p1_q16 < 58982 {
+        0
+    } else {
+        1
+    }
+}
+
+#[total]
+pub fn pocket_qa_xip_read_guard(
+    part_base: u64,
+    part_size: u64,
+    rel_off: u64,
+    read_len: u64,
+) -> u64
+    requires {
+        part_base ≤ 4194304
+        × part_size ≤ 4194304
+        × part_base + part_size ≤ 4194304
+        × rel_off ≤ 4194304
+        × read_len ≤ 4194304
+    }
+    ensures {
+        result ≤ 1
+        × (part_size < rel_off + read_len → result ≡ 0)
+        × (rel_off + read_len ≤ part_size → result ≡ 1)
+    }
+{
+    if rel_off + read_len <= part_size {
+        1
+    } else {
+        0
+    }
+}
+
+#[total]
+pub fn main() -> u8
+    ensures { result ≡ 0 }
+{
+    let FlashCheck { total_flash: tf, slack_bytes: sl } =
+        pocket_qa_flash_layout_check(65536, 921600, 46349, 905750, 4194304);
+    let DramCheck { model_dram: md64, free_heap: fh64 } =
+        pocket_qa_dram_wifi_fullctx_check(65536, 21760, 176128, 16384, 327680);
+    let DramCheck { model_dram: md128, free_heap: fh128 } =
+        pocket_qa_dram_wifi_fullctx_check(131072, 22016, 98304, 16384, 327680);
+    let Q3BlockSpec { n_groups: ng, packed_bytes: pb, max_i16_dot: md } =
+        pocket_qa_q3_block_bounds(32768);
+    let wb = pocket_qa_window_bounds(84, 24, 20, 128);
+    let g_admit = pocket_qa_abstention_gate(1, 0, 52000, 10000, 24576, 4096);
+    let g_refuse = pocket_qa_abstention_gate(1, 0, 12000, 10000, 24576, 4096);
+    let g_native = pocket_qa_abstention_gate(1, 1, 64000, 100, 24576, 4096);
+    let g_ungr = pocket_qa_abstention_gate(0, 0, 45000, 5000, 24576, 4096);
+    let xip_ok = pocket_qa_xip_read_guard(1048576, 905750, 1000, 64);
+    let xip_bad = pocket_qa_xip_read_guard(1048576, 905750, 905740, 64);
+
+    if tf == 1939235 && sl == 2255069
+        && md64 == 87296 && fh64 == 47872
+        && md128 == 153088 && fh128 == 59904
+        && ng == 32768 && pb == 851968 && md == 32512
+        && wb == 128
+        && g_admit == 1 && g_refuse == 0 && g_native == 0 && g_ungr == 0
+        && xip_ok == 1 && xip_bad == 0
+    {
+        0
+    } else {
+        1
+    }
+}

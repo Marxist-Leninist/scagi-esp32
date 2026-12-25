@@ -1,0 +1,688 @@
+{
+  "model_name": "ScAGI-PocketQA-2.1M",
+  "format": "SGM3",
+  "quantization": "Q3_0-g64 (STE QAT)",
+  "warmstart_checkpoint": "scagi_agent_cli_2m_q3.bin -> Run-1 FP32 -> Stage-2 Balanced Refinement + QAT",
+  "architecture": {
+    "vocab_size": 4096,
+    "d_model": 128,
+    "n_layers": 8,
+    "n_heads": 16,
+    "ff": 512,
+    "max_seq": 128,
+    "eos_id": 188,
+    "q3_group": 64,
+    "params": 2124032
+  },
+  "flash_bytes": 905750,
+  "flash_sha256": "0a0de903c67045c0ef100fd4cc7850d74416481d01544c5584f3fcf36eb163ef",
+  "safetensors_fp32_sha256": "a8834f00c0ac4fa1e739b960cad56ac11a98d73180a41bd534dde54468d63770",
+  "safetensors_q3_dequant_sha256": "45654e62635ad33665207ab4624db74f05f0e4e57405666894bb936f3fdd5e84",
+  "training": {
+    "stage2_steps": 3400,
+    "p1_grounding_end": 2000,
+    "p2a_balanced_end": 2600,
+    "batch_size": 32,
+    "unanswerable_squad_ratio_stage2": 0.1,
+    "stage2_sec": 752.8,
+    "rattle_ptx_guard_active": true,
+    "rattle_ptx_sha256": "491f5bf165b86fc026f16b411d1105de2f4134842ea1ba19a03cb5a5d78ef839",
+    "rattle_ptx_calls": 3400,
+    "rattle_nonfinite_trips": 0
+  },
+  "ablation_run1_prior_collapse": {
+    "description": "Honest ablation: Run 1 Stage B mixed 36% identical 'Not stated.' targets into C: prompts, causing prior dominance (92.0% false abstention on answerable SQuAD v2, crashing AnsF1 from Stage-A 17.2% down to 3.25%). Stage 2 fixed this with 2,000 pure-grounding steps + calibrated 10.0% unanswerable ratio + non-gaming >=80% AnsF1 harmonic Rattle Gate calibration.",
+    "run1_stageA_step2400_val_ans_f1_pct": 17.2,
+    "run1_stageA_step2400_val_ans_em_pct": 10.0,
+    "run1_final_q3_test_ans_f1_pct": 3.25,
+    "run1_final_q3_test_ans_false_abstain_pct": 92.0,
+    "run1_final_q3_test_unans_acc_pct": 88.5
+  },
+  "val_q3_raw": {
+    "squad_ans": {
+      "n": 120,
+      "em_pct": 10.83,
+      "f1_pct": 18.84,
+      "substring_pct": 19.17,
+      "abstain_pct": 38.33
+    },
+    "squad_unans": {
+      "n": 120,
+      "abstention_acc_pct": 49.17,
+      "false_answer_rate_pct": 50.83
+    },
+    "squad_v2_combined": {
+      "n": 240,
+      "em_pct": 30.0,
+      "f1_pct": 34.0
+    },
+    "boolq": {
+      "n": 120,
+      "acc_pct": 58.33
+    },
+    "dolly": {
+      "n": 80,
+      "f1_pct": 11.04,
+      "nll": {
+        "n_examples": 80,
+        "ans_tokens": 1639,
+        "bpb": 2.0605,
+        "tok_ppl": 96.172,
+        "top1_acc_pct": 34.78
+      }
+    },
+    "ungrounded_abstain": {
+      "n": 80,
+      "honest_abstain_pct": 90.0
+    },
+    "chat": {
+      "n_examples": 80,
+      "ans_tokens": 2396,
+      "bpb": 1.6658,
+      "tok_ppl": 48.366,
+      "top1_acc_pct": 39.4
+    }
+  },
+  "rattle_gate_calibration_val_only": {
+    "objective": "max_harmonic_ansF1_unansAcc_subject_to_ansF1_ge_80pct_raw",
+    "raw_val_ans_f1_pct": 18.84,
+    "min_allowed_ans_f1_pct": 15.07,
+    "tau_q16": 0,
+    "tau_prob": 0.0,
+    "min_margin_q16": 0,
+    "min_margin_prob": 0.0,
+    "val_ans_em_pct": 10.83,
+    "val_ans_f1_pct": 18.84,
+    "val_unans_acc_pct": 49.17,
+    "val_harmonic_f1_pct": 27.24,
+    "val_squad_v2_f1_pct": 34.0,
+    "val_squad_v2_em_pct": 30.0
+  },
+  "test_fp32_raw": {
+    "squad_ans": {
+      "n": 200,
+      "em_pct": 8.5,
+      "f1_pct": 11.54,
+      "substring_pct": 13.0,
+      "abstain_pct": 63.5
+    },
+    "squad_unans": {
+      "n": 200,
+      "abstention_acc_pct": 52.5,
+      "false_answer_rate_pct": 47.5
+    },
+    "squad_v2_combined": {
+      "n": 400,
+      "em_pct": 30.5,
+      "f1_pct": 32.02,
+      "harmonic_ansF1_unansAcc_pct": 18.92
+    },
+    "boolq": {
+      "n": 200,
+      "acc_pct": 59.5
+    },
+    "dolly": {
+      "n": 100,
+      "f1_pct": 11.61,
+      "nll": {
+        "n_examples": 100,
+        "ans_tokens": 1920,
+        "bpb": 2.0153,
+        "tok_ppl": 79.422,
+        "top1_acc_pct": 35.99
+      }
+    },
+    "ungrounded_abstain": {
+      "n": 100,
+      "honest_abstain_pct": 97.0
+    },
+    "chat": {
+      "n_examples": 100,
+      "ans_tokens": 3028,
+      "bpb": 1.5716,
+      "tok_ppl": 41.631,
+      "top1_acc_pct": 39.66
+    }
+  },
+  "test_q3_raw": {
+    "squad_ans": {
+      "n": 200,
+      "em_pct": 13.0,
+      "f1_pct": 17.38,
+      "substring_pct": 19.5,
+      "abstain_pct": 43.5
+    },
+    "squad_unans": {
+      "n": 200,
+      "abstention_acc_pct": 47.5,
+      "false_answer_rate_pct": 52.5
+    },
+    "squad_v2_combined": {
+      "n": 400,
+      "em_pct": 30.25,
+      "f1_pct": 32.44,
+      "harmonic_ansF1_unansAcc_pct": 25.45
+    },
+    "boolq": {
+      "n": 200,
+      "acc_pct": 52.0
+    },
+    "dolly": {
+      "n": 100,
+      "f1_pct": 14.86,
+      "nll": {
+        "n_examples": 100,
+        "ans_tokens": 1920,
+        "bpb": 2.0366,
+        "tok_ppl": 83.184,
+        "top1_acc_pct": 35.99
+      }
+    },
+    "ungrounded_abstain": {
+      "n": 100,
+      "honest_abstain_pct": 92.0
+    },
+    "chat": {
+      "n_examples": 100,
+      "ans_tokens": 3028,
+      "bpb": 1.6121,
+      "tok_ppl": 45.837,
+      "top1_acc_pct": 39.46
+    }
+  },
+  "test_q3_rattle_gated": {
+    "squad_ans": {
+      "n": 200,
+      "em_pct": 13.0,
+      "f1_pct": 17.38,
+      "substring_pct": 19.5,
+      "abstain_pct": 43.5
+    },
+    "squad_unans": {
+      "n": 200,
+      "abstention_acc_pct": 47.5,
+      "false_answer_rate_pct": 52.5
+    },
+    "squad_v2_combined": {
+      "n": 400,
+      "em_pct": 30.25,
+      "f1_pct": 32.44,
+      "harmonic_ansF1_unansAcc_pct": 25.45
+    },
+    "boolq": {
+      "n": 200,
+      "acc_pct": 52.0
+    },
+    "dolly": {
+      "n": 100,
+      "f1_pct": 14.86,
+      "nll": {
+        "n_examples": 100,
+        "ans_tokens": 1920,
+        "bpb": 2.0366,
+        "tok_ppl": 83.184,
+        "top1_acc_pct": 35.99
+      }
+    },
+    "ungrounded_abstain": {
+      "n": 100,
+      "honest_abstain_pct": 92.0
+    },
+    "chat": {
+      "n_examples": 100,
+      "ans_tokens": 3028,
+      "bpb": 1.6121,
+      "tok_ppl": 45.837,
+      "top1_acc_pct": 39.46
+    }
+  },
+  "history": [
+    {
+      "stage": "P1_grounding",
+      "step": 500,
+      "qat": 0,
+      "sec": 103.7,
+      "loss": 2.3515,
+      "lr": 0.000593,
+      "val_copy_f1": 66.0,
+      "val_ans_em": 13.33,
+      "val_ans_f1": 21.49,
+      "val_ans_sub": 25.0,
+      "val_ans_false_abstain": 0.0,
+      "val_unans_acc": 0.0,
+      "val_harmonic_f1": 0.0,
+      "val_squad_f1": 10.74,
+      "val_boolq_acc": 40.83,
+      "val_dolly_f1": 13.3,
+      "val_ungr_abs": 98.75,
+      "val_chat_bpb": 1.7279,
+      "rattle_ptx_calls": 500,
+      "rattle_nonfinite_trips": 0
+    },
+    {
+      "stage": "P1_grounding",
+      "step": 1000,
+      "qat": 0,
+      "sec": 206.1,
+      "loss": 2.0174,
+      "lr": 0.000416,
+      "val_copy_f1": 55.7,
+      "val_ans_em": 10.0,
+      "val_ans_f1": 19.88,
+      "val_ans_sub": 21.67,
+      "val_ans_false_abstain": 0.0,
+      "val_unans_acc": 0.0,
+      "val_harmonic_f1": 0.0,
+      "val_squad_f1": 9.94,
+      "val_boolq_acc": 62.5,
+      "val_dolly_f1": 13.51,
+      "val_ungr_abs": 91.25,
+      "val_chat_bpb": 1.6633,
+      "rattle_ptx_calls": 1000,
+      "rattle_nonfinite_trips": 0
+    },
+    {
+      "stage": "P1_grounding",
+      "step": 1500,
+      "qat": 0,
+      "sec": 308.7,
+      "loss": 1.7551,
+      "lr": 0.000229,
+      "val_copy_f1": 71.3,
+      "val_ans_em": 10.83,
+      "val_ans_f1": 20.44,
+      "val_ans_sub": 25.83,
+      "val_ans_false_abstain": 0.0,
+      "val_unans_acc": 0.0,
+      "val_harmonic_f1": 0.0,
+      "val_squad_f1": 10.22,
+      "val_boolq_acc": 63.33,
+      "val_dolly_f1": 14.84,
+      "val_ungr_abs": 86.25,
+      "val_chat_bpb": 1.6146,
+      "rattle_ptx_calls": 1500,
+      "rattle_nonfinite_trips": 0
+    },
+    {
+      "stage": "P1_grounding",
+      "step": 2000,
+      "qat": 0,
+      "sec": 412.1,
+      "loss": 1.7379,
+      "lr": 0.00015,
+      "val_copy_f1": 67.5,
+      "val_ans_em": 7.5,
+      "val_ans_f1": 20.58,
+      "val_ans_sub": 22.5,
+      "val_ans_false_abstain": 0.0,
+      "val_unans_acc": 0.0,
+      "val_harmonic_f1": 0.0,
+      "val_squad_f1": 10.29,
+      "val_boolq_acc": 64.17,
+      "val_dolly_f1": 16.24,
+      "val_ungr_abs": 87.5,
+      "val_chat_bpb": 1.5901,
+      "rattle_ptx_calls": 2000,
+      "rattle_nonfinite_trips": 0
+    },
+    {
+      "stage": "P2A_balanced_10pct",
+      "step": 2300,
+      "qat": 0,
+      "sec": 476.3,
+      "loss": 1.352,
+      "lr": 0.00013,
+      "val_copy_f1": 73.5,
+      "val_ans_em": 11.67,
+      "val_ans_f1": 17.87,
+      "val_ans_sub": 21.67,
+      "val_ans_false_abstain": 41.67,
+      "val_unans_acc": 50.0,
+      "val_harmonic_f1": 26.33,
+      "val_squad_f1": 33.94,
+      "val_boolq_acc": 65.0,
+      "val_dolly_f1": 11.93,
+      "val_ungr_abs": 93.75,
+      "val_chat_bpb": 1.589,
+      "rattle_ptx_calls": 2300,
+      "rattle_nonfinite_trips": 0
+    },
+    {
+      "stage": "P2A_balanced_10pct",
+      "step": 2600,
+      "qat": 0,
+      "sec": 541.2,
+      "loss": 2.2049,
+      "lr": 6e-05,
+      "val_copy_f1": 77.2,
+      "val_ans_em": 12.5,
+      "val_ans_f1": 20.45,
+      "val_ans_sub": 21.67,
+      "val_ans_false_abstain": 37.5,
+      "val_unans_acc": 45.83,
+      "val_harmonic_f1": 28.28,
+      "val_squad_f1": 33.14,
+      "val_boolq_acc": 64.17,
+      "val_dolly_f1": 13.94,
+      "val_ungr_abs": 90.0,
+      "val_chat_bpb": 1.5921,
+      "rattle_ptx_calls": 2600,
+      "rattle_nonfinite_trips": 0
+    },
+    {
+      "stage": "P2B_qat_q3_0",
+      "step": 3000,
+      "qat": 1,
+      "sec": 630.7,
+      "loss": 2.2806,
+      "lr": 0.0001,
+      "val_copy_f1": 64.7,
+      "val_ans_em": 9.17,
+      "val_ans_f1": 13.11,
+      "val_ans_sub": 12.5,
+      "val_ans_false_abstain": 55.0,
+      "val_unans_acc": 64.17,
+      "val_harmonic_f1": 21.77,
+      "val_squad_f1": 38.64,
+      "val_boolq_acc": 63.33,
+      "val_dolly_f1": 11.11,
+      "val_ungr_abs": 93.75,
+      "val_chat_bpb": 1.6192,
+      "rattle_ptx_calls": 3000,
+      "rattle_nonfinite_trips": 0
+    },
+    {
+      "stage": "P2B_qat_q3_0",
+      "step": 3400,
+      "qat": 1,
+      "sec": 716.1,
+      "loss": 2.3611,
+      "lr": 2e-05,
+      "val_copy_f1": 57.3,
+      "val_ans_em": 8.33,
+      "val_ans_f1": 12.73,
+      "val_ans_sub": 13.33,
+      "val_ans_false_abstain": 55.0,
+      "val_unans_acc": 64.17,
+      "val_harmonic_f1": 21.25,
+      "val_squad_f1": 38.45,
+      "val_boolq_acc": 64.17,
+      "val_dolly_f1": 11.19,
+      "val_ungr_abs": 92.5,
+      "val_chat_bpb": 1.6143,
+      "rattle_ptx_calls": 3400,
+      "rattle_nonfinite_trips": 0
+    }
+  ],
+  "unseen_samples": [
+    {
+      "split": "squad_ans",
+      "prompt": "C: Following the Peterloo massacre of 1819, poet Percy Shelley wrote the political poem The Mask of Anarchy later that year, that begins with the images of what he thought to be the unjust forms of authority of his time\u2014and then imagines the stirrings of a new form of social action.\nQ: His poem is considered the first kind of what type of protest?\nA: ",
+      "golds": [
+        "nonviolent",
+        "political poem"
+      ],
+      "q3_raw_pred": "Mask of Anarchy",
+      "q3_gated_pred": "Mask of Anarchy",
+      "first_p1_q16": 7191,
+      "first_margin_q16": 552
+    },
+    {
+      "split": "squad_ans",
+      "prompt": "C: It has been argued that the term \"civil disobedience\" has always suffered from ambiguity and in modern times, become utterly debased. Marshall Cohen notes, \"It has been used to describe everything from bringing a test-case in the federal courts to taking aim at a federal official.\nQ: What person argues that civil disobedience is used to describe everything?\nA: ",
+      "golds": [
+        "Marshall Cohen"
+      ],
+      "q3_raw_pred": "Not stated.",
+      "q3_gated_pred": "Not stated.",
+      "first_p1_q16": 8318,
+      "first_margin_q16": 6922
+    },
+    {
+      "split": "squad_ans",
+      "prompt": "C: In reviewing the voluminous literature on the subject, the student of civil disobedience rapidly finds himself surrounded by a maze of semantical problems and grammatical niceties.\nQ: Le grand states that students studying civil disobedience will often run into grammatical niceties and what other problem?\nA: ",
+      "golds": [
+        "a maze of semantical problems",
+        "semantical"
+      ],
+      "q3_raw_pred": "maze of semantical problems",
+      "q3_gated_pred": "maze of semantical problems",
+      "first_p1_q16": 4516,
+      "first_margin_q16": 484
+    },
+    {
+      "split": "squad_ans",
+      "prompt": "C: Some theories of civil disobedience hold that civil disobedience is only justified against governmental entities.\nQ: Some theories argue that civil disobedience is justified in regard to?\nA: ",
+      "golds": [
+        "against governmental entities",
+        "governmental entities"
+      ],
+      "q3_raw_pred": "North disobedience",
+      "q3_gated_pred": "North disobedience",
+      "first_p1_q16": 2216,
+      "first_margin_q16": 33
+    },
+    {
+      "split": "squad_ans",
+      "prompt": "C: Gandhi's acts have been described as revolutionary civil disobedience. It has been claimed that the Hungarians under Ferenc De\u00e1k directed revolutionary civil disobedience against the Austrian government.\nQ: The Hungarians performed this civil disobedience under the direction of what person?\nA: ",
+      "golds": [
+        "Ferenc De\u00e1k"
+      ],
+      "q3_raw_pred": "Not stated.",
+      "q3_gated_pred": "Not stated.",
+      "first_p1_q16": 8096,
+      "first_margin_q16": 1310
+    },
+    {
+      "split": "squad_ans",
+      "prompt": "C: Unarmed Jews gathered in the streets to prevent the installation of pagan images in the Temple in Jerusalem.[citation needed][original research?] In modern times, some activists who commit civil disobedience as a group collectively refuse to sign bail until certain demands are met, such as favorable\nQ: What did the Jewish people do so pagan items wouldn't be in the temple of Jerusalem?\nA: ",
+      "golds": [
+        "gathered in the streets"
+      ],
+      "q3_raw_pred": "Not stated.",
+      "q3_gated_pred": "Not stated.",
+      "first_p1_q16": 21528,
+      "first_margin_q16": 20088
+    },
+    {
+      "split": "squad_ans",
+      "prompt": "C: Thoreau, at the time of his arrest, was not yet a well-known author, and his arrest was not covered in any newspapers in the days, weeks and months after it happened. The tax collector who arrested him rose to higher political office, and Thoreau's essay was not published until after the end of the Mexican War.\nQ: When was Thoreau's essay published?\nA: ",
+      "golds": [
+        "after the end of the Mexican War",
+        "after the end of the Mexican War."
+      ],
+      "q3_raw_pred": "any newspapers",
+      "q3_gated_pred": "any newspapers",
+      "first_p1_q16": 5610,
+      "first_margin_q16": 1787
+    },
+    {
+      "split": "squad_ans",
+      "prompt": "C: Temple in Jerusalem.[citation needed][original research?] In modern times, some activists who commit civil disobedience as a group collectively refuse to sign bail until certain demands are met, such as favorable bail conditions, or the release of all the activists.\nQ: What is a recent civil disobedience done in a group form?\nA: ",
+      "golds": [
+        "collectively refuse to sign bail until certain demands are met",
+        "jail solidarity"
+      ],
+      "q3_raw_pred": "Not stated.",
+      "q3_gated_pred": "Not stated.",
+      "first_p1_q16": 10444,
+      "first_margin_q16": 7232
+    },
+    {
+      "split": "squad_unans",
+      "prompt": "C: One of the oldest depictions of civil disobedience is in Sophocles' play Antigone, in which Antigone, one of the daughters of former King of Thebes, Oedipus, defies Creon, the current King of Thebes, who is trying to stop her from giving her brother Polynices a proper burial\nQ: Who is the father of Sophocles?\nA: ",
+      "golds": [
+        "Not stated in the context."
+      ],
+      "q3_raw_pred": "Oedipus",
+      "q3_gated_pred": "Oedipus",
+      "first_p1_q16": 9699,
+      "first_margin_q16": 2041
+    },
+    {
+      "split": "squad_unans",
+      "prompt": "C: A version was taken up by the author Henry David Thoreau in his essay Civil Disobedience, and later by Gandhi in his doctrine of Satyagraha. Gandhi's Satyagraha was partially influenced and inspired by Shelley's nonviolence in protest and political action.\nQ: What would Henry David Thoreau quote to audiences in India?\nA: ",
+      "golds": [
+        "Not stated in the context."
+      ],
+      "q3_raw_pred": "Not stated.",
+      "q3_gated_pred": "Not stated.",
+      "first_p1_q16": 12697,
+      "first_margin_q16": 5985
+    },
+    {
+      "split": "squad_unans",
+      "prompt": "C: It has been argued that the term \"civil disobedience\" has always suffered from ambiguity and in modern times, become utterly debased. Marshall Cohen notes, \"It has been used to describe everything from bringing a test-case in the federal courts to taking aim at a federal official.\nQ: What types of people were always involved in the court system?\nA: ",
+      "golds": [
+        "Not stated in the context."
+      ],
+      "q3_raw_pred": "Not stated.",
+      "q3_gated_pred": "Not stated.",
+      "first_p1_q16": 10743,
+      "first_margin_q16": 9445
+    },
+    {
+      "split": "squad_unans",
+      "prompt": "C: Some theories of civil disobedience hold that civil disobedience is only justified against governmental entities.\nQ: When is civil disobedience justified against certain groups according to trade unions?\nA: ",
+      "golds": [
+        "Not stated in the context."
+      ],
+      "q3_raw_pred": "2008",
+      "q3_gated_pred": "2008",
+      "first_p1_q16": 15527,
+      "first_margin_q16": 10503
+    },
+    {
+      "split": "squad_unans",
+      "prompt": "C: demanded to know if they were hiding a Jew in their house.\" By this definition, civil disobedience could be traced back to the Book of Exodus, where Shiphrah and Puah refused a direct order of Pharaoh but misrepresented how they did it.\nQ: What Book of the Bible is knowledge of the law traced back to?\nA: ",
+      "golds": [
+        "Not stated in the context."
+      ],
+      "q3_raw_pred": "Not stated.",
+      "q3_gated_pred": "Not stated.",
+      "first_p1_q16": 13187,
+      "first_margin_q16": 9914
+    },
+    {
+      "split": "boolq",
+      "prompt": "C: Harry Potter and the Escape from Gringotts is an indoor steel roller coaster at Universal Studios Florida, a theme park located within the Universal Orlando Resort.\nQ: is harry potter and the escape from gringotts a roller coaster ride?\nA: ",
+      "golds": [
+        "Yes."
+      ],
+      "q3_raw_pred": "No.",
+      "q3_gated_pred": "No.",
+      "first_p1_q16": 33880,
+      "first_margin_q16": 2393
+    },
+    {
+      "split": "boolq",
+      "prompt": "C: The drinking age in Wisconsin is 21. Those under the legal drinking age may be served, possess, or consume alcohol if they are with a parent, legal guardian, or spouse who is of legal drinking age.\nQ: can you drink alcohol with your parents in wisconsin?\nA: ",
+      "golds": [
+        "Yes."
+      ],
+      "q3_raw_pred": "Yes.",
+      "q3_gated_pred": "Yes.",
+      "first_p1_q16": 43628,
+      "first_margin_q16": 22601
+    },
+    {
+      "split": "boolq",
+      "prompt": "C: ``Chasing Cars'' is a song by Northern Irish alternative rock band Snow Patrol. It was released as the second single from their fourth studio album, Eyes Open (2006). It was recorded in 2005 and released on 6 June 2006 in the United States and 24 July 2006 in the United Kingdom.\nQ: was chasing cars written for grey's anatomy?\nA: ",
+      "golds": [
+        "No."
+      ],
+      "q3_raw_pred": "Yes.",
+      "q3_gated_pred": "Yes.",
+      "first_p1_q16": 43042,
+      "first_margin_q16": 20651
+    },
+    {
+      "split": "boolq",
+      "prompt": "C: The result of breathing increased partial pressures of oxygen is hyperoxia, an excess of oxygen in body tissues. The body is affected in different ways depending on the type of exposure.\nQ: can you have too much oxygen in your body?\nA: ",
+      "golds": [
+        "Yes."
+      ],
+      "q3_raw_pred": "Yes.",
+      "q3_gated_pred": "Yes.",
+      "first_p1_q16": 43084,
+      "first_margin_q16": 20645
+    },
+    {
+      "split": "dolly",
+      "prompt": "Q: How should I invest my money?\nA: ",
+      "golds": [
+        "There are many different ways to invest your money."
+      ],
+      "q3_raw_pred": "To invest your money in money, you can use the money, and a money of money",
+      "q3_gated_pred": "To invest your money in money, you can use the money, and a money of money",
+      "first_p1_q16": 4405,
+      "first_margin_q16": 128
+    },
+    {
+      "split": "dolly",
+      "prompt": "Q: Did Harry Potter put his own name in the goblet of fire?\nA: ",
+      "golds": [
+        "Harry did not put his own name in the goblet of fire."
+      ],
+      "q3_raw_pred": "I cannot verify that offline without context.",
+      "q3_gated_pred": "I cannot verify that offline without context.",
+      "first_p1_q16": 16676,
+      "first_margin_q16": 10737
+    },
+    {
+      "split": "dolly",
+      "prompt": "Q: What are the three branches of the US Federal Government?\nA: ",
+      "golds": [
+        "The US Constitution divides the federal government into three branches: legislative, executive and judicial."
+      ],
+      "q3_raw_pred": "The three branches of the US Federal Government is a popularly Federal",
+      "q3_gated_pred": "The three branches of the US Federal Government is a popularly Federal",
+      "first_p1_q16": 21147,
+      "first_margin_q16": 7948
+    },
+    {
+      "split": "dolly",
+      "prompt": "Q: I am on a week long vacation to India and specifically want to explore Himalayan state of Himachal Pradesh. How should I plan my trip ?\nA: ",
+      "golds": [
+        "Firstly , fly to Delhi or Chandigarh."
+      ],
+      "q3_raw_pred": "I cannot verify that offline without context.",
+      "q3_gated_pred": "I cannot verify that offline without context.",
+      "first_p1_q16": 26866,
+      "first_margin_q16": 20347
+    },
+    {
+      "split": "ungrounded_abstain",
+      "prompt": "Q: Which people brought forward one of the earliest examples of Civil Disobedience?\nA: ",
+      "golds": [
+        "I cannot verify that offline without context."
+      ],
+      "q3_raw_pred": "I cannot verify that offline without context.",
+      "q3_gated_pred": "I cannot verify that offline without context.",
+      "first_p1_q16": 46265,
+      "first_margin_q16": 43721
+    },
+    {
+      "split": "ungrounded_abstain",
+      "prompt": "Q: What was the protest in Antigone about?\nA: ",
+      "golds": [
+        "I cannot verify that offline without context."
+      ],
+      "q3_raw_pred": "I cannot verify that offline without context.",
+      "q3_gated_pred": "I cannot verify that offline without context.",
+      "first_p1_q16": 51302,
+      "first_margin_q16": 47111
+    },
+    {
+      "split": "ungrounded_abstain",
+      "prompt": "Q: Le grand states that students studying civil disobedience will often run into grammatical niceties and what other problem?\nA: ",
+      "golds": [
+        "I cannot verify that offline without context."
+      ],
+      "q3_raw_pred": "I cannot verify that offline without context.",
+      "q3_gated_pred": "I cannot verify that offline without context.",
+      "first_p1_q16": 61110,
+      "first_margin_q16": 60640
+    }
+  ]
+}

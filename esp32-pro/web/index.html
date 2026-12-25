@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ScAGI ESP32-Pro v5 — Agentic CLI + Offline Stock-ESP32 LLMs &amp; Rattle Hardware Emulator</title>
-  <link rel="stylesheet" href="style.css?v=51">
+  <title>ScAGI ESP32-Pro v6 — Offline Pocket Q&amp;A + Agentic CLI + Stock-ESP32 LLMs &amp; Rattle Proofs</title>
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
       <div>
-        <div class="eyebrow">v5 Agentic CLI Pass · 6 Stock-ESP32 Models · Rattle CYD Emulator · 100% Client-Side Offline</div>
+        <div class="eyebrow">v6 Pocket Q&amp;A Pass · 7 Stock-ESP32 Models · Rattle Zero-Unproved Proofs · 100% Client-Side Offline</div>
         <h1>ScAGI ESP32-Pro</h1>
         <p class="subtitle">
-          Six genuinely stock-ESP32-sized offline models running directly on exact 4&nbsp;MiB Flash binaries in your browser
+          Seven genuinely stock-ESP32-sized offline models running directly on exact 4&nbsp;MiB Flash binaries in your browser
           <b>and verified inside a Pure Rattle (<code>-O3 --no-fallback</code>) ESP32-2432S028R hardware emulator</b> —
-          now featuring <b><code>ScAGI-AgentCLI-1.3M</code> (794.5&nbsp;KiB Flash)</b>, a live neural CLI agent that runs real multi-step tool loops
-          (<code>ls</code>, <code>read</code>, <code>grep</code>, <code>patch</code>, <code>write</code>, <code>calc</code>, <code>run test/wc/sha256/esp32-mem</code>) completely offline!
+          now featuring <b><code>ScAGI-PocketQA-2.1M</code> (884.5&nbsp;KiB Q3_0 Flash, +46.8&nbsp;KiB Wi-Fi ON DRAM)</b>, trained on real public
+          <code>SQuAD v2</code>, <code>BoolQ</code>, <code>Dolly-15k</code>, and <code>Everyday Conversations</code> with a formally proved Rattle
+          <code>pocket_qa_abstention_gate</code> (zero <code>--unproved</code>, 6/6 mutants rejected), alongside <b><code>ScAGI-AgentCLI-1.3M</code></b>!
         </p>
       </div>
       <div class="hero-links">
         <a class="btn-link" href="https://huggingface.co/ScAGI/scagi-esp32" target="_blank" rel="noopener">Hugging Face Checkpoints</a>
-        <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v5.0-esp32-pro" target="_blank" rel="noopener">GitHub Releases</a>
+        <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v6.0-esp32-pocket-qa" target="_blank" rel="noopener">GitHub Release v6.0</a>
+        <a class="btn-link" href="assets/pocket_qa_report.json?v=6" target="_blank" rel="noopener">Pocket Q&amp;A Benchmark</a>
         <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/tree/main/esp32-pro" target="_blank" rel="noopener">GitHub Repo</a>
         <a class="btn-link" href="assets/agent_cli_report.json?v=51" target="_blank" rel="noopener">Agent CLI Benchmark</a>
         <a class="btn-link" href="assets/hw_emu_scorecard.json?v=51" target="_blank" rel="noopener">Rattle HW Emu JSON</a>
@@ -35,10 +37,10 @@
         <div class="stat-val" id="statM6Val">Loading...</div>
         <div class="stat-sub" id="statM6Sub">794.5 KiB Flash · 8 Real CLI Tools · Unseen Eval</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Turbo-O1-473K (Q4_0)</div>
-        <div class="stat-val" id="statM5Val">Loading...</div>
-        <div class="stat-sub" id="statM5Sub">265 KiB Flash · 3 KiB O(1) DRAM · Wi-Fi ON Safe</div>
+      <div class="stat-card" style="border-color:rgba(56,189,248,0.45);">
+        <div class="stat-label">NEW v6: PocketQA-2.1M (Q3_0)</div>
+        <div class="stat-val" id="statQaVal">Loading...</div>
+        <div class="stat-sub" id="statQaSub">884.5 KiB Flash · SQuAD v2 + BoolQ + Honest Abstention</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Flagship 7.39M v3 (Q3_0)</div>
@@ -123,13 +125,18 @@
       <!-- Right: Live 6-Model Playground + LIVE AGENTIC CLI TERMINAL + Multi-Turn Chat -->
       <section class="panel">
         <h2>
-          <span>Offline Browser Inference &amp; Agentic CLI (6 Models)</span>
+          <span>Offline Browser Q&amp;A, Agentic CLI &amp; Chat (7 Models)</span>
           <span id="loadStatus" style="font-size:12px;font-weight:400;color:#8fa4c8;">Initializing...</span>
         </h2>
 
         <div class="model-grid">
-          <button class="model-btn active" data-model="agent_cli">
-            <span class="m-title">1. ScAGI-AgentCLI-1.3M (NEW)</span>
+          <button class="model-btn active" data-model="pocket_qa">
+            <span class="m-title">0. ScAGI-PocketQA-2.1M (v6 NEW)</span>
+            <span class="m-meta">8L GPT-Neo D=128 · 884.5 KiB Q3_0 · +46.8 KiB Wi-Fi DRAM</span>
+            <span class="m-badge badge-v6">Grounded Q&amp;A + Rattle Abstention Gate</span>
+          </button>
+          <button class="model-btn" data-model="agent_cli">
+            <span class="m-title">1. ScAGI-AgentCLI-1.3M (v5.1)</span>
             <span class="m-meta">4L D=128 · 794.5 KiB Flash · ctx=128/256</span>
             <span class="m-badge badge-gold">Real Multi-Step CLI Tool Agent</span>
           </button>
@@ -161,13 +168,49 @@
         </div>
 
         <div class="mode-tabs">
-          <button id="tabCli" class="tab-btn active">Live Agentic CLI Terminal (NEW)</button>
+          <button id="tabQa" class="tab-btn active">Offline Pocket Q&amp;A &amp; Abstention Lab (v6 NEW)</button>
+          <button id="tabCli" class="tab-btn">Live Agentic CLI Terminal</button>
           <button id="tabPrompt" class="tab-btn">Prompt Studio &amp; Compare</button>
           <button id="tabChat" class="tab-btn">Interactive Multi-Turn Chat</button>
         </div>
 
-        <!-- NEW v5: Live Interactive Offline Agentic CLI Terminal -->
-        <div id="paneCli">
+        <!-- NEW v6: Live Interactive Offline Grounded Q&A & Rattle Abstention Lab -->
+        <div id="paneQa">
+          <div class="preset-row" id="qaPresetRow"></div>
+          <div class="qa-field-label">
+            <span>Grounding Context (<code>C:</code> — optional; leave blank to test ungrounded refusal or casual chat)</span>
+            <span id="qaCtxTokCount">0 / 128 tok</span>
+          </div>
+          <textarea id="qaContext" spellcheck="false" placeholder="Paste any short paragraph (e.g. a Wikipedia snippet, ESP32 datasheet note, or manual excerpt)..."></textarea>
+          <div class="qa-controls-row">
+            <select id="qaModeSelect" class="qa-mode-sel">
+              <option value="grounded">Grounded Q&amp;A (C: / Q: / A:)</option>
+              <option value="ungrounded">Ungrounded Fact Check (Q: / A:)</option>
+              <option value="chat">Casual Chat (U: / A:)</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;cursor:pointer;">
+              <input id="qaGateToggle" type="checkbox" checked> Rattle Confidence-Abstention Gate (<code>pocket_qa_abstention_gate</code>)
+            </label>
+          </div>
+          <div class="chat-input-row">
+            <input id="qaQuestion" type="text" placeholder="Ask a question grounded in the context above (or test an unanswerable trap)...">
+            <button id="btnQaRun" class="btn primary">Ask Offline</button>
+            <button id="btnQaCompare" class="btn green">Compare vs TS-7.4M</button>
+          </div>
+          <div class="qa-gate-card" id="qaOutputCard">
+            <div class="qa-gate-head">
+              <span style="font-family:var(--mono);font-size:11.5px;color:#94a3b8;">ScAGI-PocketQA-2.1M (884.5 KiB SGM3 Q3_0 · 100% Browser Offline)</span>
+              <span id="qaGatePill" class="gate-pill admit">READY</span>
+            </div>
+            <div class="qa-answer-text" id="qaAnswerText">Loading ScAGI-PocketQA-2.1M (884.5 KiB Q3_0 Flash binary)...</div>
+            <div class="qa-raw-line" id="qaRawLine"></div>
+            <div class="qa-telem-grid" id="qaTelemGrid"></div>
+          </div>
+          <div class="qa-cmp-box" id="qaCompareBox"></div>
+        </div>
+
+        <!-- v5: Live Interactive Offline Agentic CLI Terminal -->
+        <div id="paneCli" class="hidden">
           <div class="preset-row" id="cliPresetRow"></div>
           <div class="cli-grid">
             <div>
@@ -248,7 +291,41 @@ Santa says:</textarea>
         <b>Hardware &amp; Emulation Honesty Note:</b> All 6 model binaries, strictly-disjoint unseen 56-episode closed-loop CLI evaluations, held-out Pure TinyStories &amp; Everyday Conversations scores, 5-way bit-parity checks (PyTorch = Pure Rattle <code>-O3 --no-fallback</code> = Pure Rattle CYD HW Emulator = C11 <code>-Werror</code> = Browser JS), and formal Rattle proofs (9/9 negative mutants rejected) are <b>measured and verified</b>. All ESP32-2432S028R speeds, XIP cache stats, cross-tokenizer chars/s estimates, and battery runtimes below come from our <b>Pure Rattle hardware emulator (<code>libscagi_cyd_hw_emu.so</code>)</b> tuned/calibrated to Lukas's reported CYD throughput (16.84 vs 16.6–17.0 tok/s is a calibration anchor, not independent physical validation; matched-core estimated chars/s: Turbo 36.0 vs 41.3 1-core, 53.4 vs 56.1 2-core; DRAM counts raw KV/state payload before allocator/IDF overhead) — <b>NOT physical board measurements</b> until flashed on real hardware.
       </div>
 
-      <!-- NEW v5 SECTION: Strictly Unseen Closed-Loop Agentic CLI Benchmark -->
+            <!-- NEW v6 SECTION: Frozen 900-Example Real Hugging Face Q&A Benchmark & Rattle Formal Proofs -->
+      <section class="panel" id="v6PocketQaBenchPanel">
+        <h2>
+          <span>ScAGI-PocketQA-2.1M (v6) — Frozen 900-Example Real Hugging Face Q&amp;A Benchmark vs Baselines</span>
+          <span id="qaBenchBadge" class="tag-pass">Loading...</span>
+        </h2>
+        <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1;">
+          Evaluated head-to-head on the exact same frozen, article-disjoint 900-example real public Hugging Face test set
+          (<code>test_sub.json</code>: 200 SQuAD v2 Answerable + 200 SQuAD v2 Unanswerable + 200 BoolQ + 100 Dolly-15k + 100 Everyday Conversations + 100 Ungrounded Fact-Traps).
+          Verified with <b>zero <code>--unproved</code> Rattle proofs</b> (<code>Esp32PocketQaBounds.antt</code> + <code>esp32_pocket_qa.elf</code> RC=0, 6/6 adversarial mutants rejected),
+          live Rattle <code>sm_75</code> PTX GPU finite-norm guard during training, and <b>4-way exact parity</b> (PyTorch = Pure Rattle HW Emulator = C11 = Browser JS).
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model (Real Flash Binary)</th>
+                <th>Flash / Wi-Fi DRAM</th>
+                <th>SQuAD v2 Ans EM / F1</th>
+                <th>SQuAD v2 Unans Acc</th>
+                <th>SQuAD v2 Harm / Comb F1</th>
+                <th>BoolQ Acc</th>
+                <th>Dolly F1</th>
+                <th>Ungrounded Refusal</th>
+              </tr>
+            </thead>
+            <tbody id="qaBenchTableBody">
+              <tr><td colspan="8" style="color:#8fa4c8;">Loading frozen 900-example benchmark report...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="qaProofReceiptBox" class="parity-log" style="margin-top:10px;">Loading Rattle v6 formal proof, ablation &amp; 4-way HW emulator qualification receipt...</div>
+      </section>
+
+      <!-- v5 SECTION: Strictly Unseen Closed-Loop Agentic CLI Benchmark -->
       <section class="panel">
         <h2>
           <span>ScAGI-AgentCLI-1.3M — Strictly Disjoint Unseen 70-Episode Closed-Loop CLI Benchmark (Multi-Step + Casual Math/CLI + Idempotent Re-Runs)</span>
@@ -367,8 +444,8 @@ Santa says:</textarea>
       <!-- 6-Model x 5-Engine Parity & Formal Proofs -->
       <section class="panel">
         <h2>
-          <span>7/7 Client-Side Bit Parity Self-Test &amp; Rattle Formal Proofs</span>
-          <button id="btnParity" class="btn green">Run 7/7 Browser Parity Self-Test</button>
+          <span>8/8 Client-Side Bit Parity Self-Test &amp; Rattle Formal Proofs</span>
+          <button id="btnParity" class="btn green">Run 8/8 Browser Parity Self-Test</button>
         </h2>
         <div class="parity-log" id="parityLog">Click "Run 7/7 Browser Parity Self-Test" to verify this browser's live JS engine against the frozen PyTorch + Rattle Native + Rattle HW Emulator + C11 fixtures across the tokenizer and all 6 models.</div>
       </section>
@@ -464,7 +541,14 @@ Click a preset above to run live offline multi-step Agentic CLI inference right 
               </tr>
             </thead>
             <tbody>
-              <tr style="background:rgba(250,204,21,0.08);">
+              <tr style="background:rgba(56,189,248,0.10);">
+                <td><code>scagi_pocket_qa_2m1_q3.bin</code></td>
+                <td><b>SGM3 Q3_0-g64</b> · 2.12M 8L Offline Grounded Q&amp;A + Honest Abstention (<b>v6 NEW</b> · +46.8 KiB Wi-Fi DRAM · Rattle Gate)</td>
+                <td>884.5 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_pocket_qa_2m1_q3.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_pocket_qa_2m1_q3.bin?v=6" download>Direct .bin</a></td>
+              </tr>
+              <tr style="background:rgba(250,204,21,0.06);">
                 <td><code>scagi_agent_cli_q4.bin</code></td>
                 <td><b>SGM1 Q4_0</b> · 1.35M 4L Agentic CLI (<b>54/56 = 96.4% unseen</b>, 49/49 = 100% across all 7 tool families)</td>
                 <td>794.5 KiB</td>
@@ -541,13 +625,13 @@ Click a preset above to run live offline multi-step Agentic CLI inference right 
     </div>
 
     <footer>
-      <span>ScAGI ESP32-Pro v5 · MIT Code · TinyStories CDLA-Sharing-1.0 · Everyday Conversations Apache-2.0 · OpenAI GPT-2 r50k_base</span>
+      <span>ScAGI ESP32-Pro v6 · MIT Code · SQuAD v2 CC-BY-SA-4.0 · BoolQ CC-BY-SA-3.0 · Dolly-15k CC-BY-SA-3.0 · Everyday Conversations Apache-2.0 · TinyStories CDLA-Sharing-1.0</span>
       <span><a href="https://huggingface.co/ScAGI/scagi-esp32" target="_blank" rel="noopener">huggingface.co/ScAGI/scagi-esp32</a> · <a href="https://github.com/Marxist-Leninist/scagi-esp32" target="_blank" rel="noopener">github.com/Marxist-Leninist/scagi-esp32</a></span>
     </footer>
   </div>
 
-  <script src="engine.js?v=51"></script>
-  <script src="app.js?v=51"></script>
+  <script src="engine.js?v=6"></script>
+  <script src="app.js?v=6"></script>
   <script src="v4_agent_emu.js?v=5"></script>
 </body>
 </html>

@@ -1,0 +1,55 @@
+{
+  "crate_name": "esp32_pocket_qa",
+  "unproved_flag_used": false,
+  "positive": {
+    "theorem_rc": 0,
+    "theorem_sec": 6.62,
+    "theorem_sha256": "67b8202fd648a58a7beb312965a51f1774ba3fb08ac5eda9180a78c942bb605f",
+    "typing_rc": 0,
+    "typing_sec": 2.47,
+    "typing_sha256": "95e473c87f1aff1e4f72492855aedae932676242c3e399b31fea9125a8c7be1a",
+    "verdict_rc": 0,
+    "verdict_sec": 3.36,
+    "elf_bytes": 78984,
+    "elf_sha256": "ddb2b6d59a2490a4db14de05d746e0781e68c6559abf573756a66380a31eb097",
+    "elf_exec_rc": 0
+  },
+  "source_sha256": {
+    "Esp32PocketQaBounds.antt": "37c828c44811ef154c888ce792119cc8a01bab3ee8e92fb61e7de3c782768912",
+    "esp32_pocket_qa_contracts.rt": "255e5e8932dc8f0d94058cd203b28e39eafc7399f0b938657b5de4791015a5ff",
+    "Lib.antt": "69d1883a1a90f986d683cd577e00a4a3dd7da4be243dd1fe47142aedaa0612a0"
+  },
+  "negative_mutants_rejected": "6/6",
+  "mutants": {
+    "mut1_flash_overflow": {
+      "rc": 1,
+      "rejected": true,
+      "sec": 3.57
+    },
+    "mut2_dram_wifi_oom": {
+      "rc": 1,
+      "rejected": true,
+      "sec": 3.62
+    },
+    "mut3_q3_i16_overflow": {
+      "rc": 1,
+      "rejected": true,
+      "sec": 3.77
+    },
+    "mut4_kv_seq_overflow": {
+      "rc": 1,
+      "rejected": true,
+      "sec": 4.28
+    },
+    "mut5_gate_override_abstain": {
+      "rc": 1,
+      "rejected": true,
+      "sec": 3.54
+    },
+    "mut6_gate_admit_low_conf": {
+      "rc": 1,
+      "rejected": true,
+      "sec": 4.04
+    }
+  }
+}

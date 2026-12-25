@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+pub mod Esp32PocketQaBounds
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from native.List use lengths as default_tactic
+from Rattle.esp32_pocket_qa.crate.needs use
+    pocket_qa_q3_block_bounds-returns-goal
+from Esp32PocketQaBounds use
+    pocket-qa-q3-size-bound
+
+pub pocket_qa_q3_block_bounds-returns {𝓁} : pocket_qa_q3_block_bounds-returns-goal {𝓁}
+pocket_qa_q3_block_bounds-returns known =
+    let h = pocket-qa-q3-size-bound known.args.n_groups (omega known.requires) in
+    grind h

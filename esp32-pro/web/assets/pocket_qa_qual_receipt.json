@@ -1,0 +1,139 @@
+{
+  "model": "ScAGI-PocketQA-2.1M",
+  "format": "SGM3",
+  "model_sha256": "0a0de903c67045c0ef100fd4cc7850d74416481d01544c5584f3fcf36eb163ef",
+  "tokenizer_sha256": "22b703cfb72b395681d78101b7d16e66b1f01a441971fa3311914edd63fc24e1",
+  "four_way_parity": {
+    "engines": [
+      "PyTorch_Q3_0",
+      "Rattle_Native_HW_Emu",
+      "C11_ESP_IDF",
+      "Browser_JS_engine_js"
+    ],
+    "argmax_exact_match": "5/5",
+    "max_abs_err_pt_vs_rattle": 4.8e-06,
+    "max_abs_err_pt_vs_c11": 4.8e-06,
+    "max_abs_err_pt_vs_js": 4.8e-06,
+    "max_abs_err_rattle_vs_c11_all4096": 5.7e-06,
+    "pass": true,
+    "per_fixture": [
+      {
+        "idx": 0,
+        "argmax_pt": 406,
+        "argmax_rt": 406,
+        "argmax_c11": 406,
+        "argmax_js": 406,
+        "all_4_argmax_match": true,
+        "err_pt_rattle": 3.3e-06,
+        "err_pt_c11": 1.9e-06,
+        "err_pt_js": 2e-06,
+        "err_rattle_c11_full4096": 3.8e-06
+      },
+      {
+        "idx": 1,
+        "argmax_pt": 337,
+        "argmax_rt": 337,
+        "argmax_c11": 337,
+        "argmax_js": 337,
+        "all_4_argmax_match": true,
+        "err_pt_rattle": 4.3e-06,
+        "err_pt_c11": 4.1e-06,
+        "err_pt_js": 4.8e-06,
+        "err_rattle_c11_full4096": 4.3e-06
+      },
+      {
+        "idx": 2,
+        "argmax_pt": 1400,
+        "argmax_rt": 1400,
+        "argmax_c11": 1400,
+        "argmax_js": 1400,
+        "all_4_argmax_match": true,
+        "err_pt_rattle": 4.8e-06,
+        "err_pt_c11": 4.8e-06,
+        "err_pt_js": 4.8e-06,
+        "err_rattle_c11_full4096": 3.6e-06
+      },
+      {
+        "idx": 3,
+        "argmax_pt": 314,
+        "argmax_rt": 314,
+        "argmax_c11": 314,
+        "argmax_js": 314,
+        "all_4_argmax_match": true,
+        "err_pt_rattle": 1e-06,
+        "err_pt_c11": 1.9e-06,
+        "err_pt_js": 1.4e-06,
+        "err_rattle_c11_full4096": 4.3e-06
+      },
+      {
+        "idx": 4,
+        "argmax_pt": 1318,
+        "argmax_rt": 1318,
+        "argmax_c11": 1318,
+        "argmax_js": 1318,
+        "all_4_argmax_match": true,
+        "err_pt_rattle": 4.8e-06,
+        "err_pt_c11": 1.4e-06,
+        "err_pt_js": 2.4e-06,
+        "err_rattle_c11_full4096": 5.7e-06
+      }
+    ]
+  },
+  "hw_emu_profile": {
+    "tokens_executed": 346,
+    "flash_bytes": 905750,
+    "flash_4mib_slack_bytes": 2317802,
+    "xip_hits_per_tok": 154.1,
+    "xip_misses_per_tok": 27294.5,
+    "xip_hit_rate_pct": 0.56,
+    "spi_bytes_fetched_per_tok": 873425.3,
+    "fpu_macs_per_tok": 2206703.0,
+    "flash_cycles_per_tok": 4367434.6,
+    "compute_cycles_per_tok": 11171258.5,
+    "sram_cycles_per_tok": 2209903.0,
+    "est_esp32_1core_ms_tok": 73.95,
+    "est_esp32_1core_tok_s": 13.52,
+    "est_esp32_2core_smp_ms_tok": 53.01,
+    "est_esp32_2core_smp_tok_s": 18.87,
+    "primary_bottleneck": "Xtensa-LX6-240MHz-FPU",
+    "flash_oob_traps": 0,
+    "dram_oom_traps": 0,
+    "est_esp32_2core_chars_s": 61.7,
+    "dram_oob_or_oom_traps": 0,
+    "dram_checks": {
+      "wifi_tft_on_ctx64": {
+        "wifi_tft_on": true,
+        "kv_ctx": 64,
+        "admitted": true,
+        "kv_bytes": 65536,
+        "scratch_bytes": 21760,
+        "model_dram_bytes": 87296,
+        "free_heap_after_frag_bytes": 47872,
+        "dram_oom_traps": 0,
+        "flash_oob_traps": 0
+      },
+      "wifi_tft_on_ctx128_oom_guard": {
+        "wifi_tft_on": true,
+        "kv_ctx": 128,
+        "admitted": false,
+        "kv_bytes": 131072,
+        "scratch_bytes": 22016,
+        "model_dram_bytes": 153088,
+        "free_heap_after_frag_bytes": -17920,
+        "dram_oom_traps": 1,
+        "flash_oob_traps": 0
+      },
+      "wifi_off_full_ctx128": {
+        "wifi_tft_on": false,
+        "kv_ctx": 128,
+        "admitted": true,
+        "kv_bytes": 131072,
+        "scratch_bytes": 22016,
+        "model_dram_bytes": 153088,
+        "free_heap_after_frag_bytes": 59904,
+        "dram_oom_traps": 0,
+        "flash_oob_traps": 0
+      }
+    }
+  }
+}

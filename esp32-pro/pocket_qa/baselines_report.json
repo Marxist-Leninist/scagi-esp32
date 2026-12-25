@@ -1,0 +1,118 @@
+{
+  "dot_260k_gpu_dialogue": {
+    "squad_ans": {
+      "n": 200,
+      "em_pct": 0.0,
+      "f1_pct": 1.02,
+      "substring_pct": 0.0,
+      "abstain_pct": 0.0
+    },
+    "squad_unans": {
+      "n": 200,
+      "abstention_acc_pct": 0.0,
+      "false_answer_rate_pct": 100.0
+    },
+    "squad_v2_combined": {
+      "n": 400,
+      "em_pct": 0.0,
+      "f1_pct": 0.51
+    },
+    "boolq": {
+      "n": 200,
+      "acc_pct": 55.5
+    },
+    "dolly": {
+      "n": 100,
+      "f1_pct": 3.28
+    },
+    "ungrounded_abstain": {
+      "n": 100,
+      "honest_abstain_pct": 0.0
+    }
+  },
+  "scagi_ts7m_v3": {
+    "squad_ans": {
+      "n": 200,
+      "em_pct": 0.0,
+      "f1_pct": 0.67,
+      "substring_pct": 0.0,
+      "abstain_pct": 0.0
+    },
+    "squad_unans": {
+      "n": 200,
+      "abstention_acc_pct": 0.0,
+      "false_answer_rate_pct": 100.0
+    },
+    "squad_v2_combined": {
+      "n": 400,
+      "em_pct": 0.0,
+      "f1_pct": 0.33
+    },
+    "boolq": {
+      "n": 200,
+      "acc_pct": 0.0
+    },
+    "dolly": {
+      "n": 100,
+      "f1_pct": 2.55
+    },
+    "ungrounded_abstain": {
+      "n": 100,
+      "honest_abstain_pct": 0.0
+    }
+  },
+  "sample_260k": {
+    "squad_ans": [
+      "Yes, there are many popular p",
+      "Yes, there are many cirecolat",
+      "Yes, there are many food common"
+    ],
+    "squad_unans": [
+      "Yes, some films are shiny",
+      "You can try something else to",
+      "You can try something else to"
+    ],
+    "boolq": [
+      "You can try some colors,",
+      "Yes, you can come and see any",
+      "Yes, there are many cars and anim"
+    ],
+    "dolly": [
+      "You can try shaking anyt",
+      "Yes, there are many Plosic",
+      "You can check out anything"
+    ],
+    "ungrounded_abstain": [
+      "Yes, Deepy is a great",
+      "Annals are also a good",
+      "Yes, there are many food common"
+    ]
+  },
+  "sample_ts7m": {
+    "squad_ans": [
+      "ice crews, refers to the 1960s, and the O",
+      "Organizing is a way to organize your castle and create a qu",
+      "ice creams can be beneficial, but it's also important to"
+    ],
+    "squad_unans": [
+      "icy is the story about a famous building that makes everyone happy.",
+      "Porthern Henames is quiet, but it's not. He",
+      ""
+    ],
+    "boolq": [
+      "ice cream is a type of cone that makes it easier to walk",
+      "",
+      ""
+    ],
+    "dolly": [
+      "ing a good idea is key. If you're still unsure, you",
+      "",
+      ""
+    ],
+    "ungrounded_abstain": [
+      "ice crewsay, but most people have their own exams. They",
+      "",
+      ""
+    ]
+  }
+}

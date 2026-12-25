@@ -1,5 +1,30 @@
 # ScAGI ESP32-Pro v5 — Hardware-Aware Offline LLMs + Pure Rattle ESP32-2432S028R ("CYD") Hardware Emulator
 
+## v6 Update — `ScAGI-PocketQA-2.1M`: Offline Grounded Q&A, Honest Abstention & Chat (884.5 KiB Flash)
+
+Built to answer the need for a genuinely stock-ESP32-sized **grounded question-answering & honest-abstention chatbot** (replacing non-Q&A story baselines on the frozen real public Hugging Face test suite):
+
+- **Checkpoint:** `esp32-pro/weights/scagi_pocket_qa_2m1_q3.bin` (`905,750 B` = `884.52 KiB`, `SGM3 Q3_0-g64`, `8L D=128 H=16 FF=512 MS=128`, `V=4096` OpenAI `r50k_base`, `2,124,032` params, `sha256: 0a0de903c67045c0ef100fd4cc7850d74416481d01544c5584f3fcf36eb163ef`). Official `.safetensors` weights (`FP32` and `Q3_0` dequantized) are also hosted on [`ScAGI/scagi-esp32`](https://huggingface.co/ScAGI/scagi-esp32).
+- **Real Public Training Corpus (Strictly Document/Article-Disjoint):** `rajpurkar/squad_v2` (442 train / 17 val / 18 test articles), `google/boolq`, `databricks/databricks-dolly-15k`, and `HuggingFaceTB/everyday-conversations-llama3.1-2k` (`204,719` curated rows, `19.0M` tokens, plus `32,000` exact-BPE span-copy induction items).
+- **Live GPU Rattle Guard:** Rattle-compiled `sm_75` PTX kernel (`db_gpu_finite_norm_sq`, `sha256: 491f5bf1...`) called via `libcuda.so.1` every training step (`0` non-finite trips).
+- **Honest Ablation (Run 1 → Stage 2):** Run 1 mixed `36%` identical `"Not stated."` targets into `C:` prompts during Stage B, causing prior dominance (`92.0%` false abstention, crashing unseen `AnsF1` from Stage-A `17.2%` down to `3.25%`). Stage 2 separated all 6 task pools, ran 2,000 pure-grounding steps + a balanced `10.0%` unanswerable ratio + exact `Q3_0-g64` STE QAT + non-gaming harmonic Rattle Gate calibration (`>= 80%` raw `AnsF1` preserved).
+
+### Frozen 900-Example Held-Out Real Hugging Face Test Suite (`test_sub.json`)
+
+| Model (Real Flash Binary) | Flash / Wi-Fi DRAM | SQuAD v2 Ans EM / F1 / Sub | SQuAD v2 Unans Acc | SQuAD v2 Harm / Comb F1 | BoolQ Acc | Dolly-15k F1 | Ungrounded Fact Refusal | Chat Held-Out BPB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **ScAGI-PocketQA-2.1M (Q3_0 + Rattle Gate)** | **884.5 KiB / 85.3 KiB (PASS)** | **13.0% / 17.38% / 19.5%** | **47.5%** | **25.45% / 32.44%** | 52.0% *(59.5% FP32)* | **14.86%** | **92.0%** | **1.6121** |
+| Dot TinyStories-260K GPU Dialogue (Baseline) | 266 KiB / 16 KiB | 0.0% / 1.02% / 0.0% | 0.0% | 0.00% / 0.51% | 55.5% *(all-Yes)* | 3.28% | 0.0% | — |
+| ScAGI-TS-7.4M v3 (Story/Chat Baseline) | 2.95 MiB / OOM @ ctx=64 | 0.0% / 0.67% / 0.0% | 0.0% | 0.00% / 0.33% | 0.0% | 2.55% | 0.0% | 1.65* |
+
+### Formal Rattle + AnTT Proofs (ZERO `--unproved`) & 4-Way Exact Parity
+- **Rattle Proofs (`esp32-pro/pocket_qa/`):** `Esp32PocketQaBounds.antt` + `esp32_pocket_qa_contracts.rt` + `Lib.antt` → `rattle theorem RC=0`, `rattle typing RC=0`, **unconditional `rattle verdict RC=0`** producing `esp32_pocket_qa.elf` (`78,984 B`, `exec RC=0`, **`unproved_flag_used: false`**), and **`6/6` adversarial negative mutants rejected (`RC=1`)**.
+- **4-Way Exact Parity:** `PyTorch Q3_0 == Pure Rattle HW Emulator (libscagi_esp32_hw_emu.so) == Portable C11 (scagi_esp32_pro.c) == Browser JS (engine.js)` — **`5/5` bit-exact argmax**, `max_abs <= 5.7e-6` across all 4,096 logits!
+- **Rattle ESP32-WROOM-32 HW Emulator (`libscagi_esp32_hw_emu.so`):** `884.52 KiB` Flash (`+2.15 MiB` free in 4 MiB); Wi-Fi+TFT ON `ctx=64` DRAM = `87,296 B` (**`+46.75 KiB` free, PASS**); Wi-Fi+TFT ON `ctx=128` catches strict OOM trap (`1` trap); Wi-Fi OFF full `ctx=128` = `153,088 B` (**`+58.50 KiB` free, PASS**); emulated **`13.52` 1-core / `18.87` dual-core tok/s** (`~61.7` English chars/s). *Honest scope note: no physical ESP32 board was flashed; hardware timings are emulated (`esp32-pro/pocket_qa/PROOF-SCOPE.md`).*
+
+---
+
+
 **Live Interactive Offline 5-Model Playground + Pure Rattle Hardware Emulator Scorecard (bit-identical across all 4 HTTPS mirrors):**
 - **[https://opentransformers.dynv6.net/scagi-esp32/](https://opentransformers.dynv6.net/scagi-esp32/)** *(free SG1 apex)*
 - **[https://sg1.opentransformers.dynv6.net/scagi-esp32/](https://sg1.opentransformers.dynv6.net/scagi-esp32/)** *(free SG1 mirror)*

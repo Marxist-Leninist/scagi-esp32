@@ -1,0 +1,42 @@
+-- Formal ESP32-WROOM-32 Hardware Budget, Q3_0 Bounds & Q&A Abstention Gate Proofs in AnTT / Rattle.
+-- Covers ScAGI-PocketQA-2.1M (SGM3 Q3_0-g64: V=4096, D=128, L=8, H=16, FF=512, max_seq=128).
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Nat use mul-le-mul_left, mul-le-mul_right
+from std.Path use refl, ◌≡◌
+
+-- 1. 4 MiB SPI Flash exact budget for ScAGI-PocketQA-2.1M (905,750 B + 46,349 B tok + 900 KiB app + 64 KiB boot/NVS <= 4 MiB)
+pub pocket-qa-flash-budget-ok : 65536 + 921600 + 46349 + 905750 ≤ 4194304
+pocket-qa-flash-budget-ok = omega
+
+-- 2. 320 KiB ESP32 DRAM admission with Wi-Fi+TFT ON (176,128 B) + 16 KiB frag at ctx=64 (87,296 B model -> +47,872 B free!)
+pub pocket-qa-dram-wifi-ctx64-ok : 65536 + 21760 + 176128 + 16384 ≤ 327680
+pocket-qa-dram-wifi-ctx64-ok = omega
+
+-- 3. 320 KiB ESP32 DRAM admission with Wi-Fi OFF (98,304 B) + 16 KiB frag at FULL ctx=128 (153,088 B model -> +59,904 B free!)
+pub pocket-qa-dram-wifioff-fullctx128-ok : 131072 + 22016 + 98304 + 16384 ≤ 327680
+pocket-qa-dram-wifioff-fullctx128-ok = omega
+
+-- 4. Q3_0 group-64 int16 dot-product worst-case magnitude stays strictly within i16::MAX (32,512 <= 32,767)
+pub pocket-qa-q3-i16-no-overflow : 64 * 4 * 127 ≤ 32767
+pocket-qa-q3-i16-no-overflow = omega
+
+-- 5. Q3_0 group-64 exact byte stride: 2 B fp16 scale + 24 B packed 3-bit weights = 26 B per 64 weights
+pub pocket-qa-q3-stride-eq : 2 + 24 ≡ 26
+pocket-qa-q3-stride-eq = refl
+
+-- 6. Grounded Q&A prompt window partition fits max_seq=128 (84 ctx + 24 q + 20 ans = 128)
+pub pocket-qa-window-fit : 84 + 24 + 20 ≤ 128
+pocket-qa-window-fit = omega
+
+-- 7. Parametric Q3_0 packed-size monotonicity: ng <= 65536 => ng * 26 <= 1703936 (strictly inside 2 MiB model cap)
+pub pocket-qa-q3-size-bound :
+    (ng : ℕ) → ng ≤ 65536 → ng * 26 ≤ 1703936
+pocket-qa-q3-size-bound ng h =
+    let hmul : ng * 26 ≤ 65536 * 26 = mul-le-mul_right 26 h in
+    omega hmul
+
+-- 8. Confidence gate soundness: if p2 <= p1 <= 65536 and margin = p1 - p2 < min_margin then p1 < p2 + min_margin
+pub pocket-qa-margin-sound :
+    (p1 p2 m : ℕ) → p2 ≤ p1 → p1 - p2 < m → p1 < p2 + m
+pocket-qa-margin-sound p1 p2 m h1 h2 = omega (h1, h2)
