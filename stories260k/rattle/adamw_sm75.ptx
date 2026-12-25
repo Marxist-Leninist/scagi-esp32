@@ -1,0 +1,156 @@
+.version 7.5
+.target sm_75
+.address_size 64
+
+.visible .entry adamw_step_f32_n16800(
+    .param .u64 p_ptr,
+    .param .u64 g_ptr,
+    .param .u64 m_ptr,
+    .param .u64 v_ptr,
+    .param .u64 po_ptr,
+    .param .u64 mo_ptr,
+    .param .u64 vo_ptr,
+    .param .u32 n,
+    .param .u32 step,
+    .param .f32 decay,
+    .param .f32 beta2,
+    .param .f32 one_beta1,
+    .param .f32 one_beta2,
+    .param .f32 step_size,
+    .param .f32 bias2sqrt,
+    .param .f32 eps
+)
+.reqntid 256, 1, 1
+{
+    .reg .pred %p<1>;
+    .reg .u32 %r<5>;
+    .reg .u64 %rd<9>;
+    .reg .f32 %f<17>;
+    ld.param.u32 %r0, [n];
+    setp.ne.u32 %p0, %r0, 16800;
+    @%p0 bra EXIT;
+    ld.param.u32 %r1, [step];
+    setp.eq.u32 %p0, %r1, 0;
+    @%p0 bra EXIT;
+    setp.ge.u32 %p0, %r1, 161;
+    @%p0 bra EXIT;
+    mov.u32 %r2, %ctaid.x;
+    setp.ge.u32 %p0, %r2, 66;
+    @%p0 bra EXIT;
+    mov.u32 %r3, %tid.x;
+    mad.lo.u32 %r4, %r2, 256, %r3;
+    setp.ge.u32 %p0, %r4, %r0;
+    @%p0 bra EXIT;
+    mov.f32 %f11, 0f00000000;
+    mov.f32 %f12, 0f3f800000;
+    mov.f32 %f13, 0f7f7fffff;
+    mov.f32 %f14, 0fff7fffff;
+    ld.param.f32 %f0, [decay];
+    ld.param.f32 %f1, [beta2];
+    ld.param.f32 %f2, [one_beta1];
+    ld.param.f32 %f3, [one_beta2];
+    ld.param.f32 %f4, [step_size];
+    ld.param.f32 %f5, [bias2sqrt];
+    ld.param.f32 %f6, [eps];
+    setp.lt.f32 %p0, %f11, %f0;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f11, %f1;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f11, %f2;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f11, %f3;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f11, %f4;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f11, %f5;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f11, %f6;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f0, %f12;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f4, %f12;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f5, %f12;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f1, %f12;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f2, %f12;
+    @!%p0 bra EXIT;
+    setp.lt.f32 %p0, %f3, %f12;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f6, %f13;
+    @!%p0 bra EXIT;
+    ld.param.u64 %rd0, [p_ptr];
+    ld.param.u64 %rd1, [g_ptr];
+    ld.param.u64 %rd2, [m_ptr];
+    ld.param.u64 %rd3, [v_ptr];
+    ld.param.u64 %rd4, [po_ptr];
+    ld.param.u64 %rd5, [mo_ptr];
+    ld.param.u64 %rd6, [vo_ptr];
+    mul.wide.u32 %rd7, %r4, 4;
+    add.u64 %rd8, %rd0, %rd7;
+    ld.global.f32 %f7, [%rd8];
+    add.u64 %rd8, %rd1, %rd7;
+    ld.global.f32 %f8, [%rd8];
+    add.u64 %rd8, %rd2, %rd7;
+    ld.global.f32 %f9, [%rd8];
+    add.u64 %rd8, %rd3, %rd7;
+    ld.global.f32 %f10, [%rd8];
+    setp.le.f32 %p0, %f7, %f13;
+    @!%p0 bra EXIT;
+    setp.ge.f32 %p0, %f7, %f14;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f8, %f13;
+    @!%p0 bra EXIT;
+    setp.ge.f32 %p0, %f8, %f14;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f9, %f13;
+    @!%p0 bra EXIT;
+    setp.ge.f32 %p0, %f9, %f14;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f10, %f13;
+    @!%p0 bra EXIT;
+    setp.ge.f32 %p0, %f10, %f14;
+    @!%p0 bra EXIT;
+    setp.ge.f32 %p0, %f10, %f11;
+    @!%p0 bra EXIT;
+    sub.rn.f32 %f15, %f8, %f9;
+    mul.rn.f32 %f15, %f15, %f2;
+    add.rn.f32 %f9, %f9, %f15;
+    mul.rn.f32 %f10, %f10, %f1;
+    mul.rn.f32 %f15, %f8, %f8;
+    mul.rn.f32 %f15, %f15, %f3;
+    add.rn.f32 %f10, %f10, %f15;
+    sqrt.rn.f32 %f15, %f10;
+    div.rn.f32 %f15, %f15, %f5;
+    add.rn.f32 %f15, %f15, %f6;
+    setp.lt.f32 %p0, %f11, %f15;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f15, %f13;
+    @!%p0 bra EXIT;
+    mul.rn.f32 %f7, %f7, %f0;
+    mul.rn.f32 %f16, %f4, %f9;
+    div.rn.f32 %f16, %f16, %f15;
+    sub.rn.f32 %f7, %f7, %f16;
+    setp.le.f32 %p0, %f7, %f13;
+    @!%p0 bra EXIT;
+    setp.ge.f32 %p0, %f7, %f14;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f9, %f13;
+    @!%p0 bra EXIT;
+    setp.ge.f32 %p0, %f9, %f14;
+    @!%p0 bra EXIT;
+    setp.le.f32 %p0, %f10, %f13;
+    @!%p0 bra EXIT;
+    setp.ge.f32 %p0, %f10, %f14;
+    @!%p0 bra EXIT;
+    add.u64 %rd8, %rd4, %rd7;
+    st.global.f32 [%rd8], %f7;
+    add.u64 %rd8, %rd5, %rd7;
+    st.global.f32 [%rd8], %f9;
+    add.u64 %rd8, %rd6, %rd7;
+    st.global.f32 [%rd8], %f10;
+EXIT:
+    ret;
+}
+

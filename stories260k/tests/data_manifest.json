@@ -1,0 +1,69 @@
+{
+  "dataset_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+  "dataset_license": "CDLA-Sharing-1.0",
+  "train_subset": "first 8192 qualifying dialogue-rich unique documents in pinned train shard 0; validation first 1024 qualifiers seeded split 512+512",
+  "o200k_fingerprint": "bb5386e3399c28cc69b4bee4fa8bce4bfcabfd77b77eedfa5e0dec6a16f8568a",
+  "compact_vocab": 512,
+  "splits": {
+    "train": {
+      "documents": 8192,
+      "raw_utf8_bytes": 8557744,
+      "documents_sha256": "88a93c4f1dffa23d5698d25cf4dfd7d50b2d28eb473f0d0c85cb3e25a77e4dec",
+      "native": {
+        "tokens_including_BOS_EOS": 4375444,
+        "token_sha256": "3ac225db3f2196d1fe6d396b04e7b523533983b79e343ab5d8580cbb62952ded",
+        "bytes_per_token": 1.9558572798554843
+      },
+      "compact": {
+        "tokens_including_BOS_EOS": 4541568,
+        "token_sha256": "c099140f6bef9b8f9dbf65ff4eb40fc2e409e1085d52d48d060623a688fd5c4d",
+        "bytes_per_token": 1.8843148445646967
+      },
+      "byte": {
+        "tokens_including_BOS_EOS": 8574128,
+        "token_sha256": "5c7da88be2a789e707b0febe04f59e0ae7cf9bc95589f818c16232ae03e76b71",
+        "bytes_per_token": 0.9980891351283769
+      }
+    },
+    "dev": {
+      "documents": 512,
+      "raw_utf8_bytes": 477443,
+      "documents_sha256": "1a54d63ee4dead203d3a4ab6dfb8d166c9d46155e69c24ff83dcf7dddeb5c6e2",
+      "native": {
+        "tokens_including_BOS_EOS": 242330,
+        "token_sha256": "cceb2f65e2925d7935979858e9bf647a5e0660a51a083b22ac162abf42bdb4f2",
+        "bytes_per_token": 1.9702182973631
+      },
+      "compact": {
+        "tokens_including_BOS_EOS": 254701,
+        "token_sha256": "ec54bebdc42cbd3d499112eb0c2511c42c65a6e3b8f195304627d98a01aa68f9",
+        "bytes_per_token": 1.874523460842321
+      },
+      "byte": {
+        "tokens_including_BOS_EOS": 478467,
+        "token_sha256": "d249a6ca91fa242f53254c349db8a5c0727598d40795f120c1e6e49ecc9c06cc",
+        "bytes_per_token": 0.9978598315035311
+      }
+    },
+    "test": {
+      "documents": 512,
+      "raw_utf8_bytes": 514130,
+      "documents_sha256": "03646348716a4d43a57e33a05d0fb4d8b2b27226f6601a1539f5ca9a908709b6",
+      "native": {
+        "tokens_including_BOS_EOS": 262184,
+        "token_sha256": "4794cc2ace4855a0c9b672bb61284f3c9fe12cb13375ddc971592816c5350805",
+        "bytes_per_token": 1.9609510877856773
+      },
+      "compact": {
+        "tokens_including_BOS_EOS": 274387,
+        "token_sha256": "cf3ca4de3c79578c1ebadf40e465583dc15f076d274ba5059ec08a3088551692",
+        "bytes_per_token": 1.8737403739973104
+      },
+      "byte": {
+        "tokens_including_BOS_EOS": 515154,
+        "token_sha256": "da5909944d6316a50b959f24ed03eb7baa1c9a52e63a10ceb00f019314f599c0",
+        "bytes_per_token": 0.9980122448821129
+      }
+    }
+  }
+}

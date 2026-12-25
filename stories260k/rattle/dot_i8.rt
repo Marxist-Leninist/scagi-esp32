@@ -1,0 +1,13 @@
+#![dialect(Rattle)]
+// Candidate host integer dot kernel, same operation order as stories.c.
+// No ESP32 target or theorem has yet run for this source.
+// Caller uses n<=172, x,y in [-127,127], so |sum|<=2,774,188.
+pub fn dot_i8(a:&[i8],b:&[i8]) -> i32 {
+ let mut s=0i32;
+ let mut i=0usize;
+ while i<a.len() && i<b.len() && i<172 {
+  s += (a[i] as i32)*(b[i] as i32);
+  i+=1;
+ }
+ s
+}

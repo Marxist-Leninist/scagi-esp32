@@ -50,3 +50,6 @@ python3 tests/test_integer.py
 The downloaded corpus stays in ignored `data/`, not in the Git repository. Source manifests in `tests/wikitext_manifest.json` include revision, SHA-256, article counts and OOV counts. Original synthetic training is separately reproducible via `python3 baselines/synthetic-v1/train.py`.
 
 Code is MIT; WikiText-trained weights are distributed with CC BY-SA 3.0 attribution and share-alike terms as described in [DATA_LICENSE.md](DATA_LICENSE.md). No original WikiText articles are redistributed in this repository.
+
+## Higher-quality pretrained TinyStories variant
+The separate [Stories260K project](stories260k/README.md) now includes a genuine pretrained, quantized 5-layer Transformer with coherent story completion, 276 KiB-class weight payload and a host-verified native tokenizer. It is intended as a larger ESP32 model; physical board qualification and GPU fine-tuning are separate tasks.

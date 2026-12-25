@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+#![dialect(Rattle)]
+#[total]
+pub fn accepted(n:u64,step:u64)->bool
+ ensures only { result ≡ true → n ≡ 16800 × 1 ≤ step × step ≤ 160 }
+ ensures yes { (n ≡ 16800 × 1 ≤ step × step ≤ 160) → result ≡ true }
+{ n==16800 && step>=1 && step<=160 }
+
+#[total]
+pub fn thread_index(cta:u64,tid:u64)->u64
+ requires { cta < 66 × tid < 256 }
+ ensures exact { result ≡ cta * 256 + tid }
+ ensures bound { result < 16896 }
+{ cta*256+tid }
+
+#[total]
+pub fn parameter_offset(i:u64)->u64
+ requires { i < 16800 }
+ ensures exact { result ≡ i * 4 }
+ ensures bounds { result + 4 ≤ 67200 }
+{ i*4 }
+
+#[total]
+pub fn blocks(n:u64)->u64
+ requires { n ≡ 16800 }
+ ensures exact { result ≡ 66 }
+ ensures cover { n ≤ result * 256 }
+ ensures tight { (result - 1) * 256 < n }
+{ (n+255)/256 }
+
+#[total]
+pub fn unique_write(c1:u64,t1:u64,c2:u64,t2:u64)->bool
+ requires { c1 < 66 × c2 < 66 × t1 < 256 × t2 < 256 }
+ ensures injective { c1 * 256 + t1 ≡ c2 * 256 + t2 → (c1 ≡ c2) × (t1 ≡ t2) }
+ ensures exact { result ≡ true → (c1 ≡ c2) × (t1 ≡ t2) }
+{ c1*256+t1==c2*256+t2 }

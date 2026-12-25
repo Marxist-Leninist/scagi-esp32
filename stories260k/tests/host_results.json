@@ -1,0 +1,55 @@
+{
+  "prompt_parity": [
+    {
+      "prompt": "Once upon a time, there was a little boy named Tim.",
+      "tokens": 16,
+      "sentencepiece_ids_equal": true,
+      "logits": 8192,
+      "max_abs": 0.5165350431170652,
+      "mean_abs": 0.08477758063292018,
+      "argmax_equal": 16
+    },
+    {
+      "prompt": "Santa: Merry Christmas, Snowy!\nSnowy:",
+      "tokens": 31,
+      "sentencepiece_ids_equal": true,
+      "logits": 15872,
+      "max_abs": 0.8328285203259274,
+      "mean_abs": 0.11604116468578402,
+      "argmax_equal": 26
+    },
+    {
+      "prompt": "The dog was happy.",
+      "tokens": 7,
+      "sentencepiece_ids_equal": true,
+      "logits": 3584,
+      "max_abs": 0.46793574050869746,
+      "mean_abs": 0.10268378611418193,
+      "argmax_equal": 7
+    },
+    {
+      "prompt": "A tiny bird sang a song.",
+      "tokens": 17,
+      "sentencepiece_ids_equal": true,
+      "logits": 8704,
+      "max_abs": 0.6316909834521485,
+      "mean_abs": 0.1125326443275161,
+      "argmax_equal": 17
+    },
+    {
+      "prompt": "Snowy: I love winter.\nSanta:",
+      "tokens": 20,
+      "sentencepiece_ids_equal": true,
+      "logits": 10240,
+      "max_abs": 0.6167112560992432,
+      "mean_abs": 0.11306748518860672,
+      "argmax_equal": 20
+    }
+  ],
+  "quantized_nll": 1.2071446739137173,
+  "fp32_nll": 1.2086781905585786,
+  "quantized_accuracy": 0.6640625,
+  "fp32_accuracy": 0.662109375,
+  "test_positions": 2048,
+  "state_bytes": 127972
+}

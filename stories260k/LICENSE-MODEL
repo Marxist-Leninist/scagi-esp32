@@ -1,0 +1,2 @@
+The upstream Stories260K model and tokenizer are MIT-licensed by Andrej Karpathy: https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K
+The quantized weight and embedded tokenizer tables are derived from that model, distributed with its MIT terms. See root LICENSE and original upstream model license. TinyStories dataset: roneneldan/TinyStories, revision f54c09fd23315a6f9c86f9dc80f725de7d8f9c64, CDLA-Sharing-1.0; raw corpus is never included. Rattle source headers carry Apache-2.0.

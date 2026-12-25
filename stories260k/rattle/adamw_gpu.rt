@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Scoped 16,800-element out-of-place FP32 AdamW step. Host computes the scalar bias corrections.
+#![dialect(Rust)]
+use super::{AddrSpace,CmpOp,Inst,Kernel,Module,ParamDecl,PtxTy,RegDecl,SmTarget,SpecialReg};
+pub fn module_sm75()->Module { Module{target:SmTarget::Sm75,kernels:vec![build()]} }
+fn build()->Kernel {
+ let mut body=vec![
+  Inst::LdParam(PtxTy::U32,"%r0","n"),Inst::SetpImmU32(CmpOp::Ne,"%p0","%r0",16800),Inst::BraIf("%p0",true,"EXIT"),
+  Inst::LdParam(PtxTy::U32,"%r1","step"),Inst::SetpImmU32(CmpOp::Eq,"%p0","%r1",0),Inst::BraIf("%p0",true,"EXIT"),Inst::SetpImmU32(CmpOp::Ge,"%p0","%r1",161),Inst::BraIf("%p0",true,"EXIT"),
+  Inst::MovSpecial("%r2",SpecialReg::CtaidX),Inst::SetpImmU32(CmpOp::Ge,"%p0","%r2",66),Inst::BraIf("%p0",true,"EXIT"),
+  Inst::MovSpecial("%r3",SpecialReg::TidX),Inst::MadLoU32Imm("%r4","%r2",256,"%r3"),Inst::Setp(CmpOp::Ge,PtxTy::U32,"%p0","%r4","%r0"),Inst::BraIf("%p0",true,"EXIT"),
+  Inst::MovImmF32("%f11","0f00000000"),Inst::MovImmF32("%f12","0f3f800000"),Inst::MovImmF32("%f13","0f7f7fffff"),Inst::MovImmF32("%f14","0fff7fffff"),
+ ];
+ for (reg,name) in [("%f0","decay"),("%f1","beta2"),("%f2","one_beta1"),("%f3","one_beta2"),("%f4","step_size"),("%f5","bias2sqrt"),("%f6","eps")] {body.push(Inst::LdParam(PtxTy::F32,reg,name));}
+ // Ordered comparisons refuse NaN, nonpositive and excessive scalars.
+ for reg in ["%f0","%f1","%f2","%f3","%f4","%f5","%f6"]{body.push(Inst::Setp(CmpOp::Lt,PtxTy::F32,"%p0","%f11",reg));body.push(Inst::BraIf("%p0",false,"EXIT"));}
+ for reg in ["%f0","%f4","%f5"]{body.push(Inst::Setp(CmpOp::Le,PtxTy::F32,"%p0",reg,"%f12"));body.push(Inst::BraIf("%p0",false,"EXIT"));}
+ for reg in ["%f1","%f2","%f3"]{body.push(Inst::Setp(CmpOp::Lt,PtxTy::F32,"%p0",reg,"%f12"));body.push(Inst::BraIf("%p0",false,"EXIT"));}
+ body.push(Inst::Setp(CmpOp::Le,PtxTy::F32,"%p0","%f6","%f13"));body.push(Inst::BraIf("%p0",false,"EXIT"));
+ for (reg,name) in [("%rd0","p_ptr"),("%rd1","g_ptr"),("%rd2","m_ptr"),("%rd3","v_ptr"),("%rd4","po_ptr"),("%rd5","mo_ptr"),("%rd6","vo_ptr")]{body.push(Inst::LdParam(PtxTy::U64,reg,name));}
+ body.push(Inst::MulWideU32Imm("%rd7","%r4",4));
+ for (ptr,reg) in [("%rd0","%f7"),("%rd1","%f8"),("%rd2","%f9"),("%rd3","%f10")] {body.push(Inst::Add(PtxTy::U64,"%rd8",ptr,"%rd7"));body.push(Inst::Ld(AddrSpace::Global,PtxTy::F32,reg,"%rd8"));}
+ for reg in ["%f7","%f8","%f9","%f10"]{body.push(Inst::Setp(CmpOp::Le,PtxTy::F32,"%p0",reg,"%f13"));body.push(Inst::BraIf("%p0",false,"EXIT"));body.push(Inst::Setp(CmpOp::Ge,PtxTy::F32,"%p0",reg,"%f14"));body.push(Inst::BraIf("%p0",false,"EXIT"));}
+ body.extend(vec![Inst::Setp(CmpOp::Ge,PtxTy::F32,"%p0","%f10","%f11"),Inst::BraIf("%p0",false,"EXIT"),
+  Inst::SubRnF32("%f15","%f8","%f9"),Inst::MulRnF32("%f15","%f15","%f2"),Inst::AddRnF32("%f9","%f9","%f15"),
+  Inst::MulRnF32("%f10","%f10","%f1"),Inst::MulRnF32("%f15","%f8","%f8"),Inst::MulRnF32("%f15","%f15","%f3"),Inst::AddRnF32("%f10","%f10","%f15"),
+  Inst::SqrtRnF32("%f15","%f10"),Inst::DivRnF32("%f15","%f15","%f5"),Inst::AddRnF32("%f15","%f15","%f6"),
+  Inst::Setp(CmpOp::Lt,PtxTy::F32,"%p0","%f11","%f15"),Inst::BraIf("%p0",false,"EXIT"),Inst::Setp(CmpOp::Le,PtxTy::F32,"%p0","%f15","%f13"),Inst::BraIf("%p0",false,"EXIT"),
+  Inst::MulRnF32("%f7","%f7","%f0"),Inst::MulRnF32("%f16","%f4","%f9"),Inst::DivRnF32("%f16","%f16","%f15"),Inst::SubRnF32("%f7","%f7","%f16")]);
+ // Reject individually invalid outputs; caller checks all sentinel-initialized output lanes before commit.
+ for reg in ["%f7","%f9","%f10"]{body.push(Inst::Setp(CmpOp::Le,PtxTy::F32,"%p0",reg,"%f13"));body.push(Inst::BraIf("%p0",false,"EXIT"));body.push(Inst::Setp(CmpOp::Ge,PtxTy::F32,"%p0",reg,"%f14"));body.push(Inst::BraIf("%p0",false,"EXIT"));}
+ for (ptr,reg) in [("%rd4","%f7"),("%rd5","%f9"),("%rd6","%f10")]{body.push(Inst::Add(PtxTy::U64,"%rd8",ptr,"%rd7"));body.push(Inst::St(AddrSpace::Global,PtxTy::F32,"%rd8",reg));}
+ body.push(Inst::Label("EXIT"));body.push(Inst::Ret);
+ Kernel{name:"adamw_step_f32_n16800",params:vec![ParamDecl{name:"p_ptr",ty:PtxTy::U64},ParamDecl{name:"g_ptr",ty:PtxTy::U64},ParamDecl{name:"m_ptr",ty:PtxTy::U64},ParamDecl{name:"v_ptr",ty:PtxTy::U64},ParamDecl{name:"po_ptr",ty:PtxTy::U64},ParamDecl{name:"mo_ptr",ty:PtxTy::U64},ParamDecl{name:"vo_ptr",ty:PtxTy::U64},ParamDecl{name:"n",ty:PtxTy::U32},ParamDecl{name:"step",ty:PtxTy::U32},ParamDecl{name:"decay",ty:PtxTy::F32},ParamDecl{name:"beta2",ty:PtxTy::F32},ParamDecl{name:"one_beta1",ty:PtxTy::F32},ParamDecl{name:"one_beta2",ty:PtxTy::F32},ParamDecl{name:"step_size",ty:PtxTy::F32},ParamDecl{name:"bias2sqrt",ty:PtxTy::F32},ParamDecl{name:"eps",ty:PtxTy::F32}],reqntid:Some((256,1,1)),shared:vec![],regs:vec![RegDecl{ty:PtxTy::Pred,prefix:"%p",count:1},RegDecl{ty:PtxTy::U32,prefix:"%r",count:5},RegDecl{ty:PtxTy::U64,prefix:"%rd",count:9},RegDecl{ty:PtxTy::F32,prefix:"%f",count:17}],body}
+}
