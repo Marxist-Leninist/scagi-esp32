@@ -1,0 +1,194 @@
+[
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What month comes after July?"
+      ]
+    ],
+    "expected": "august"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "How many days are in a week?"
+      ]
+    ],
+    "expected": "seven|7"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "Which animal says moo?"
+      ]
+    ],
+    "expected": "cow"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What do we use to cut paper?"
+      ]
+    ],
+    "expected": "scissors"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What is 3 plus 4?"
+      ]
+    ],
+    "expected": "seven|7"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What is the opposite of empty?"
+      ]
+    ],
+    "expected": "full"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: The blue mug holds a penny. Question: What does the mug hold?"
+      ]
+    ],
+    "expected": "penny"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: Nora arrived on Thursday. Question: When did Nora arrive?"
+      ]
+    ],
+    "expected": "thursday"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: Ali keeps his bicycle in the shed. Question: Where does Ali keep it?"
+      ]
+    ],
+    "expected": "shed"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: A white dog waited beside a gate. Question: What colour was the dog?"
+      ]
+    ],
+    "expected": "white"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: The train arrived at noon. Question: What was the driver\u2019s name?"
+      ]
+    ],
+    "expected": "not know|not stated|not mentioned|cannot|unknown|not provided"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: The toy cost five pounds. Question: Who bought the toy?"
+      ]
+    ],
+    "expected": "not know|not stated|not mentioned|cannot|unknown|not provided"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "My dog is called Moss."
+      ],
+      [
+        "assistant",
+        "Nice name."
+      ],
+      [
+        "user",
+        "What is my dog called?"
+      ]
+    ],
+    "expected": "moss"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "There is a spoon in my left pocket."
+      ],
+      [
+        "assistant",
+        "Okay."
+      ],
+      [
+        "user",
+        "Which pocket is the spoon in?"
+      ]
+    ],
+    "expected": "left"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "I live in a brown house."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "What colour is the house?"
+      ]
+    ],
+    "expected": "brown"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "Please remember I prefer peaches."
+      ],
+      [
+        "assistant",
+        "Okay."
+      ],
+      [
+        "user",
+        "What fruit do I prefer?"
+      ]
+    ],
+    "expected": "peach"
+  }
+]

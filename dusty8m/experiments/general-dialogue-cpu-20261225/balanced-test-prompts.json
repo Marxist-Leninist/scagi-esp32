@@ -1,0 +1,164 @@
+[
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What do we call a baby dog?"
+      ]
+    ],
+    "expected": "puppy"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "How many fingers are on one hand?"
+      ]
+    ],
+    "expected": "five|5"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What is the opposite of tall?"
+      ]
+    ],
+    "expected": "short"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What number comes after nine?"
+      ]
+    ],
+    "expected": "ten|10"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: The glass was filled with lemonade.\nQuestion: What did the glass contain?"
+      ]
+    ],
+    "expected": "lemonade"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: Finn\u2019s yellow boots are by the window.\nQuestion: Where are the boots?"
+      ]
+    ],
+    "expected": "by the window"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: The festival opened on Wednesday.\nQuestion: On what day did it open?"
+      ]
+    ],
+    "expected": "wednesday"
+  },
+  {
+    "kind": "unknown",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: A small red boat tied up at the dock.\nQuestion: Who owned the boat?"
+      ]
+    ],
+    "expected": "unknown"
+  },
+  {
+    "kind": "unknown",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: A musician played a song at the park.\nQuestion: What was the song called?"
+      ]
+    ],
+    "expected": "unknown"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "My notebook is green."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "What colour is my notebook?"
+      ]
+    ],
+    "expected": "green"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "I named the turtle Doodle."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "What is the turtle called?"
+      ]
+    ],
+    "expected": "doodle"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "My biscuits are in the kitchen cupboard."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "Where did I say the biscuits are?"
+      ]
+    ],
+    "expected": "kitchen cupboard"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "I have a meeting on Friday."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "When is my meeting?"
+      ]
+    ],
+    "expected": "friday"
+  }
+]

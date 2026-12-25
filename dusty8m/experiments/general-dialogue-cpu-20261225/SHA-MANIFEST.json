@@ -1,0 +1,98 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 4116,
+    "sha256": "bdd71c68cc76633727260338bff6f48a188e38a1a37e60879af1c76708a17a3b",
+    "git_blob": "ec6803c1861601f1ba3113f6ea4f09ece857fe4b"
+  },
+  {
+    "path": "UPSTREAM_LICENSE",
+    "bytes": 1072,
+    "sha256": "31f17d52ee2aa1af13251056c86fe90b908e906042dfa89624a6e978784defe6",
+    "git_blob": "608a61981a1ba7802f50a9f124b53a3b7bf55950"
+  },
+  {
+    "path": "balanced-dev-prompts.json",
+    "bytes": 3189,
+    "sha256": "c08b9f430ca5c5978ae31b0b4f3654982c0ac9ae21c4e9210196676c2de45169",
+    "git_blob": "327e582a20013014f2d22a50b8532161aabb13f7"
+  },
+  {
+    "path": "balanced-test-prompts.json",
+    "bytes": 3260,
+    "sha256": "df3ae7cb062c94d1a2442a8196c026efdefc77ffc078c74ced461d84e8718dd8",
+    "git_blob": "758b1f778e32d7e552d5bedde03eec13845ca4a6"
+  },
+  {
+    "path": "dev-prompts.json",
+    "bytes": 3291,
+    "sha256": "56737bd862e563a6d608941d7b916c38114f0ee342e44358fb988395f1e11db8",
+    "git_blob": "d8bc0eaf82bf8aab4ac516fd4f75b89f8272d979"
+  },
+  {
+    "path": "dusty_scratch.py",
+    "bytes": 14280,
+    "sha256": "37f15c13c64269496a6f82d0032ee9fd15ad993889803de7518f157741e15363",
+    "git_blob": "f0c1ebe612d8797779de3370636cf7dc2b4cd877"
+  },
+  {
+    "path": "fetch_fresh.py",
+    "bytes": 1302,
+    "sha256": "92d9245e789ec706bd3e636e9e5a1e21b8e5d1779040ac38cf838ecaebc4e06b",
+    "git_blob": "cc58a9a9c39f14743be33fec3f37024ebfe009be"
+  },
+  {
+    "path": "materialize.py",
+    "bytes": 2030,
+    "sha256": "c74db9ec213443599c7c65ffbbc4b104ac14de8fadf589db2b0722fbd6fe3eac",
+    "git_blob": "620485d3dbc5cf659fc475f30de23565c79b4bc7"
+  },
+  {
+    "path": "negative-report.json",
+    "bytes": 6132,
+    "sha256": "c83a8ede6dc3a0ad8c0a32573869cf55716af64099c6b4b9874e72bf0d820bd8",
+    "git_blob": "fd262543d7792419b561d0f26615c84912e8fe9d"
+  },
+  {
+    "path": "prepare-balanced-one-per-train-group.py",
+    "bytes": 7545,
+    "sha256": "4ed271ffdf2482b17283cd1ce8f61cb0c1a693a540d71bf8cabba4ad5e8a42de",
+    "git_blob": "0b1c46372b2065fe7a3860e0688fa3999a6afe72"
+  },
+  {
+    "path": "prepare.py",
+    "bytes": 8074,
+    "sha256": "d5c448fe930fc6fba3a3445c8f81d102753d642a834af3fa4d5b23fad09e9082",
+    "git_blob": "e58eefa97997059605ed5f9f800803f55fc520d7"
+  },
+  {
+    "path": "prepare_balanced.py",
+    "bytes": 8005,
+    "sha256": "3d063ae6107f20a2a8b7f3355563f2399711b9eee44aaf1c889a5ad9cb47ff17",
+    "git_blob": "211969b028856cfef463cef2363b454e6bbd0cd6"
+  },
+  {
+    "path": "source-manifest.json",
+    "bytes": 33822,
+    "sha256": "a7c29598860aa1577f6b1558b7bd851648ba15305655ff669789c4cd53b88950",
+    "git_blob": "226667addcd2d427efd08938bb55c0abd6f1bce8"
+  },
+  {
+    "path": "test-prompts.json",
+    "bytes": 3385,
+    "sha256": "027cbae6dfe5e7f4d9717f7605158865c783d2d2a950b0272cbcce492cbfab43",
+    "git_blob": "d9c57530b095e86ed9972d7e7bd615c9d433af67"
+  },
+  {
+    "path": "train.py",
+    "bytes": 6345,
+    "sha256": "a459fa773a2cc51d068a5f8f6fd1535d6b6d49168c885200688df3817480f561",
+    "git_blob": "6561e78903a8e130f1e26680e7096a003b92a841"
+  },
+  {
+    "path": "train_balanced.py",
+    "bytes": 7352,
+    "sha256": "9cede079b5b81896b5cd628ed56a610ff6358c31b1fedf95168985b387cd2056",
+    "git_blob": "a73e972297fa789ccb0cfaaec23fb6114042815e"
+  }
+]

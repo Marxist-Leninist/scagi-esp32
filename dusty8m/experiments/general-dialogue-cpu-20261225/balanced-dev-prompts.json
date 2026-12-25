@@ -1,0 +1,164 @@
+[
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What do people wear on their feet?"
+      ]
+    ],
+    "expected": "shoes"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What is one plus three?"
+      ]
+    ],
+    "expected": "four|4"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What is the opposite of night?"
+      ]
+    ],
+    "expected": "day"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What do chickens lay?"
+      ]
+    ],
+    "expected": "eggs"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: A bottle of milk is on the shelf.\nQuestion: What is in the bottle?"
+      ]
+    ],
+    "expected": "milk"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: The keys are under a cushion.\nQuestion: Where are the keys?"
+      ]
+    ],
+    "expected": "under a cushion|under the cushion"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: The runner finished in June.\nQuestion: In what month did the runner finish?"
+      ]
+    ],
+    "expected": "june"
+  },
+  {
+    "kind": "unknown",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: Mira bought a book.\nQuestion: What was the colour of the book?"
+      ]
+    ],
+    "expected": "unknown"
+  },
+  {
+    "kind": "unknown",
+    "messages": [
+      [
+        "user",
+        "Read the passage and answer the question briefly. If the answer is not stated, say Unknown.\nPassage: A child waved at a bus.\nQuestion: Where was the bus going?"
+      ]
+    ],
+    "expected": "unknown"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "I put a coin in a box."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "What did I put in the box?"
+      ]
+    ],
+    "expected": "coin"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "Our picnic is on Saturday."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "When is our picnic?"
+      ]
+    ],
+    "expected": "saturday"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "The little goat is called Pipkin."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "What is the goat called?"
+      ]
+    ],
+    "expected": "pipkin"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "My jacket is orange."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "What colour is my jacket?"
+      ]
+    ],
+    "expected": "orange"
+  }
+]

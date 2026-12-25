@@ -1,0 +1,225 @@
+{
+  "status": "negative; no qualified general assistant, no physical ESP32 test, no public derivative weights",
+  "source_scope": "Real full 7,868,672-parameter MIT Dusty8M base model, ordinary CPU PyTorch FP32 training. Not a Rattle compiler or native MCU training claim. Prior separate Rattle compact KV arithmetic proof not a proof of these neural models.",
+  "initial": {
+    "receipt_sha256": "1732931743ba0988bb26046e71ce0bd021761a93038b6045c7aecfeaffba4d31",
+    "frozen_sha256": "bbe20570902c9b0acb430f92150a1d24b26f2bfb6f0203933c1cb0b00a2cf196",
+    "updates": 300,
+    "training_targets": 21608,
+    "selected_step": 300,
+    "selected_asset": {
+      "file": "weights-300.pt",
+      "sha256": "187d72441b2f649e94ac28fc15bc21e6af15b282482b41ac1318543d796ecce9",
+      "bytes": 31493977
+    },
+    "elapsed_s": 390.9975994209999,
+    "peak_rss_kib": 600184,
+    "train_doc_counts": {
+      "context": 329,
+      "direct": 272,
+      "multi": 449
+    },
+    "dev_docs": 84,
+    "test_docs": 89,
+    "unknown_context_train_dev_test": [
+      174,
+      22,
+      28
+    ],
+    "base_test": {
+      "teacher_forced": {
+        "context": {
+          "n": 311,
+          "nll": 8.118335785206492,
+          "top1": 0.14790996784565916
+        },
+        "direct": {
+          "n": 744,
+          "nll": 7.727114769720262,
+          "top1": 0.125
+        },
+        "multi": {
+          "n": 1014,
+          "nll": 6.244120535765879,
+          "top1": 0.23076923076923078
+        }
+      },
+      "fresh_generated": 16,
+      "fresh_diagnostic_matches": 0
+    },
+    "selected_test": {
+      "teacher_forced": {
+        "context": {
+          "n": 311,
+          "nll": 0.6742272361681776,
+          "top1": 0.9163987138263665
+        },
+        "direct": {
+          "n": 744,
+          "nll": 4.8775757820375505,
+          "top1": 0.1922043010752688
+        },
+        "multi": {
+          "n": 1014,
+          "nll": 4.080270635540904,
+          "top1": 0.3264299802761341
+        }
+      },
+      "fresh_generated": 16,
+      "fresh_diagnostic_matches": 0
+    },
+    "manual_note": "One unknown response correctly abstained, but preregistered regex missed contraction. Answerable generation was zero."
+  },
+  "balanced": {
+    "receipt_sha256": "477fe4b5368fb64d675ba6ea1590f448306ed41670e06bcdee024e0c01772aa0",
+    "frozen_sha256": "ca2e8dcc06bc5a3ec2b8885e2e3c2a1d93898e46520ded96908488fe60f6ce95",
+    "updates": 400,
+    "training_targets": 30627,
+    "selected_step": 200,
+    "selected_asset": {
+      "file": "balanced-200.pt",
+      "sha256": "82b10ce716ecd14ae37b854cc78308e00c92d1741f2a023a48b66a737f6cfb2d",
+      "bytes": 31494032
+    },
+    "elapsed_s": 641.7747658810003,
+    "peak_rss_kib": 693740,
+    "train_doc_counts": {
+      "context": 300,
+      "unknown": 300,
+      "direct": 269,
+      "multi": 421
+    },
+    "dev_docs": {
+      "context": 14,
+      "unknown": 14,
+      "direct": 0,
+      "multi": 0
+    },
+    "test_docs": {
+      "context": 17,
+      "unknown": 17,
+      "direct": 4,
+      "multi": 0
+    },
+    "test": {
+      "stock": {
+        "teacher_forced": {
+          "context": {
+            "n": 169,
+            "nll": 8.80093038434813,
+            "top1": 0.07100591715976332,
+            "docs": 17
+          },
+          "unknown": {
+            "n": 102,
+            "nll": 11.406682332356771,
+            "top1": 0.0,
+            "docs": 17
+          },
+          "direct": {
+            "n": 48,
+            "nll": 9.612096786499023,
+            "top1": 0.020833333333333332,
+            "docs": 4
+          }
+        },
+        "fresh_generated": 13,
+        "fresh_diagnostic_matches": 0,
+        "fresh_answerable_matches": 0,
+        "fresh_unknown_matches": 0,
+        "real_source_exact": {
+          "context": {
+            "n": 12,
+            "exact": 0
+          },
+          "unknown": {
+            "n": 12,
+            "exact": 0
+          }
+        }
+      },
+      "prior": {
+        "teacher_forced": {
+          "context": {
+            "n": 169,
+            "nll": 4.78548984414727,
+            "top1": 0.17751479289940827,
+            "docs": 17
+          },
+          "unknown": {
+            "n": 102,
+            "nll": 5.284980269039378,
+            "top1": 0.2549019607843137,
+            "docs": 17
+          },
+          "direct": {
+            "n": 48,
+            "nll": 5.528432846069336,
+            "top1": 0.14583333333333334,
+            "docs": 4
+          }
+        },
+        "fresh_generated": 13,
+        "fresh_diagnostic_matches": 2,
+        "fresh_answerable_matches": 0,
+        "fresh_unknown_matches": 2,
+        "real_source_exact": {
+          "context": {
+            "n": 12,
+            "exact": 0
+          },
+          "unknown": {
+            "n": 12,
+            "exact": 0
+          }
+        }
+      },
+      "selected": {
+        "teacher_forced": {
+          "context": {
+            "n": 169,
+            "nll": 4.600716833532209,
+            "top1": 0.17159763313609466,
+            "docs": 17
+          },
+          "unknown": {
+            "n": 102,
+            "nll": 0.13360259579677208,
+            "top1": 0.9901960784313726,
+            "docs": 17
+          },
+          "direct": {
+            "n": 48,
+            "nll": 5.19971243540446,
+            "top1": 0.125,
+            "docs": 4
+          }
+        },
+        "fresh_generated": 13,
+        "fresh_diagnostic_matches": 2,
+        "fresh_answerable_matches": 0,
+        "fresh_unknown_matches": 2,
+        "real_source_exact": {
+          "context": {
+            "n": 12,
+            "exact": 0
+          },
+          "unknown": {
+            "n": 12,
+            "exact": 11
+          }
+        }
+      }
+    },
+    "source_unknown_exact_improved": 11,
+    "source_answerable_exact_improved": 0
+  },
+  "claims_not_supported": [
+    "meaningful generalized QA",
+    "positive multi-turn recall",
+    "ESP32 hardware throughput",
+    "device flash fit of these weights",
+    "whole model Rattle proof"
+  ],
+  "private_receipts": "Raw detailed receipts and checkpoints retained offline; no raw source text or tokenized source examples published."
+}

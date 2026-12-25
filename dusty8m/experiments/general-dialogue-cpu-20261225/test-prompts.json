@@ -1,0 +1,194 @@
+[
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What do bees make?"
+      ]
+    ],
+    "expected": "honey"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "Which animal has a long trunk?"
+      ]
+    ],
+    "expected": "elephant"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "How many legs does a spider have?"
+      ]
+    ],
+    "expected": "eight|8"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What is five plus three?"
+      ]
+    ],
+    "expected": "eight|8"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "Which season follows winter?"
+      ]
+    ],
+    "expected": "spring"
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      [
+        "user",
+        "What do humans use to hear?"
+      ]
+    ],
+    "expected": "ears?"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: A silver ring fell inside a basket. Question: Where did the ring fall?"
+      ]
+    ],
+    "expected": "basket"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: Omar\u2019s kite is orange. Question: What colour is the kite?"
+      ]
+    ],
+    "expected": "orange"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: We arrived at the hotel on Tuesday. Question: When did we arrive?"
+      ]
+    ],
+    "expected": "tuesday"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: The farmer grows carrots and beans. Question: Name both vegetables."
+      ]
+    ],
+    "expected": "(?=.*carrots?)(?=.*beans?)"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: Tia rode a bus to town. Question: What was the bus number?"
+      ]
+    ],
+    "expected": "not know|not stated|not mentioned|cannot|unknown|not provided"
+  },
+  {
+    "kind": "context",
+    "messages": [
+      [
+        "user",
+        "Passage: A bird sat on the roof. Question: Which city was the roof in?"
+      ]
+    ],
+    "expected": "not know|not stated|not mentioned|cannot|unknown|not provided"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "My new cat is named Fern."
+      ],
+      [
+        "assistant",
+        "Hello Fern."
+      ],
+      [
+        "user",
+        "What did I name the cat?"
+      ]
+    ],
+    "expected": "fern"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "I left a scarf under the sofa."
+      ],
+      [
+        "assistant",
+        "Got it."
+      ],
+      [
+        "user",
+        "Where did I leave the scarf?"
+      ]
+    ],
+    "expected": "under the sofa"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "My favourite drink is orange juice."
+      ],
+      [
+        "assistant",
+        "Okay."
+      ],
+      [
+        "user",
+        "What is my favourite drink?"
+      ]
+    ],
+    "expected": "orange juice"
+  },
+  {
+    "kind": "multi",
+    "messages": [
+      [
+        "user",
+        "The yellow bag contains socks; the blue bag contains apples."
+      ],
+      [
+        "assistant",
+        "Understood."
+      ],
+      [
+        "user",
+        "Which bag has apples?"
+      ]
+    ],
+    "expected": "blue"
+  }
+]
