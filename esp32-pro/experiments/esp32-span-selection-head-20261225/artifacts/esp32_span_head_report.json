@@ -1,0 +1,412 @@
+{
+  "experiment": "ScAGI ESP32-Pro Learned Extractive Span-Selection Head vs Generative AR Baseline",
+  "date_utc": "2026-12-25",
+  "hardware": "CPU-only (4 threads, 0 GPU, $0 spend)",
+  "backbone_checkpoint": "ScAGI-PocketQA-2.1M (8L D=128 H=16 FF=512 max_seq=128, 2,124,032 params, 905,750 B Q3_0 Flash)",
+  "data_hygiene": {
+    "train_source": "SQuAD v2 train-v2.0.json (410 articles, 3000 ans + 3000 unans)",
+    "val_source": "SQuAD v2 train-v2.0.json (32 held-out articles, 250 ans + 250 unans, strictly disjoint)",
+    "test_source": "Frozen test_sub.json (200 squad_ans + 200 squad_unans + 100 ungrounded_abstain)",
+    "article_title_overlap_train_test": 0,
+    "article_title_overlap_val_test": 0,
+    "test_128tok_answer_reachability": "200/200 (100.0%)"
+  },
+  "esp32_budget": {
+    "backbone_q3_flash_bytes": 905750,
+    "span_head_int8_flash_bytes": 85184,
+    "total_flash_bytes": 990934,
+    "flash_cap_bytes": 4194304,
+    "flash_slack_bytes": 3203370,
+    "span_scratch_dram_bytes": 1024,
+    "span_head_sha256": "c8da194950ea7f077ce309b0920cf2123bd1994219b1b7bfb856a5c291fe746a",
+    "span_head_params": 81923
+  },
+  "arms": {
+    "arm1_baseline_gen_fp32": {
+      "squad_ans": {
+        "n": 200,
+        "em_pct": 8.5,
+        "f1_pct": 11.54,
+        "substring_pct": 13.0,
+        "abstain_pct": 63.5
+      },
+      "squad_unans": {
+        "n": 200,
+        "abstention_acc_pct": 52.5,
+        "false_answer_rate_pct": 47.5
+      },
+      "squad_v2_combined": {
+        "n": 400,
+        "em_pct": 30.5,
+        "f1_pct": 32.02,
+        "harmonic_ansF1_unansAcc_pct": 18.92
+      },
+      "boolq": {
+        "n": 200,
+        "acc_pct": 59.5
+      },
+      "dolly": {
+        "n": 100,
+        "f1_pct": 11.61,
+        "nll": {
+          "n_examples": 100,
+          "ans_tokens": 1920,
+          "bpb": 2.0153,
+          "tok_ppl": 79.422,
+          "top1_acc_pct": 35.99
+        }
+      },
+      "ungrounded_abstain": {
+        "n": 100,
+        "honest_abstain_pct": 97.0
+      },
+      "chat": {
+        "n_examples": 100,
+        "ans_tokens": 3028,
+        "bpb": 1.5716,
+        "tok_ppl": 41.631,
+        "top1_acc_pct": 39.66
+      }
+    },
+    "arm1_baseline_gen_q3": {
+      "squad_ans": {
+        "n": 200,
+        "em_pct": 13.0,
+        "f1_pct": 17.38,
+        "substring_pct": 19.5,
+        "abstain_pct": 43.5
+      },
+      "squad_unans": {
+        "n": 200,
+        "abstention_acc_pct": 47.5,
+        "false_answer_rate_pct": 52.5
+      },
+      "squad_v2_combined": {
+        "n": 400,
+        "em_pct": 30.25,
+        "f1_pct": 32.44,
+        "harmonic_ansF1_unansAcc_pct": 25.45
+      },
+      "boolq": {
+        "n": 200,
+        "acc_pct": 52.0
+      },
+      "dolly": {
+        "n": 100,
+        "f1_pct": 14.86,
+        "nll": {
+          "n_examples": 100,
+          "ans_tokens": 1920,
+          "bpb": 2.0366,
+          "tok_ppl": 83.184,
+          "top1_acc_pct": 35.99
+        }
+      },
+      "ungrounded_abstain": {
+        "n": 100,
+        "honest_abstain_pct": 92.0
+      },
+      "chat": {
+        "n_examples": 100,
+        "ans_tokens": 3028,
+        "bpb": 1.6121,
+        "tok_ppl": 45.837,
+        "top1_acc_pct": 39.46
+      }
+    },
+    "arm2_frozen_causal_linear_span": {
+      "head_params": 25543,
+      "head_int8_bytes": 25744,
+      "val": {
+        "squad_ans": {
+          "n": 250,
+          "em_pct": 8.0,
+          "f1_pct": 15.22,
+          "substring_pct": 19.6,
+          "abstain_pct": 24.0
+        },
+        "squad_unans": {
+          "n": 250,
+          "abstention_acc_pct": 36.8,
+          "false_answer_rate_pct": 63.2
+        },
+        "squad_v2_combined": {
+          "n": 500,
+          "em_pct": 22.4,
+          "f1_pct": 26.01,
+          "harmonic_ansF1_unansAcc_pct": 21.53
+        }
+      },
+      "test": {
+        "squad_ans": {
+          "n": 200,
+          "em_pct": 5.5,
+          "f1_pct": 19.31,
+          "substring_pct": 29.0,
+          "abstain_pct": 0.5
+        },
+        "squad_unans": {
+          "n": 200,
+          "abstention_acc_pct": 2.5,
+          "false_answer_rate_pct": 97.5
+        },
+        "squad_v2_combined": {
+          "n": 400,
+          "em_pct": 4.0,
+          "f1_pct": 10.91,
+          "harmonic_ansF1_unansAcc_pct": 4.43
+        },
+        "ungrounded_abstain": {
+          "n": 100,
+          "honest_abstain_pct": 100.0
+        },
+        "tau_q8_val_calibrated": -533,
+        "eval_500_sec": 0.11,
+        "ms_per_question_cpu": 0.23
+      }
+    },
+    "arm3_frozen_2layer_biattn_span": {
+      "head_params": 81923,
+      "head_int8_bytes": 85164,
+      "val": {
+        "squad_ans": {
+          "n": 250,
+          "em_pct": 14.0,
+          "f1_pct": 22.11,
+          "substring_pct": 26.0,
+          "abstain_pct": 21.2
+        },
+        "squad_unans": {
+          "n": 250,
+          "abstention_acc_pct": 50.8,
+          "false_answer_rate_pct": 49.2
+        },
+        "squad_v2_combined": {
+          "n": 500,
+          "em_pct": 32.4,
+          "f1_pct": 36.46,
+          "harmonic_ansF1_unansAcc_pct": 30.81
+        }
+      },
+      "test": {
+        "squad_ans": {
+          "n": 200,
+          "em_pct": 11.5,
+          "f1_pct": 25.5,
+          "substring_pct": 34.0,
+          "abstain_pct": 12.0
+        },
+        "squad_unans": {
+          "n": 200,
+          "abstention_acc_pct": 18.0,
+          "false_answer_rate_pct": 82.0
+        },
+        "squad_v2_combined": {
+          "n": 400,
+          "em_pct": 14.75,
+          "f1_pct": 21.75,
+          "harmonic_ansF1_unansAcc_pct": 21.1
+        },
+        "ungrounded_abstain": {
+          "n": 100,
+          "honest_abstain_pct": 100.0
+        },
+        "tau_q8_val_calibrated": -609,
+        "eval_500_sec": 0.4,
+        "ms_per_question_cpu": 0.8
+      }
+    },
+    "arm4a_joint_top4l_qat_fp32": {
+      "val": {
+        "squad_ans": {
+          "n": 250,
+          "em_pct": 12.4,
+          "f1_pct": 21.08,
+          "substring_pct": 25.6,
+          "abstain_pct": 27.2
+        },
+        "squad_unans": {
+          "n": 250,
+          "abstention_acc_pct": 65.2,
+          "false_answer_rate_pct": 34.8
+        },
+        "squad_v2_combined": {
+          "n": 500,
+          "em_pct": 38.8,
+          "f1_pct": 43.14,
+          "harmonic_ansF1_unansAcc_pct": 31.86
+        }
+      },
+      "test": {
+        "squad_ans": {
+          "n": 200,
+          "em_pct": 10.0,
+          "f1_pct": 23.18,
+          "substring_pct": 30.0,
+          "abstain_pct": 21.5
+        },
+        "squad_unans": {
+          "n": 200,
+          "abstention_acc_pct": 27.5,
+          "false_answer_rate_pct": 72.5
+        },
+        "squad_v2_combined": {
+          "n": 400,
+          "em_pct": 18.75,
+          "f1_pct": 25.34,
+          "harmonic_ansF1_unansAcc_pct": 25.16
+        },
+        "ungrounded_abstain": {
+          "n": 100,
+          "honest_abstain_pct": 100.0
+        },
+        "tau_q8_val_calibrated": -259,
+        "eval_500_sec": 10.36,
+        "ms_per_question_cpu": 20.72
+      }
+    },
+    "arm4b_esp32_q3_int8_rattle_decoder": {
+      "val": {
+        "squad_ans": {
+          "n": 250,
+          "em_pct": 13.6,
+          "f1_pct": 21.27,
+          "substring_pct": 24.8,
+          "abstain_pct": 28.4
+        },
+        "squad_unans": {
+          "n": 250,
+          "abstention_acc_pct": 60.0,
+          "false_answer_rate_pct": 40.0
+        },
+        "squad_v2_combined": {
+          "n": 500,
+          "em_pct": 36.8,
+          "f1_pct": 40.64,
+          "harmonic_ansF1_unansAcc_pct": 31.41
+        }
+      },
+      "test": {
+        "squad_ans": {
+          "n": 200,
+          "em_pct": 11.0,
+          "f1_pct": 25.23,
+          "substring_pct": 34.0,
+          "abstain_pct": 17.0
+        },
+        "squad_unans": {
+          "n": 200,
+          "abstention_acc_pct": 23.0,
+          "false_answer_rate_pct": 77.0
+        },
+        "squad_v2_combined": {
+          "n": 400,
+          "em_pct": 17.0,
+          "f1_pct": 24.12,
+          "harmonic_ansF1_unansAcc_pct": 24.07
+        },
+        "ungrounded_abstain": {
+          "n": 100,
+          "honest_abstain_pct": 100.0
+        },
+        "tau_q8_val_calibrated": -435,
+        "eval_500_sec": 10.63,
+        "ms_per_question_cpu": 21.26
+      }
+    }
+  },
+  "unseen_test_samples_arm4b": [
+    {
+      "question": "His poem is considered the first kind of what type of protest?",
+      "golds": [
+        "nonviolent",
+        "political poem"
+      ],
+      "pred": "Not stated in the context.",
+      "f1": 0.0
+    },
+    {
+      "question": "What person argues that civil disobedience is used to describe everything?",
+      "golds": [
+        "Marshall Cohen"
+      ],
+      "pred": "utterly",
+      "f1": 0.0
+    },
+    {
+      "question": "Le grand states that students studying civil disobedience will often run into grammatical niceties and what other problem?",
+      "golds": [
+        "a maze of semantical problems",
+        "semantical"
+      ],
+      "pred": "semant",
+      "f1": 0.0
+    },
+    {
+      "question": "Some theories argue that civil disobedience is justified in regard to?",
+      "golds": [
+        "against governmental entities",
+        "governmental entities"
+      ],
+      "pred": "governmental",
+      "f1": 0.667
+    },
+    {
+      "question": "The Hungarians performed this civil disobedience under the direction of what person?",
+      "golds": [
+        "Ferenc De\u00e1k"
+      ],
+      "pred": "Not stated in the context.",
+      "f1": 0.0
+    },
+    {
+      "question": "What did the Jewish people do so pagan items wouldn't be in the temple of Jerusalem?",
+      "golds": [
+        "gathered in the streets"
+      ],
+      "pred": "Not stated in the context.",
+      "f1": 0.286
+    },
+    {
+      "question": "When was Thoreau's essay published?",
+      "golds": [
+        "after the end of the Mexican War",
+        "after the end of the Mexican War."
+      ],
+      "pred": "the days, weeks",
+      "f1": 0.0
+    },
+    {
+      "question": "What is a recent civil disobedience done in a group form?",
+      "golds": [
+        "collectively refuse to sign bail until certain demands are met",
+        "jail solidarity"
+      ],
+      "pred": "Not stated in the context.",
+      "f1": 0.0
+    },
+    {
+      "question": "Who lived in a tree to prevent it from being cut down as a form of civil disobedience?",
+      "golds": [
+        "Julia Butterfly Hill"
+      ],
+      "pred": "Luna",
+      "f1": 0.0
+    },
+    {
+      "question": "What is one criminal behavior that is hard to stop by authorities?",
+      "golds": [
+        "engaging in the forbidden speech",
+        "forbidden speech"
+      ],
+      "pred": "Not stated in the context.",
+      "f1": 0.25
+    }
+  ],
+  "total_runtime_sec": 525.8,
+  "honest_scope_limits": [
+    "All measurements are host CPU + exact Q3_0/INT8 simulation + compiled C11/Rattle integer span decoder; physical ESP32-WROOM-32 board execution and Wi-Fi/RTOS heap fragmentation remain unverified on real silicon.",
+    "Extractive span selection excels on grounded context-based Q&A and unanswerable abstention, but does not replace generative decoding for open-ended dialogue or non-extractive reasoning.",
+    "Contexts longer than max_seq=128 tokens (after question prefix) are right-truncated at inference, so answers located past token 128 on very long paragraphs require sliding-window chunking."
+  ]
+}

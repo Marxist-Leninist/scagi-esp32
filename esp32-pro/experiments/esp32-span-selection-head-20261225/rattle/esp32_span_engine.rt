@@ -1,0 +1,43 @@
+#![targets("x86_64-linux")]
+
+// Pure Rattle -O3 --no-fallback callable shared-library engine (`libscagi_esp32_span_rattle.so`).
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_esp32_span_valid_rattle(
+    c_start: u64, c_end: u64, seq_len: u64, max_span: u64, s: u64, e: u64,
+) -> u64 {
+    if seq_len > 128u64 || c_end <= c_start || c_end > seq_len || max_span == 0u64 || max_span > 32u64 {
+        return 0u64;
+    }
+    if s < c_start || e < s || e >= c_end || (e - s + 1u64) > max_span {
+        return 0u64;
+    }
+    1u64
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_esp32_abstain_decide_rattle(
+    has_span: u64, best_span_off: u64, abstain_off: u64, tau_off: u64,
+) -> u64 {
+    if has_span != 1u64 {
+        return 0u64;
+    }
+    if best_span_off > abstain_off + tau_off {
+        return 1u64;
+    }
+    0u64
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_esp32_span_budget_ok_rattle(
+    backbone_flash: u64, head_flash: u64, flash_cap: u64,
+    dram_base: u64, span_scratch: u64, dram_cap: u64,
+) -> u64 {
+    if backbone_flash + head_flash > flash_cap {
+        return 0u64;
+    }
+    if dram_base + span_scratch > dram_cap {
+        return 0u64;
+    }
+    1u64
+}

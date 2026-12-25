@@ -1,0 +1,75 @@
+{
+  "schema": "scagi.esp32.span_head.rattle_receipt.v1",
+  "date_utc": "2026-12-25",
+  "formal_proofs": {
+    "rattle_theorem_rc": 0,
+    "rattle_typing_rc": 0,
+    "rattle_verdict_rc": 0,
+    "rattle_verdict_elf_run_rc": 0,
+    "unconditional_zero_unproved": true,
+    "proved_functions": [
+      "sg_esp32_span_valid",
+      "sg_esp32_abstain_decide",
+      "sg_esp32_span_budget_ok",
+      "self_test_esp32_span_proved"
+    ],
+    "negative_mutants_rejected": "5/5",
+    "mutants": [
+      {
+        "mutant": "mut1_allow_question_prefix.rt",
+        "rejected": true,
+        "rc": 1,
+        "diagnostic": "error: `sg_esp32_span_valid` has goals that its tactic doesn't prove | goal returns-clause-pre_ctx_denied, line 55 : \u27e6s < c_start \u2192 result \u2261 0\u27e7 where c_start = args.c_start, s = args.s, result = 1 | -- change the statement, or bring in a hypothesis that rules out the values shown \u2014 `grind_qf`: the goal does not follow. | -- The hypotheses"
+      },
+      {
+        "mutant": "mut2_allow_overlong_span.rt",
+        "rejected": true,
+        "rc": 1,
+        "diagnostic": "error: `sg_esp32_span_valid` has goals that its tactic doesn't prove | goal returns-clause-valid_soundness, line 54 : \u27e6result \u2261 1 \u2192 seq_len \u2264 128 \u00d7 c_start < c_end \u00d7 c_end \u2264 seq_len \u00d7 1 \u2264 max_span \u00d7 max_span \u2264 32 \u00d7 c_start \u2264 s \u00d7 s \u2264 e \u00d7 e < c_end \u00d7 e - s + 1 \u2264 max_span\u27e7 where c_start = args.c_start, c_end = args.c_end, seq_len = args.seq_"
+      },
+      {
+        "mutant": "mut3_answer_on_tie.rt",
+        "rejected": true,
+        "rc": 1,
+        "diagnostic": "error: `sg_esp32_abstain_decide` has goals that its tactic doesn't prove | goal returns-then-best_span_off-threshold-clause-tie_or_below_abstains, line 75 : \u27e6best_span_off \u2264 abstain_off + tau_off \u2192 result \u2261 0\u27e7 where best_span_off = args.best_span_off, abstain_off = args.abstain_off, tau_off = args.tau_off, result = 1 | -- change the state"
+      },
+      {
+        "mutant": "mut4_answer_without_span.rt",
+        "rejected": true,
+        "rc": 1,
+        "diagnostic": "error: `sg_esp32_abstain_decide` has goals that its tactic doesn't prove | goal returns-then-best_span_off-threshold-clause-no_span_abstains, line 75 : \u27e6has_span \u2261 0 \u2192 result \u2261 0\u27e7 where has_span = args.has_span, result = 1 | -- change the statement, or bring in a hypothesis that rules out the values shown \u2014 `grind_qf`: the goal does not f"
+      },
+      {
+        "mutant": "mut5_ignore_dram_oom.rt",
+        "rejected": true,
+        "rc": 1,
+        "diagnostic": "error: `sg_esp32_span_budget_ok` has goals that its tactic doesn't prove | goal returns-clause-dram_overflow_denied, line 102 : \u27e6dram_cap < dram_base + span_scratch \u2192 result \u2261 0\u27e7 where dram_base = args.dram_base, span_scratch = args.span_scratch, dram_cap = args.dram_cap, result = 1 | -- change the statement, or bring in a hypothesis that"
+      }
+    ]
+  },
+  "four_way_bit_parity": {
+    "span_vectors": 10000,
+    "abstain_vectors": 5000,
+    "budget_vectors": 2000,
+    "total_vectors_4way": 17000,
+    "total_mismatches_4way": 0,
+    "parity_sha256": "4ae451f227a64d3d94b929d2696143c49ed413091b9cabb6f6fc035e9f9a26e4"
+  },
+  "artifact_sha256": {
+    "esp32_span_contracts.rt": "e0f756d36f0ff83faf519860e753fa83ed57298b0aed25f7f7a8c4379bbce90c",
+    "esp32_span_engine.rt": "2aff4ea127cda90ae73ab6d5409e49682191bce1154e58c6dd9cd14721f0652d",
+    "esp32_span.theorem": "a10794200811a0f6249b0a118fa0361a4661e955a97927db107986c69cf5c7c4",
+    "esp32_span.typing": "b6917bdb29e79f506a82704db1edf652d498618bd7d0c4535bfe577e8f1695d2",
+    "esp32_span_verdict.elf": "4cc0961226887f094dcc33e5e4f444c414c861cbc89c56eb55e7b293fbd3dddd",
+    "libscagi_esp32_span_rattle.so": "0b7e8539ccc784015db57e1212a882886a8c9113940e51e40af01deca72ba696",
+    "libscagi_esp32_span_c.so": "364070c9ca3fc99e372b972f8074e47ceda7853998ac3bfc3c20477726de43c4",
+    "esp32_span_js.js": "d1bbbc9f3121464e2d01d3d2b46fef41247d7a8f8540601fc2929cc5952168b1",
+    "scagi_esp32_span_head_int8.bin": "c8da194950ea7f077ce309b0920cf2123bd1994219b1b7bfb856a5c291fe746a",
+    "esp32_span_head_report.json": "59864581fde0ae96b79abdf8c2d103600ba5bf2ec4f6600e0da00832eb17e119"
+  },
+  "honest_scope_limits": [
+    "Rattle formal proofs cover span-bounds soundness/completeness, fail-closed Q8 abstention logic, and ESP32 Flash/DRAM budget arithmetic inside esp32_span_contracts.rt (unconditional verdict ELF with zero --unproved).",
+    "The callable Pure Rattle -O3 --no-fallback .so matches C11 -Werror, Python, and JS bit-for-bit across all 17,000 test vectors (0 mismatches).",
+    "PyTorch neural weights, BPE tokenization, and physical ESP32-WROOM-32 silicon execution remain outside the formal Rattle proof boundary."
+  ]
+}

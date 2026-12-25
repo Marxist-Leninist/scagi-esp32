@@ -1,0 +1,135 @@
+#![dialect(Rattle)]
+// ScAGI ESP32-Pro Learned Extractive Span-Selection Head — Formal Rattle Contracts.
+//
+// Proves three core deployment guarantees for ESP32-WROOM-32 extractive Q&A:
+//   1. `sg_esp32_span_valid`: Complete bi-directional bounds theorem guaranteeing
+//      predicted answer span [s, e] lies strictly inside context [c_start, c_end),
+//      never leaks into question prefix [0, c_start), never exceeds max_seq=128 or
+//      max_span<=32, and always rejects empty/ungrounded contexts (c_end <= c_start).
+//   2. `sg_esp32_abstain_decide`: Fail-closed abstention decision rule in shifted Q8
+//      fixed-point arithmetic (zero signed overflow); ties and missing spans abstain.
+//   3. `sg_esp32_span_budget_ok`: Strict ESP32 Flash & DRAM capacity admission proving
+//      backbone + span head + span scratch buffers fit hardware caps with zero overflow.
+
+#[total]
+pub fn sg_esp32_span_valid(
+  c_start: u64,
+  c_end: u64,
+  seq_len: u64,
+  max_span: u64,
+  s: u64,
+  e: u64,
+) -> u64
+ ensures binary { result ≤ 1 }
+ ensures seq_oob_denied { 128 < seq_len → result ≡ 0 }
+ ensures empty_ctx_denied { c_end ≤ c_start → result ≡ 0 }
+ ensures ctx_oob_denied { seq_len < c_end → result ≡ 0 }
+ ensures bad_max_span_zero { max_span ≡ 0 → result ≡ 0 }
+ ensures bad_max_span_over { 32 < max_span → result ≡ 0 }
+ ensures inverted_span_denied { e < s → result ≡ 0 }
+ ensures pre_ctx_denied { s < c_start → result ≡ 0 }
+ ensures post_ctx_denied { c_end ≤ e → result ≡ 0 }
+ ensures valid_soundness {
+   result ≡ 1 →
+   seq_len ≤ 128 × c_start < c_end × c_end ≤ seq_len ×
+   1 ≤ max_span × max_span ≤ 32 ×
+   c_start ≤ s × s ≤ e × e < c_end × e - s + 1 ≤ max_span
+ }
+ ensures valid_completeness {
+   seq_len ≤ 128 × c_start < c_end × c_end ≤ seq_len ×
+   1 ≤ max_span × max_span ≤ 32 ×
+   c_start ≤ s × s ≤ e × e < c_end × e - s + 1 ≤ max_span →
+   result ≡ 1
+ }
+{
+  if seq_len > 128 { return 0; }
+  if c_end <= c_start { return 0; }
+  if c_end > seq_len { return 0; }
+  if max_span == 0 { return 0; }
+  if max_span > 32 { return 0; }
+  // mutant: allow extracting tokens from question prefix
+  if s > 10000 { return 0; }
+  if e < s { return 0; }
+  if e >= c_end { return 0; }
+  if e - s + 1 > max_span { return 0; }
+  1
+}
+
+#[total]
+pub fn sg_esp32_abstain_decide(
+  has_span: u64,
+  best_span_off: u64,
+  abstain_off: u64,
+  tau_off: u64,
+) -> u64
+ requires { best_span_off ≤ 131072 × abstain_off ≤ 65535 × tau_off ≤ 65535 }
+ ensures binary { result ≤ 1 }
+ ensures no_span_abstains { has_span ≡ 0 → result ≡ 0 }
+ ensures bad_flag_abstains { 1 < has_span → result ≡ 0 }
+ ensures tie_or_below_abstains { best_span_off ≤ abstain_off + tau_off → result ≡ 0 }
+ ensures strictly_above_answers { has_span ≡ 1 × abstain_off + tau_off < best_span_off → result ≡ 1 }
+ ensures fail_closed { result ≡ 1 → has_span ≡ 1 × abstain_off + tau_off < best_span_off }
+{
+  if has_span != 1 { return 0; }
+  let threshold: u64 = abstain_off + tau_off;
+  if best_span_off > threshold {
+    return 1;
+  }
+  0
+}
+
+#[total]
+pub fn sg_esp32_span_budget_ok(
+  backbone_flash: u64,
+  head_flash: u64,
+  flash_cap: u64,
+  dram_base: u64,
+  span_scratch: u64,
+  dram_cap: u64,
+) -> u64
+ requires {
+   backbone_flash ≤ 16777216 × head_flash ≤ 16777216 × flash_cap ≤ 16777216 ×
+   dram_base ≤ 1048576 × span_scratch ≤ 1048576 × dram_cap ≤ 1048576
+ }
+ ensures binary { result ≤ 1 }
+ ensures flash_overflow_denied { flash_cap < backbone_flash + head_flash → result ≡ 0 }
+ ensures dram_overflow_denied { dram_cap < dram_base + span_scratch → result ≡ 0 }
+ ensures budget_sound { result ≡ 1 → backbone_flash + head_flash ≤ flash_cap × dram_base + span_scratch ≤ dram_cap }
+ ensures budget_complete { backbone_flash + head_flash ≤ flash_cap × dram_base + span_scratch ≤ dram_cap → result ≡ 1 }
+{
+  if backbone_flash + head_flash > flash_cap { return 0; }
+  if dram_base + span_scratch > dram_cap { return 0; }
+  1
+}
+
+#[total]
+pub fn self_test_esp32_span_proved() -> u64
+ ensures all_pass { result ≡ 0 }
+{
+  // Valid span inside context [18, 120), len 5 <= 16
+  if sg_esp32_span_valid(18, 120, 128, 16, 40, 44) != 1 { return 1; }
+  // Reject question-prefix extraction (s=5 < c_start=18)
+  if sg_esp32_span_valid(18, 120, 128, 16, 5, 10) != 0 { return 2; }
+  // Reject empty/ungrounded context (c_start == c_end)
+  if sg_esp32_span_valid(18, 18, 128, 16, 18, 18) != 0 { return 3; }
+  // Reject overlong span (len 17 > max_span 16)
+  if sg_esp32_span_valid(18, 120, 128, 16, 40, 56) != 0 { return 4; }
+  // Reject seq_len > 128
+  if sg_esp32_span_valid(18, 120, 129, 16, 40, 44) != 0 { return 5; }
+  // Abstention: ungrounded/no span always abstains
+  if sg_esp32_abstain_decide(0, 65000, 100, 0) != 0 { return 6; }
+  // Abstention: exact tie abstains (fail-closed)
+  if sg_esp32_abstain_decide(1, 33000, 32768, 232) != 0 { return 7; }
+  // Abstention: strictly above threshold answers
+  if sg_esp32_abstain_decide(1, 33001, 32768, 232) != 1 { return 8; }
+  // ESP32-WROOM-32 budget: 905,750B Q3 backbone + 25,600B INT8 head <= 4 MiB; 153,088B + 1,024B <= 212,992B (Wi-Fi OFF ctx=128)
+  if sg_esp32_span_budget_ok(905750, 25600, 4194304, 153088, 1024, 212992) != 1 { return 9; }
+  // Reject DRAM OOM (Wi-Fi+TFT ON ctx=128 cap 135,168B)
+  if sg_esp32_span_budget_ok(905750, 25600, 4194304, 153088, 1024, 135168) != 0 { return 10; }
+  0
+}
+
+pub fn main() -> u8 {
+  let r = self_test_esp32_span_proved();
+  if r == 0 { 0 } else { 1 }
+}
