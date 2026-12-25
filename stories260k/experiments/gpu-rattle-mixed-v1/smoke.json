@@ -1,0 +1,15 @@
+{
+  "loss": 3.541688919067383,
+  "actual_steps": 1,
+  "kernel_launches": 48,
+  "smoke_sha256": "a548932c9869685596ee8bfe2d4ca3f5dd71505b11c68a97cc9f8b027081a548",
+  "exact_reload_logits": 3584,
+  "gpu_peak_bytes": 29249024,
+  "parity": {
+    "params": 268800,
+    "p_max_abs": 7.450580596923828e-09,
+    "m_max_abs": 0.0,
+    "v_max_abs": 2.2737367544323206e-13,
+    "step161_rejected": true
+  }
+}

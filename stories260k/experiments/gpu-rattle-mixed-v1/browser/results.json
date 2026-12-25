@@ -1,0 +1,8 @@
+{
+  "logits": 46592,
+  "max_abs": 5.000000058430487e-8,
+  "mean_abs": 1.064240705398211e-8,
+  "argmax_equal": 91,
+  "positions": 91,
+  "example": " Tim liked to play outside with his friends. One day, he saw a boy called \"What is your truck?\"\n\n\"If you do not find more pastels in the"
+}

@@ -2,7 +2,7 @@
 import pathlib,struct,hashlib,json,argparse,numpy as np
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 D=64;I=172;L=5;H=8;KV=4;V=512;MAXCTX=512
-p=argparse.ArgumentParser();p.add_argument('--checkpoint',type=pathlib.Path,default=ROOT/'data/pretrained/stories260K.bin');p.add_argument('--out',type=pathlib.Path,default=ROOT/'stories260k/main/stories_weights.h');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--checkpoint',type=pathlib.Path,default=ROOT/'data/pretrained/stories260K.bin');p.add_argument('--out',type=pathlib.Path,default=ROOT/'stories260k/main/stories_weights.h');p.add_argument('--receipt',type=pathlib.Path,default=ROOT/'stories260k/tests/export.json');a=p.parse_args()
 b=a.checkpoint.read_bytes();assert struct.unpack('<7i',b[:28])==(D,I,L,H,KV,V,MAXCTX)
 arr=np.frombuffer(b,dtype='<f4',offset=28);offset=0
 lines=['/* MIT upstream Stories260K; generated int8 per-row weights, FP32 RMSNorm. */','#pragma once','#include <stdint.h>'];counts={}
@@ -31,4 +31,4 @@ import re
 text='\n'.join(lines)+'\n';text=re.sub(r'(?<![\w.])(-?\d+)f(?=[,}])',r'\1.0f',text)
 a.out.write_text(text)
 res={'source_sha256':hashlib.sha256(b).hexdigest(),'weight_payload_bytes':sum(counts.values()),'tokenizer_payload_bytes':len(flat)+2*V+4*V,'header_sha256':hashlib.sha256(a.out.read_bytes()).hexdigest(),'rows':counts}
-(ROOT/'stories260k/tests/export.json').write_text(json.dumps(res,indent=2)+'\n');print(json.dumps(res))
+a.receipt.write_text(json.dumps(res,indent=2)+'\n');print(json.dumps(res))

@@ -1,0 +1,120 @@
+{
+  "base_dev": {
+    "n": 32768,
+    "nll": 1.2227873355150223,
+    "accuracy": 0.6767578125
+  },
+  "base_test": {
+    "n": 32768,
+    "nll": 1.2658208906650543,
+    "accuracy": 0.66729736328125
+  },
+  "base_chat_dev": {
+    "n": 1885,
+    "nll": 2.8320837046170424,
+    "accuracy": 0.3612732095490716
+  },
+  "base_chat_test": {
+    "n": 1933,
+    "nll": 2.9348150530566963,
+    "accuracy": 0.3569580962234868
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "dev": {
+        "n": 32768,
+        "nll": 1.2811944168061018,
+        "accuracy": 0.660186767578125
+      },
+      "chat_dev": {
+        "n": 1885,
+        "nll": 2.2245807920906207,
+        "accuracy": 0.45517241379310347
+      }
+    },
+    {
+      "phase": 2,
+      "dev": {
+        "n": 32768,
+        "nll": 1.2828730344772339,
+        "accuracy": 0.649658203125
+      },
+      "chat_dev": {
+        "n": 1885,
+        "nll": 2.1226743338911223,
+        "accuracy": 0.4870026525198939
+      }
+    },
+    {
+      "phase": 3,
+      "dev": {
+        "n": 32768,
+        "nll": 1.2817359939217567,
+        "accuracy": 0.649078369140625
+      },
+      "chat_dev": {
+        "n": 1885,
+        "nll": 2.0471621485540656,
+        "accuracy": 0.5087533156498674
+      }
+    },
+    {
+      "phase": 4,
+      "dev": {
+        "n": 32768,
+        "nll": 1.2781022191047668,
+        "accuracy": 0.65228271484375
+      },
+      "chat_dev": {
+        "n": 1885,
+        "nll": 2.017203479230562,
+        "accuracy": 0.5087533156498674
+      }
+    }
+  ],
+  "selected_phase": 4,
+  "selected_dev": {
+    "n": 32768,
+    "nll": 1.2781022191047668,
+    "accuracy": 0.65228271484375
+  },
+  "selected_test": {
+    "n": 32768,
+    "nll": 1.316515976563096,
+    "accuracy": 0.640594482421875
+  },
+  "selected_chat_dev": {
+    "n": 1885,
+    "nll": 2.017203479230562,
+    "accuracy": 0.5087533156498674
+  },
+  "selected_chat_test": {
+    "n": 1933,
+    "nll": 2.1182403643391505,
+    "accuracy": 0.5018106570098293
+  },
+  "optimizer": "Rattle-generated sm75 PTX actual AdamW; 160-step independent moment reset phases; torch graph/autograd",
+  "parity": {
+    "params": 268800,
+    "p_max_abs": 7.450580596923828e-09,
+    "m_max_abs": 0.0,
+    "v_max_abs": 2.2737367544323206e-13,
+    "step161_rejected": true
+  },
+  "train_steps": 640,
+  "rattle_kernel_launches": 10240,
+  "trained_target_tokens": 298061,
+  "story_targets": 245760,
+  "chat_targets": 52301,
+  "chat_sha256": "08adb0fe513c51549e96ff4aec5771c9e4a0b7f9daaa7669a4d6b64479b7bd87",
+  "selection_gate": "chat-dev minimum, story-dev <= baseline+0.10",
+  "batch": 12,
+  "context": 64,
+  "elapsed_s": 40.69485471700318,
+  "cuda_max_memory_bytes": 48913920,
+  "selected_sha256": "06ba09a0f4d01647bebf1cce3b932dc4f25eac7bbc39dcb23940affc0d938c76",
+  "train_positions_sha256": "d38d670f5c40e7998f84d52560688cf0efeb798c053f97887a062ffec13df927",
+  "dev_windows_sha256": "72ec657b560e6208279d7a391cbe10bc0c8f54c9aebee826f95b095308ce4d18",
+  "test_windows_sha256": "a277732978d8c7f9e08df4e6dbf94b265cbe720d48ea7ce21b69f843aaba7fed"
+}

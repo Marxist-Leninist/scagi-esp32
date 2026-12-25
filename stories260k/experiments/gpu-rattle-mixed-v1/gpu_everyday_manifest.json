@@ -1,0 +1,161 @@
+{
+  "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+  "revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+  "license": "Apache-2.0",
+  "source_pins": [
+    {
+      "file": "train_sft-0.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 0,
+      "length": 100,
+      "sha256": "a62cdad2eb4bd733df3a590896510135e151c1b3c8a4df8032171b7284dd2008",
+      "size": 265090,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=0&length=100"
+    },
+    {
+      "file": "train_sft-100.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 100,
+      "length": 100,
+      "sha256": "2e971d151919cbdbf11d89cc9ec8b09df5102d157dac059cef5875b5577fb57b",
+      "size": 271059,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=100&length=100"
+    },
+    {
+      "file": "train_sft-200.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 200,
+      "length": 100,
+      "sha256": "d83bc9ed9b7553f82fa58155604b198ebe7c28dda860812d30a37d1680081ac6",
+      "size": 262499,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=200&length=100"
+    },
+    {
+      "file": "train_sft-300.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 300,
+      "length": 100,
+      "sha256": "d955458b62c097c1e20e237a516afc66588404aa2e332c6dc899e2532209bb0f",
+      "size": 267034,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=300&length=100"
+    },
+    {
+      "file": "train_sft-400.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 400,
+      "length": 100,
+      "sha256": "977a26f67708744e11e07c2e4dd9009d37c208143fba92e2b8fd7d2b3364c0a3",
+      "size": 273000,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=400&length=100"
+    },
+    {
+      "file": "train_sft-500.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 500,
+      "length": 100,
+      "sha256": "94086776fd5678d5f13bd54eb12da0d09f0f880b762f9b35e3d3a222e8b924ec",
+      "size": 267733,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=500&length=100"
+    },
+    {
+      "file": "train_sft-600.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 600,
+      "length": 100,
+      "sha256": "5f46246c2fab96bfbbf7a6cb583221645d6e069f1aaa1cd89227ff960399925f",
+      "size": 268507,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=600&length=100"
+    },
+    {
+      "file": "train_sft-700.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 700,
+      "length": 100,
+      "sha256": "c5df3b3a468f294e828c5be4de4861fc78e4975cc0b6810f49196f1a60b73ae6",
+      "size": 272180,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=700&length=100"
+    },
+    {
+      "file": "train_sft-800.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 800,
+      "length": 100,
+      "sha256": "1997c168a7a641f35046eb46d49e5fae0e16aa82fd16054da5546a95a26b8465",
+      "size": 273026,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=800&length=100"
+    },
+    {
+      "file": "train_sft-900.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "train_sft",
+      "offset": 900,
+      "length": 100,
+      "sha256": "7aca1674bbf486de65941df7781b3a22994f1975ce006349c17c5307def1b460",
+      "size": 269400,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=train_sft&offset=900&length=100"
+    },
+    {
+      "file": "test_sft-0.json",
+      "dataset": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+      "observed_revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+      "license": "apache-2.0",
+      "split": "test_sft",
+      "offset": 0,
+      "length": 100,
+      "sha256": "99d2f3fc86c431e75f8cf804ab584c8c98b1aea87f44b65c67ad3569237ba21d",
+      "size": 266923,
+      "url": "https://datasets-server.huggingface.co/rows?dataset=HuggingFaceTB%2Feveryday-conversations-llama3.1-2k&config=default&split=test_sft&offset=0&length=100"
+    }
+  ],
+  "scope": "substantive user/assistant pairs; 25% train generic Alice/Ben role names, no target prompt names",
+  "splits": {
+    "train": {
+      "docs": 1000,
+      "turns": 2817,
+      "assistant_targets": 38496,
+      "sample_sha256": "e03e42f981a4857928f77bb377ad0c2e205c3a8e8a138e269f35954a65c0a234"
+    },
+    "dev": {
+      "docs": 50,
+      "turns": 140,
+      "assistant_targets": 1885,
+      "sample_sha256": "db73b844fb815d6a72853deb272ba66555d6f9e71468a93aff918f8bb9021ea4"
+    },
+    "test": {
+      "docs": 50,
+      "turns": 141,
+      "assistant_targets": 1933,
+      "sample_sha256": "99a6eba57186be23e03c02fb49672cdb1be2b5b57bab0fe6cf5dcc58e1e39766"
+    }
+  },
+  "file_sha256": "08adb0fe513c51549e96ff4aec5771c9e4a0b7f9daaa7669a4d6b64479b7bd87"
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "kind": "direct",
+    "prompt": "User: Hello! How are you today?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "mailing spicy things! Can I play with you?\" Ben asked.\n\"OK, but I am scared of you. Can we help me get it?\"\n\"No, my spi"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "It will just like adorable plants and baths or reducing. \nOne day, Baby is saw a man with a green leave! He found a big h"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: I feel sad because my friend moved away. What can I do?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "\"I am clumsy! I'm so excited!\"\nThe people smiled and smiled. They laughed and cl"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "Sarah is quick and recommended to be smart and help him. Con high or seem opescors"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: Why do leaves fall from trees in autumn?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "\"I am curious!\"\nCleanicy and Dad were cleaning up a leg. They talked to the clothes. All their moms cam"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "In a game, Alpidned Farmer, Anna and While Rose arrived, Anna is happy and considered for"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: I have two apples and get three more. How many apples do I have?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "Oains is very important. Anna likes the mistake and the joke around outside. C"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "It seesms. It's reminding a soft and shiny thing in the Duck tonight. It is ex"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: Tell me a short bedtime story about a rabbit who lost its hat.\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "Sam are hurting, if it's special to me. Can you my friends who is too big, but"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "You can't reminde them that sharp been better than she wish, rivers together. Fi"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: Can a fish live outside water for a long time?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "Oaint Crabby who live in the sky and come back. He thinks it are toys and blue. Can you help me?\""
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "You can just like an colorful caller to come from the Difference that help Amrope. You can"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: What is one thing I could do to help my neighbour?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "Ot will just like animals, help me how to make a chubbie.\u201d\nSally thought for a moment and said"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "One monkey's idea by ate sights and don't go outside, they all laughed in the jungle warml"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: The sky is blue. What colour is the sky?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "a cheese!\" Anna replied. She thought it was a little slippery truck.\n\"Yes, we can catch it!\""
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "Sometimes, but there are not recommended to be shiny and driving and soft records with the Anna's dad. He said"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: My name is Lena. What is my name?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "the pink printers, adorable things on a bench. You are very quarrel, but it is going to really good to eat. It"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "Mandy is Uncainy and It makes pretty faster and warm. \n\nSuddenly, Max was scared of the van and a"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: Name something a dog needs every day.\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "Hallira, Nicky! I'm so yours and you need to worry.\"\nSuddenly, Nama's mom said, \"I want to go home, but it is b"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "You can just want to try more of what to do. We can try each and be careful. From then on, your delicious"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: How can I politely ask someone for help?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "\"Maybe, Rex? I'm so excited!\"\nThe caterpillar kept playing outside in the mud. He took the ca"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "It will just like adtic sports and breath or big snal, thinking out from your event. One snake could"
+    }
+  },
+  {
+    "kind": "direct",
+    "prompt": "User: I want to learn to read. What should I try first?\nAssistant:",
+    "base": {
+      "rc": 0,
+      "completion": "this tree, Rory, what is wrong?\" asked Rory.\nAs Ronny realized that Rornie was n"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "It will just like as a strong frog of show or your fruits again, please, Ducky. You"
+    }
+  },
+  {
+    "kind": "dialogue",
+    "prompt": "Santa: Merry Christmas, Snowy!\nSnowy:",
+    "base": {
+      "rc": 0,
+      "completion": "\"I am lying for phred\" to her friends.\nOne day, Sally came to visit the door. She came over and saw that the door was cold. She was scared and as"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "It hops People, slow and They all had a long leaf and spring green flowers. From that day on, One morning, Sally's wise"
+    }
+  },
+  {
+    "kind": "dialogue",
+    "prompt": "Alice: What are you doing today?\nBen:",
+    "base": {
+      "rc": 0,
+      "completion": "He is a glove in his big track. He is very sad and scared. I just wanted to play with Amy. Do you want to come inside?\"\nThey come back and pick up"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "Sortand, Germomions is older in the card so place and difference. When they go, George started to shrink something else,"
+    }
+  },
+  {
+    "kind": "story",
+    "prompt": "Once upon a time, there was a little boy named Tim.",
+    "base": {
+      "rc": 0,
+      "completion": "Tim loved to play outside. He loved to play in the sun. One day, he found a white room. Tim wanted to climb it, but he couldn't find it.\nWhile Tim was playing, he saw a big rock. The ro"
+    },
+    "candidate": {
+      "rc": 0,
+      "completion": "Tim liked to play outside with his friends. One day, he saw a boy called \"What is your truck?\"\n\n\"If you do not find more pastels in the forest,\" Tim said.\n\n\"Yes, the"
+    }
+  }
+]

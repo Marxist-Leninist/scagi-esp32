@@ -1,0 +1,19 @@
+{
+  "source_sha256": "06ba09a0f4d01647bebf1cce3b932dc4f25eac7bbc39dcb23940affc0d938c76",
+  "weight_payload_bytes": 276192,
+  "tokenizer_payload_bytes": 5711,
+  "header_sha256": "cf9072d8548ee46a974b4de12f315a8bfcb90eaa12655113d97b20212e6f1eb4",
+  "rows": {
+    "emb": 34816,
+    "rmsa": 1280,
+    "q": 21760,
+    "k": 10880,
+    "v": 10880,
+    "o": 21760,
+    "rmsf": 1280,
+    "w1": 58480,
+    "w2": 56320,
+    "w3": 58480,
+    "rms": 256
+  }
+}

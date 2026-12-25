@@ -1,0 +1,36 @@
+{
+  "story": {
+    "positions": 2048,
+    "base_int8": {
+      "nll": 1.2071446739137173,
+      "accuracy": 0.6640625
+    },
+    "candidate_int8": {
+      "nll": 1.2596215344965458,
+      "accuracy": 0.65185546875
+    },
+    "candidate_fp32": {
+      "nll": 1.2562378997422339,
+      "accuracy": 0.65087890625
+    },
+    "candidate_quant_logit_mae": 0.10491306818129657,
+    "candidate_argmax_equal": 2003
+  },
+  "chat": {
+    "positions": 414,
+    "base_int8": {
+      "nll": 3.1716934632563936,
+      "accuracy": 0.3115942028985507
+    },
+    "candidate_int8": {
+      "nll": 2.4422613782583227,
+      "accuracy": 0.4420289855072464
+    },
+    "candidate_fp32": {
+      "nll": 2.434186010439781,
+      "accuracy": 0.4468599033816425
+    },
+    "candidate_quant_logit_mae": 0.09183462260360496,
+    "candidate_argmax_equal": 398
+  }
+}
