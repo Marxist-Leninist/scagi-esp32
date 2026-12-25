@@ -1,0 +1,10 @@
+#include "kv8.h"
+#include <math.h>
+#include <float.h>
+size_t kv8_values(size_t cap){return cap&&cap<=KV8_MAX?KV8_L*cap*KV8_KVH*KV8_D:0;}
+size_t kv8_scales(size_t cap){return cap&&cap<=KV8_MAX?KV8_L*cap*KV8_KVH:0;}
+static int valid(const kv8 *x,size_t l,size_t p){return x&&x->k&&x->v&&x->ks&&x->vs&&x->cap&&x->cap<=KV8_MAX&&l<KV8_L&&p<x->cap;}
+static size_t row(const kv8 *x,size_t l,size_t p,size_t h){return (l*x->cap+p)*KV8_KVH+h;}
+static void quant(const float *x,int8_t *y,float *s){float ma=0;for(size_t d=0;d<KV8_D;d++){float t=fabsf(x[d]);if(t>ma)ma=t;}*s=ma>0?fmaxf(ma/127.f,FLT_MIN):1.f;for(size_t d=0;d<KV8_D;d++){float z=roundf(x[d]/ *s);if(z>127)z=127;if(z< -127)z=-127;y[d]=(int8_t)z;}}
+int kv8_store(kv8 *x,size_t l,size_t p,const float *k,const float *v){if(!valid(x,l,p)||!k||!v)return -1;for(size_t j=0;j<KV8_KVH*KV8_D;j++)if(!isfinite(k[j])||!isfinite(v[j])||fabsf(k[j])>1e10f||fabsf(v[j])>1e10f)return -2;for(size_t h=0;h<KV8_KVH;h++){size_t i=row(x,l,p,h);quant(k+h*KV8_D,x->k+i*KV8_D,x->ks+i);quant(v+h*KV8_D,x->v+i*KV8_D,x->vs+i);}return 0;}
+int kv8_attend(const kv8 *x,size_t l,size_t p,const float *q,float *out){if(!valid(x,l,p)||!q||!out)return -1;for(size_t j=0;j<KV8_H*KV8_D;j++)if(!isfinite(q[j])||fabsf(q[j])>1e10f)return -2;/* Validate scale for prefix before output; zero/NaN indicates unavailable row. */for(size_t t=0;t<=p;t++)for(size_t h=0;h<KV8_KVH;h++){size_t i=row(x,l,t,h);if(!isfinite(x->ks[i])||!isfinite(x->vs[i])||x->ks[i]<=0||x->vs[i]<=0||x->ks[i]>1e10f||x->vs[i]>1e10f)return -3;}const float norm=.3535533905932738f;for(size_t h=0;h<KV8_H;h++){size_t kh=h/2;float mx=-FLT_MAX,den=0,acc[KV8_D]={0};for(size_t t=0;t<=p;t++){size_t i=row(x,l,t,kh);float dot=0;for(size_t d=0;d<KV8_D;d++)dot+=q[h*KV8_D+d]*(float)x->k[i*KV8_D+d];float z=dot*x->ks[i]*norm;float next=z>mx?z:mx;float a=den>0?expf(mx-next):0,b=expf(z-next);den=den*a+b;for(size_t d=0;d<KV8_D;d++)acc[d]=acc[d]*a+b*x->vs[i]*(float)x->v[i*KV8_D+d];mx=next;}for(size_t d=0;d<KV8_D;d++)out[h*KV8_D+d]=acc[d]/den;}return 0;}

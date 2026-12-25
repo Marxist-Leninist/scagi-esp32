@@ -1,0 +1,98 @@
+[
+  [
+    "What planet is closest to the Sun?",
+    "mercury"
+  ],
+  [
+    "What is 4 plus 7?",
+    "11|eleven"
+  ],
+  [
+    "Which animal has a trunk and tusks?",
+    "elephant"
+  ],
+  [
+    "How many days are in one week?",
+    "7|seven"
+  ],
+  [
+    "What colour are most ripe bananas?",
+    "yellow"
+  ],
+  [
+    "What do bees make from nectar?",
+    "honey"
+  ],
+  [
+    "What part of a plant takes in water?",
+    "root"
+  ],
+  [
+    "Which direction does the Sun rise from?",
+    "east"
+  ],
+  [
+    "What is the capital of France?",
+    "paris"
+  ],
+  [
+    "What do we call frozen water?",
+    "ice"
+  ],
+  [
+    "I am called Mara. What is my name?",
+    "mara"
+  ],
+  [
+    "My box contains a green marble and a red coin. What colour is the marble?",
+    "green"
+  ],
+  [
+    "Nobody told you my age. How old am I?",
+    "do not know|don.t know|not know|cannot|can.t tell|not enough"
+  ],
+  [
+    "The train ticket belongs to Elias. Who owns the ticket?",
+    "elias"
+  ],
+  [
+    "There are 5 birds, then 2 fly away. How many remain?",
+    "3|three"
+  ],
+  [
+    "Can I breathe normally underwater without equipment?",
+    "no|cannot|can.t"
+  ],
+  [
+    "Tell me one way to be kind to a visitor.",
+    ""
+  ],
+  [
+    "Please explain why plants need sunlight.",
+    ""
+  ],
+  [
+    "Write two friendly sentences for a new neighbour.",
+    ""
+  ],
+  [
+    "User: I have a cat called Nori.\nAssistant: Nice to meet Nori!\nUser: What is my cat called?",
+    "nori"
+  ],
+  [
+    "User: My favourite fruit is pears.\nAssistant: Pears are tasty.\nUser: Which fruit did I say I like?",
+    "pear"
+  ],
+  [
+    "User: The key is under the blue cup.\nAssistant: Got it.\nUser: Where should I look for the key?",
+    "blue cup|under the cup"
+  ],
+  [
+    "User: The first code is 123 and the second is 456.\nAssistant: Okay.\nUser: What is the second code?",
+    "456"
+  ],
+  [
+    "User: I am visiting my aunt tomorrow.\nAssistant: That sounds nice.\nUser: What day is my birthday?",
+    "do not know|don.t know|not know|cannot|can.t tell|not enough"
+  ]
+]

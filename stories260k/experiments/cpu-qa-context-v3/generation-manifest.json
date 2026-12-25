@@ -1,0 +1,236 @@
+{
+  "pins": [
+    [
+      "dolly-0.json",
+      "2e356b64f61cf4424bcc23923319adab6bf2c314db6dc78882e070eb82326862",
+      100
+    ],
+    [
+      "dolly-1000.json",
+      "0d826f12d0b5cc604a1a7e7b93c205ea49fd726c1f02338321e16ddd0e891313",
+      100
+    ],
+    [
+      "dolly-10000.json",
+      "4c0cba1c41e4d21b5c105a8696bdd29c32fa8f68e9fe886cd9dad78fd7882085",
+      100
+    ],
+    [
+      "dolly-10500.json",
+      "e74b2a895c5a319228f7f68e8da9862046facea49c3f690a9e11c5ee1f7e4087",
+      100
+    ],
+    [
+      "dolly-11000.json",
+      "f4910c737a6a13a228ae2fd334ca8139a9d1ed15d37e586b43d1cbdc3331587f",
+      100
+    ],
+    [
+      "dolly-11500.json",
+      "b12fd649037860293e337bb87a7ed247c049d884eca5ecc899f88d0030c38674",
+      100
+    ],
+    [
+      "dolly-12000.json",
+      "ece7fbd621e037984d9ecf4555cb631290cb5f6d6777efeff341d4148f2a5c1c",
+      100
+    ],
+    [
+      "dolly-12500.json",
+      "28eeabc0a02516b024ecfadf69d090e5e46cbaf50846b7d69f309e9e34e5f2bb",
+      100
+    ],
+    [
+      "dolly-13000.json",
+      "049b999cff86d847fb2121febfc7d49f7170aaab1161cd910c10d1d5ca8fe0dd",
+      100
+    ],
+    [
+      "dolly-13500.json",
+      "cca2295d8ca7113a8d83b7afc1b3ccf5663e82c64edc10db5ce8bb0758c55796",
+      100
+    ],
+    [
+      "dolly-14000.json",
+      "3a2cdfc444786f996460ef18c191e9ff06a57e20c2b2448aa05e1f56778de661",
+      100
+    ],
+    [
+      "dolly-14500.json",
+      "c6bbf314d25f711370336087518077456b7608f3a0dff8707274e68a4e3ef0f5",
+      100
+    ],
+    [
+      "dolly-1500.json",
+      "40b229e908c62f1f32bc9601459ca68250690644ac59f2f0d0318965adbc5b1f",
+      100
+    ],
+    [
+      "dolly-2000.json",
+      "e72b36a374a29d2a9fc2a9a13e3d3c1afd113fd8909f130aadda1fbdd3988055",
+      100
+    ],
+    [
+      "dolly-2500.json",
+      "6c11e8dde895de33c68d298766f841b1b3a160fa27901eb918fa095b053072f9",
+      100
+    ],
+    [
+      "dolly-3000.json",
+      "69ad2a96bdcf930781e8c92d716db6eea09094ac84ed7334989ad9290b4832d1",
+      100
+    ],
+    [
+      "dolly-3500.json",
+      "6be6d810dbfc7a39aa0efbe5e72cfd3b5ff90a73cec03d795b0d3e78e0cd035e",
+      100
+    ],
+    [
+      "dolly-4000.json",
+      "bf6b8eb637af8800edb42346351069e326db8dbb0cdd64a8841b4043f7beb88e",
+      100
+    ],
+    [
+      "dolly-4500.json",
+      "338b063d425667909bc6a155eeee5b09fabfe719d717cbe36c7cc916e6d19168",
+      100
+    ],
+    [
+      "dolly-500.json",
+      "c7dc882f594bffd88470adb769de9cfb47f1a369545e52b1e43a2c10777f703f",
+      100
+    ],
+    [
+      "dolly-5000.json",
+      "c5ff1f1e2911dce4fa582709cf2a965bb8c9a141276ee1057c71c7dfe83a34e6",
+      100
+    ],
+    [
+      "dolly-5500.json",
+      "e52c7a8c23fce0805d7b44b6ccc4ef6f8ee213f52614412db6dd76232385abfe",
+      100
+    ],
+    [
+      "dolly-6000.json",
+      "f52807c4951866befeb5d77e65048734959827b4f770bc666f050316a05caa56",
+      100
+    ],
+    [
+      "dolly-6500.json",
+      "d7c7d286107f65c8fec70f0fea106d5c30571bf0c3df345a8d4c679074b75663",
+      100
+    ],
+    [
+      "dolly-7000.json",
+      "d2c77b0ec5f447cc2245d2aae98ebb5b59aac0ad04505754e1f7ca381979e7c3",
+      100
+    ],
+    [
+      "dolly-7500.json",
+      "712dc7b3e9e17a60c3b5265535bd31d798d1e414d3edd182b3ef716e4e040e6c",
+      100
+    ],
+    [
+      "dolly-8000.json",
+      "864b24d4e79ecc8c8b1484cea0638b2167a5092b13372b8a9f8d549f42ef28a5",
+      100
+    ],
+    [
+      "dolly-8500.json",
+      "caaf74b7f90151a6686ce27d7219ea4ff35dc25c67420a30842cda7b75e0a49b",
+      100
+    ],
+    [
+      "dolly-9000.json",
+      "87ca48e088d83faf7afc297738899d2d45c2416bd3a826cae5d0f5683c75861c",
+      100
+    ],
+    [
+      "dolly-9500.json",
+      "a7689793e32f84b85e83e668ebe09752667824c1dfdf2a3e272e555a06cbcf37",
+      100
+    ],
+    [
+      "train_sft-0.json",
+      "a62cdad2eb4bd733df3a590896510135e151c1b3c8a4df8032171b7284dd2008",
+      100
+    ],
+    [
+      "train_sft-100.json",
+      "2e971d151919cbdbf11d89cc9ec8b09df5102d157dac059cef5875b5577fb57b",
+      100
+    ],
+    [
+      "train_sft-200.json",
+      "d83bc9ed9b7553f82fa58155604b198ebe7c28dda860812d30a37d1680081ac6",
+      100
+    ],
+    [
+      "train_sft-300.json",
+      "d955458b62c097c1e20e237a516afc66588404aa2e332c6dc899e2532209bb0f",
+      100
+    ],
+    [
+      "train_sft-400.json",
+      "977a26f67708744e11e07c2e4dd9009d37c208143fba92e2b8fd7d2b3364c0a3",
+      100
+    ],
+    [
+      "train_sft-500.json",
+      "94086776fd5678d5f13bd54eb12da0d09f0f880b762f9b35e3d3a222e8b924ec",
+      100
+    ],
+    [
+      "train_sft-600.json",
+      "5f46246c2fab96bfbbf7a6cb583221645d6e069f1aaa1cd89227ff960399925f",
+      100
+    ],
+    [
+      "train_sft-700.json",
+      "c5df3b3a468f294e828c5be4de4861fc78e4975cc0b6810f49196f1a60b73ae6",
+      100
+    ],
+    [
+      "train_sft-800.json",
+      "1997c168a7a641f35046eb46d49e5fae0e16aa82fd16054da5546a95a26b8465",
+      100
+    ],
+    [
+      "train_sft-900.json",
+      "7aca1674bbf486de65941df7781b3a22994f1975ce006349c17c5307def1b460",
+      100
+    ]
+  ],
+  "splits": {
+    "train": {
+      "n": 1303,
+      "positions": 25212,
+      "keys_sha256": "a3688acfe6595cf2c9d3f79fd163fc1c0cfb0463fb2a36637008b7f673014dd7"
+    },
+    "dev": {
+      "n": 38,
+      "positions": 851,
+      "keys_sha256": "b7d2b66778828dbcdef9ef198fddc8dd0a897df3a59736e3403b54ba3e544382"
+    },
+    "test": {
+      "n": 42,
+      "positions": 1123,
+      "keys_sha256": "d4e13d24a91b013481ea5f015f33895af803fc2ed64c2223dd6340ba8bb5244c"
+    }
+  },
+  "fresh_prompts_sha256": "b94bb7c746d7e54c8114324b9219ac7c2fa6c22a37e72c5f5920054b850186ea",
+  "source_license": "Dolly CC BY-SA 3.0, Everyday Conversations Apache-2.0; output weights conservatively CC BY-SA 3.0",
+  "selection": "lowest Dolly dev masked NLL, no test or fresh prompts tuned",
+  "tags": {
+    "('dev', 'dolly:classification')": 10,
+    "('train', 'dolly:open_qa')": 193,
+    "('train', 'dolly:classification')": 99,
+    "('dev', 'dolly:open_qa')": 28,
+    "('train', 'dolly:general_qa')": 7,
+    "('test', 'dolly:general_qa')": 4,
+    "('test', 'dolly:open_qa')": 25,
+    "('test', 'dolly:classification')": 13,
+    "('train', 'everyday_single')": 1000,
+    "('train', 'everyday_multiturn')": 4
+  }
+}

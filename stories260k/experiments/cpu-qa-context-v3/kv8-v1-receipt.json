@@ -1,0 +1,17 @@
+{
+  "scope": "actual native C int8 KV storage and streaming causal online softmax in all five layers of actual pretrained GPU-selected Transformer; remaining graph NumPy, no Rattle theorem or ESP32 board claim",
+  "contexts": 16,
+  "max_context": 192,
+  "actual_tokens": 3072,
+  "actual_logits": 1572864,
+  "argmax_agreement": 0.9794921875,
+  "logit_mae": 0.09826619798938434,
+  "max_logit_error": 2.3074405193328857,
+  "fp32_nll": 1.660017321507136,
+  "native_int8_kv_nll": 1.6637523174285889,
+  "actual_allocated_kv_bytes": 92160,
+  "fp32_kv_bytes": 245760,
+  "native_attention_seconds": 1.8959481060037433,
+  "malformed_controls": 10,
+  "source_sha256": "7edf832cad87696756ceec71b82e275d7ae236a3eb8382967b64717e49f43137"
+}

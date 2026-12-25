@@ -1,0 +1,13 @@
+{
+  "actual_native_cases": 155,
+  "exact_token_ids_and_bytes": 155,
+  "capacity_no_partial_controls": 309,
+  "invalid_utf8_controls": 5,
+  "malformed_tables": 5,
+  "invalid_id_or_special_order_controls": 3,
+  "max_input_utf8_bytes": 750,
+  "native_state_bytes": 7176,
+  "host_median_encode_ms": 0.07217799975478556,
+  "host_max_encode_ms": 82.40623799974856,
+  "scope": "portable C host only, no board timing or Rattle proof; explicit capacity rejection and lossless full tokenization, even if model context intentionally capped"
+}

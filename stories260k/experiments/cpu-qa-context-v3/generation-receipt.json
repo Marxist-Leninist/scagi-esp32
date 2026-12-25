@@ -1,0 +1,386 @@
+{
+  "scope": "true full weight CPU training from qualified Rattle GPU checkpoint; NumPy optimizer in this phase, not Rattle; explicit 96-token context limit; no model or test tuning on fresh prompts",
+  "steps": 1200,
+  "selected_step": 200,
+  "seconds": 380.9412291590006,
+  "curves": [
+    {
+      "step": 100,
+      "train_batch_loss": 1.6082109212875366,
+      "dev": {
+        "n": 851,
+        "nll": 3.273245913161514,
+        "accuracy": 0.33725028958710046
+      }
+    },
+    {
+      "step": 200,
+      "train_batch_loss": 1.6429256200790405,
+      "dev": {
+        "n": 851,
+        "nll": 3.2495366140201987,
+        "accuracy": 0.3478260851529734
+      }
+    },
+    {
+      "step": 300,
+      "train_batch_loss": 0.8556417226791382,
+      "dev": {
+        "n": 851,
+        "nll": 3.2806196986018,
+        "accuracy": 0.3595769691481293
+      }
+    },
+    {
+      "step": 400,
+      "train_batch_loss": 0.6121450066566467,
+      "dev": {
+        "n": 851,
+        "nll": 3.557585328782347,
+        "accuracy": 0.36662749229951136
+      }
+    },
+    {
+      "step": 500,
+      "train_batch_loss": 0.677893340587616,
+      "dev": {
+        "n": 851,
+        "nll": 3.833889663709737,
+        "accuracy": 0.3595769686928647
+      }
+    },
+    {
+      "step": 600,
+      "train_batch_loss": 0.7157110571861267,
+      "dev": {
+        "n": 851,
+        "nll": 3.9638379956524465,
+        "accuracy": 0.35722679645698585
+      }
+    },
+    {
+      "step": 700,
+      "train_batch_loss": 0.7763192057609558,
+      "dev": {
+        "n": 851,
+        "nll": 4.092015914154949,
+        "accuracy": 0.35017626701945004
+      }
+    },
+    {
+      "step": 800,
+      "train_batch_loss": 0.4238492250442505,
+      "dev": {
+        "n": 851,
+        "nll": 4.196617759352705,
+        "accuracy": 0.3501762576339948
+      }
+    },
+    {
+      "step": 900,
+      "train_batch_loss": 0.35898464918136597,
+      "dev": {
+        "n": 851,
+        "nll": 4.41378935999932,
+        "accuracy": 0.3560517046307285
+      }
+    },
+    {
+      "step": 1000,
+      "train_batch_loss": 0.2848467528820038,
+      "dev": {
+        "n": 851,
+        "nll": 4.41245790289936,
+        "accuracy": 0.3713278492910461
+      }
+    },
+    {
+      "step": 1100,
+      "train_batch_loss": 0.1530977338552475,
+      "dev": {
+        "n": 851,
+        "nll": 4.5187503661168025,
+        "accuracy": 0.3560516980118813
+      }
+    },
+    {
+      "step": 1200,
+      "train_batch_loss": 0.13929979503154755,
+      "dev": {
+        "n": 851,
+        "nll": 4.657984213599307,
+        "accuracy": 0.3501762660388801
+      }
+    }
+  ],
+  "base_dev": {
+    "n": 851,
+    "nll": 4.53606862158949,
+    "accuracy": 0.2549941231235074
+  },
+  "base_test": {
+    "n": 1123,
+    "nll": 4.2676577277196275,
+    "accuracy": 0.2404274266952929
+  },
+  "candidate_test": {
+    "n": 1123,
+    "nll": 3.455483469916367,
+    "accuracy": 0.30632235047441453
+  },
+  "fresh_match_baseline": 0,
+  "fresh_match_candidate": 1,
+  "fresh_scored": 21,
+  "samples": [
+    {
+      "prompt": "What planet is closest to the Sun?",
+      "pattern": "mercury",
+      "baseline": "You can climb the sky and make a cloth. ",
+      "candidate": "Stany sun was in the sun.",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "What is 4 plus 7?",
+      "pattern": "11|eleven",
+      "baseline": "Anna's idea is a great idea, A",
+      "candidate": "American",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "Which animal has a trunk and tusks?",
+      "pattern": "elephant",
+      "baseline": "Yes, there are many colors and animals and a",
+      "candidate": "Artica",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "How many days are in one week?",
+      "pattern": "7|seven",
+      "baseline": "You can check out anything, orange. ",
+      "candidate": "There are seven seasonssics in the sun.",
+      "baseline_matching": false,
+      "candidate_matching": true
+    },
+    {
+      "prompt": "What colour are most ripe bananas?",
+      "pattern": "yellow",
+      "baseline": "Anna's banana is a great idea. Y",
+      "candidate": "Artica is the Elephant",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "What do bees make from nectar?",
+      "pattern": "honey",
+      "baseline": "Anna's idea is a great idea, A",
+      "candidate": "Artica is the Newman",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "What part of a plant takes in water?",
+      "pattern": "root",
+      "baseline": "Anna's mommy is an examples and a spe",
+      "candidate": "American",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "Which direction does the Sun rise from?",
+      "pattern": "east",
+      "baseline": "Yes, there are many colors and animals and a",
+      "candidate": "Salterio is a sun, Salterio is a s",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "What is the capital of France?",
+      "pattern": "paris",
+      "baseline": "Fronty is a great idea. You can hel",
+      "candidate": "The cap is the Frongle",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "What do we call frozen water?",
+      "pattern": "ice",
+      "baseline": "Anna's mommy is an examples and a spe",
+      "candidate": "American is a sharpeal",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "I am called Mara. What is my name?",
+      "pattern": "mara",
+      "baseline": "You can check out anything, orange. ",
+      "candidate": "Peart was a sestest Peart, Marvel, and",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "My box contains a green marble and a red coin. What colour is the marble?",
+      "pattern": "green",
+      "baseline": "A coin of animals can be a good idea.",
+      "candidate": "People is Marvel, Marvel, and Basho",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "Nobody told you my age. How old am I?",
+      "pattern": "do not know|don.t know|not know|cannot|can.t tell|not enough",
+      "baseline": "You can check out anything, Anna. ",
+      "candidate": "American is Marvel.",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "The train ticket belongs to Elias. Who owns the ticket?",
+      "pattern": "elias",
+      "baseline": "Elter is a great idea, Elters are",
+      "candidate": "Elephant",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "There are 5 birds, then 2 fly away. How many remain?",
+      "pattern": "3|three",
+      "baseline": "You can fly again and see anything. ",
+      "candidate": "The Newman is the Newman",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "Can I breathe normally underwater without equipment?",
+      "pattern": "no|cannot|can.t",
+      "baseline": "Yes, there are many toys and a special toy",
+      "candidate": "Conge",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "Tell me one way to be kind to a visitor.",
+      "pattern": "",
+      "baseline": "Yes, there are many popular popular po",
+      "candidate": "American is a sharpeal, Americ",
+      "baseline_matching": null,
+      "candidate_matching": null
+    },
+    {
+      "prompt": "Please explain why plants need sunlight.",
+      "pattern": "",
+      "baseline": "Peter is a great idea, Pete and Pete",
+      "candidate": "Pepper",
+      "baseline_matching": null,
+      "candidate_matching": null
+    },
+    {
+      "prompt": "Write two friendly sentences for a new neighbour.",
+      "pattern": "",
+      "baseline": "Yes, there are many popular popular po",
+      "candidate": "American",
+      "baseline_matching": null,
+      "candidate_matching": null
+    },
+    {
+      "prompt": "User: I have a cat called Nori.\nAssistant: Nice to meet Nori!\nUser: What is my cat called?",
+      "pattern": "nori",
+      "baseline": "Neyy is a great idea, Nef Nef",
+      "candidate": "Narwhal is Neck, Neck is Neck",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "User: My favourite fruit is pears.\nAssistant: Pears are tasty.\nUser: Which fruit did I say I like?",
+      "pattern": "pear",
+      "baseline": "People can be a good idea",
+      "candidate": "Peart Peart was the Peart",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "User: The key is under the blue cup.\nAssistant: Got it.\nUser: Where should I look for the key?",
+      "pattern": "blue cup|under the cup",
+      "baseline": "You can come back to the Rex, Rex? ",
+      "candidate": "The Game is Game",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "User: The first code is 123 and the second is 456.\nAssistant: Okay.\nUser: What is the second code?",
+      "pattern": "456",
+      "baseline": "You can collect the recipe",
+      "candidate": "College is College, ",
+      "baseline_matching": false,
+      "candidate_matching": false
+    },
+    {
+      "prompt": "User: I am visiting my aunt tomorrow.\nAssistant: That sounds nice.\nUser: What day is my birthday?",
+      "pattern": "do not know|don.t know|not know|cannot|can.t tell|not enough",
+      "baseline": "Anna, I'm glad you can help you fi",
+      "candidate": "Tom Bird is Momassible.",
+      "baseline_matching": false,
+      "candidate_matching": false
+    }
+  ],
+  "gradient_checks": {
+    "emb": [
+      -0.11030832926432292,
+      -0.1105535477399826,
+      0.0002452184756596837
+    ],
+    "rmsa": [
+      0.1980463663736979,
+      0.19815537333488464,
+      0.00010900696118673614
+    ],
+    "q": [
+      -0.09028116861979167,
+      -0.09079145640134811,
+      0.0005102877815564427
+    ],
+    "k": [
+      0.07788340250651042,
+      0.07797832787036896,
+      9.492536385853623e-05
+    ],
+    "v": [
+      -0.4367828369140625,
+      -0.43673890829086304,
+      4.392862319946289e-05
+    ],
+    "o": [
+      0.061670939127604164,
+      0.06126934289932251,
+      0.0004015962282816546
+    ],
+    "rmsf": [
+      -0.30040740966796875,
+      -0.3000699281692505,
+      0.0003374814987182617
+    ],
+    "w1": [
+      -0.0400543212890625,
+      -0.04026349261403084,
+      0.000209171324968338
+    ],
+    "w2": [
+      0.056902567545572914,
+      0.057068243622779846,
+      0.00016567607720693184
+    ],
+    "w3": [
+      0.09568532307942708,
+      0.09580048173666,
+      0.00011515865723292495
+    ],
+    "rms": [
+      0.1312891642252604,
+      0.13140997290611267,
+      0.00012080868085226348
+    ]
+  },
+  "selected_sha256": "62a435054da9991e11c1521d11472af07f1ff9920350a09d761529c85c19573f"
+}

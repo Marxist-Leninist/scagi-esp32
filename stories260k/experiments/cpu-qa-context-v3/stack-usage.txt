@@ -1,0 +1,6 @@
+bounded_tokenizer.c:7:12:lookup	64	static
+bounded_tokenizer.c:12:15:utf8.part.0	8	static
+bounded_tokenizer.c:10:12:raw_byte	8	static
+bounded_tokenizer.c:11:5:st_init	80	static
+bounded_tokenizer.c:13:5:st_encode	160	static
+bounded_tokenizer.c:14:5:st_decode	80	static
