@@ -7,8 +7,8 @@
   const E = window.ScagiEsp32Engine;
   const state = {
     tok: null,
-    models: { ts2m: null, dyadic: null, counts: null },
-    activeKey: 'ts2m',
+    models: { ts7m: null, ts2m: null, dyadic: null, counts: null },
+    activeKey: 'ts7m',
     report: null,
     fixtures: null,
     generating: false,
@@ -24,6 +24,13 @@
   };
 
   const MODEL_META = {
+    ts7m: {
+      label: 'ScAGI-TS-7.4M',
+      file: 'assets/scagi_ts7m_q3.bin',
+      flashStr: '2.95 MiB',
+      sramStr: '128 KB KV (int4)',
+      paramsStr: '7.38M Q3_0',
+    },
     ts2m: {
       label: 'ScAGI-TS-2.1M',
       file: 'assets/scagi_ts2m_q4.bin',
@@ -34,16 +41,16 @@
     dyadic: {
       label: 'ScAGI-Dyadic-O1',
       file: 'assets/scagi_dyadic_q4.bin',
-      flashStr: '~504 KiB',
+      flashStr: '487 KiB',
       sramStr: '4 KB O(1) SRAM',
       paramsStr: '874K Q4_0',
     },
     counts: {
       label: 'ScAGI-Counts',
       file: 'assets/scagi_counts_r50k.bin',
-      flashStr: '~656 KiB',
+      flashStr: '656 KiB',
       sramStr: '<2 KB SRAM',
-      paramsStr: '22K ctx / 0 MAC',
+      paramsStr: '24K ctx / 0 MAC',
     },
   };
 
@@ -385,7 +392,8 @@
       const m = MODEL_META[key];
       statusEl.textContent = `Fetching ${m.label} Flash binary (${m.flashStr})...`;
       const buf = await fetchBin(m.file);
-      if (key === 'ts2m') state.models.ts2m = new E.ScagiTs2mModel(buf);
+      if (key === 'ts7m') state.models.ts7m = new E.ScagiTs7mQ3Model(buf);
+      else if (key === 'ts2m') state.models.ts2m = new E.ScagiTs2mModel(buf);
       else if (key === 'dyadic') state.models.dyadic = new E.ScagiDyadicModel(buf);
       else if (key === 'counts') state.models.counts = new E.ScagiCountsModel(buf);
       statusEl.textContent = `${m.label} loaded offline in browser (${(buf.byteLength / 1024).toFixed(1)} KiB).`;
@@ -439,8 +447,7 @@
 
     const t0 = performance.now();
     let dist;
-    if (key === 'ts2m') dist = model.forwardSequence(ids);
-    else if (key === 'dyadic') dist = model.forwardSequence(ids);
+    if (key === 'ts7m' || key === 'ts2m' || key === 'dyadic') dist = model.forwardSequence(ids);
     else dist = model.predict(ids.slice(-10));
 
     const genIds = [];
@@ -466,7 +473,7 @@
       // Yield to browser paint loop every 2 tokens for smooth live streaming
       if ((step & 1) === 1) await new Promise(r => setTimeout(r, 0));
 
-      if (key === 'ts2m') {
+      if (key === 'ts7m' || key === 'ts2m') {
         if (model.pos >= model.maxSeq) {
           dist = model.forwardSequence(ids.slice(-(model.maxSeq - 1)));
         } else {
@@ -539,9 +546,9 @@
     const prompt = document.getElementById('promptInput').value;
     const opts = readDecodeOpts();
     const box = document.getElementById('compareResults');
-    box.innerHTML = '<div style="color:#94a3b8;font-size:12px;">Running all 3 ESP32 Flash binaries offline in browser...</div>';
+    box.innerHTML = '<div style="color:#94a3b8;font-size:12px;">Running all 4 ESP32 Flash binaries offline in browser...</div>';
     try {
-      const keys = ['ts2m', 'dyadic', 'counts'];
+      const keys = ['ts7m', 'ts2m', 'dyadic', 'counts'];
       const cards = [];
       for (const k of keys) {
         if (state.stopRequested) break;
@@ -611,7 +618,7 @@
     log.textContent = 'Running bit-level browser parity self-test against frozen PyTorch/Rattle/C11 fixtures...\n';
     try {
       const tok = await ensureTokenizer();
-      const fixResp = await fetch('assets/parity_fixtures.json');
+      const fixResp = await fetch('assets/parity_fixtures.json?v=2');
       const fix = await fixResp.json();
       let allPass = true;
 
@@ -622,9 +629,20 @@
         const eq = got.length === tc.ids.length && got.every((v, i) => v === tc.ids[i]);
         if (eq) tokPass++; else allPass = false;
       }
-      log.textContent += `[1/4] OpenAI r50k_base V=4096 Tokenizer: ${tokPass}/${fix.tokenizer_tests.length} EXACT token ID matches\n`;
+      log.textContent += `[1/5] OpenAI r50k_base V=4096 Tokenizer: ${tokPass}/${fix.tokenizer_tests.length} EXACT token ID matches\n`;
 
-      // 2. Model 1 (SGM1 Q4_0)
+      // 2. Flagship Model 4 (SGM3 Q3_0-g64 7.4M)
+      const m4 = await ensureModel('ts7m');
+      let m4Arg = 0, m4MaxErr = 0;
+      for (const tc of fix.m4_ts7m_q3) {
+        const logits = m4.forwardSequence(tc.ids);
+        const arg = E.sampleFromLogits(logits, { temperature: 0 });
+        if (arg === tc.argmax) m4Arg++; else allPass = false;
+        for (let i = 0; i < 8; i++) m4MaxErr = Math.max(m4MaxErr, Math.abs(logits[i] - tc.first8_logits[i]));
+      }
+      log.textContent += `[2/5] ScAGI-TS-7.4M Q3_0 (SGM3): ${m4Arg}/${fix.m4_ts7m_q3.length} exact argmax | max_abs_logit_delta=${m4MaxErr.toExponential(2)}\n`;
+
+      // 3. Model 1 (SGM1 Q4_0 2.1M)
       const m1 = await ensureModel('ts2m');
       let m1Arg = 0, m1MaxErr = 0;
       for (const tc of fix.m1_ts2m_q4) {
@@ -633,9 +651,9 @@
         if (arg === tc.argmax) m1Arg++; else allPass = false;
         for (let i = 0; i < 8; i++) m1MaxErr = Math.max(m1MaxErr, Math.abs(logits[i] - tc.first8_logits[i]));
       }
-      log.textContent += `[2/4] ScAGI-TS-2.1M Q4_0 (SGM1): ${m1Arg}/${fix.m1_ts2m_q4.length} exact argmax | max_abs_logit_delta=${m1MaxErr.toExponential(2)}\n`;
+      log.textContent += `[3/5] ScAGI-TS-2.1M Q4_0 (SGM1): ${m1Arg}/${fix.m1_ts2m_q4.length} exact argmax | max_abs_logit_delta=${m1MaxErr.toExponential(2)}\n`;
 
-      // 3. Model 2 (SGD1 O(1) Q4_0)
+      // 4. Model 2 (SGD1 O(1) Q4_0)
       const m2 = await ensureModel('dyadic');
       let m2Arg = 0, m2MaxErr = 0;
       for (const tc of fix.m2_dyadic_q4) {
@@ -644,9 +662,9 @@
         if (arg === tc.argmax) m2Arg++; else allPass = false;
         for (let i = 0; i < 8; i++) m2MaxErr = Math.max(m2MaxErr, Math.abs(logits[i] - tc.first8_logits[i]));
       }
-      log.textContent += `[3/4] ScAGI-Dyadic-O1 Q4_0 (SGD1): ${m2Arg}/${fix.m2_dyadic_q4.length} exact argmax | max_abs_logit_delta=${m2MaxErr.toExponential(2)}\n`;
+      log.textContent += `[4/5] ScAGI-Dyadic-O1 Q4_0 (SGD1): ${m2Arg}/${fix.m2_dyadic_q4.length} exact argmax | max_abs_logit_delta=${m2MaxErr.toExponential(2)}\n`;
 
-      // 4. Model 3 (SGC1 AGI Counts)
+      // 5. Model 3 (SGC1 AGI Counts)
       const m3 = await ensureModel('counts');
       let m3Arg = 0, m3MaxErr = 0;
       for (const tc of fix.m3_counts) {
@@ -657,8 +675,8 @@
           m3MaxErr = Math.max(m3MaxErr, Math.abs(probs[tc.top5_ids[i]] - tc.top5_probs[i]));
         }
       }
-      log.textContent += `[4/4] ScAGI-Counts-Dialogue (SGC1): ${m3Arg}/${fix.m3_counts.length} exact argmax | max_abs_prob_delta=${m3MaxErr.toExponential(2)}\n`;
-      log.textContent += allPass ? '\nALL 4/4 CLIENT-SIDE PARITY CHECKS PASSED (matches PyTorch + Rattle native + C11)!' : '\nMISMATCH DETECTED!';
+      log.textContent += `[5/5] ScAGI-Counts-Dialogue (SGC1): ${m3Arg}/${fix.m3_counts.length} exact argmax | max_abs_prob_delta=${m3MaxErr.toExponential(2)}\n`;
+      log.textContent += allPass ? '\nALL 5/5 CLIENT-SIDE PARITY CHECKS PASSED (matches PyTorch + Rattle native + C11)!' : '\nMISMATCH DETECTED!';
     } catch (err) {
       log.textContent += 'ERROR: ' + err.message;
     }
@@ -669,22 +687,28 @@
   // =========================================================================
   async function loadBenchmarkReport() {
     try {
-      const r = await fetch('assets/benchmark_report.json');
+      const r = await fetch('assets/benchmark_report.json?v=2');
       if (!r.ok) return;
       const rep = await r.json();
       state.report = rep;
+      const m4 = rep.models.scagi_ts7m_q3;
       const m1 = rep.models.scagi_ts2m_q4;
       const m2 = rep.models.scagi_dyadic_q4;
       const m3 = rep.models.scagi_counts_r50k;
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      if (m4) {
+        setTxt('m4FlashCell', `${(m4.flash_bytes / 1024).toFixed(1)} KiB (2.95 MiB)`);
+        setTxt('m4BpbCell', `${m4.q3_0_test.bpb.toFixed(4)} bpb / ${m4.q3_0_test.tok_ppl.toFixed(2)} ppl (${m4.q3_0_test.top1_acc_pct.toFixed(1)}% acc)`);
+        setTxt('statM4Bpb', `${m4.q3_0_test.bpb.toFixed(3)} bpb`);
+        setTxt('statM4Sub', `${m4.q3_0_test.tok_ppl.toFixed(2)} PPL · ${m4.q3_0_test.top1_acc_pct.toFixed(1)}% acc (7.38M Q3_0)`);
+      }
       setTxt('m1FlashCell', `${(m1.flash_bytes / 1024).toFixed(1)} KiB`);
       setTxt('m1BpbCell', `${m1.q4_0_test.bpb.toFixed(4)} bpb / ${m1.q4_0_test.tok_ppl.toFixed(2)} ppl (${m1.q4_0_test.top1_acc_pct.toFixed(1)}% acc)`);
       setTxt('m2FlashCell', `${(m2.flash_bytes / 1024).toFixed(1)} KiB`);
       setTxt('m2BpbCell', `${m2.q4_0_test.bpb.toFixed(4)} bpb / ${m2.q4_0_test.tok_ppl.toFixed(2)} ppl (${m2.q4_0_test.top1_acc_pct.toFixed(1)}% acc)`);
       setTxt('m3FlashCell', `${(m3.flash_bytes / 1024).toFixed(1)} KiB`);
       setTxt('m3BpbCell', `${m3.test.bpb.toFixed(4)} bpb / ${m3.test.tok_ppl.toFixed(2)} ppl (${m3.test.top1_acc_pct.toFixed(1)}% acc)`);
-      setTxt('statM1Bpb', `${m1.q4_0_test.bpb.toFixed(3)} bpb`);
       setTxt('statM2Bpb', `${m2.q4_0_test.bpb.toFixed(3)} bpb`);
 
       MODEL_META.dyadic.flashStr = `${(m2.flash_bytes / 1024).toFixed(0)} KiB`;
@@ -741,8 +765,8 @@
   (async function boot() {
     await loadBenchmarkReport();
     try {
-      await ensureModel('ts2m');
-      state.bubbleText = 'Ready! 2.12M Q4_0 + OpenAI r50k_base loaded offline. Click Generate!';
+      await ensureModel('ts7m');
+      state.bubbleText = 'Ready! 7.38M Q3_0 Flagship + OpenAI r50k_base loaded offline. Click Generate!';
       onGenerateClick();
     } catch (err) {
       statusEl.textContent = 'Load failed: ' + err.message;

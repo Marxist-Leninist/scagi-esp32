@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ScAGI ESP32-Pro — OpenAI BPE + Rattle-Verified Offline LLMs for $5 ESP32</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div class="wrap">
@@ -13,8 +13,8 @@
         <div class="eyebrow">100% Client-Side Offline Inference · Zero Server API · Rattle Verified</div>
         <h1>ScAGI ESP32-Pro</h1>
         <p class="subtitle">
-          Three genuinely ESP32-sized offline language models running directly on exact 4&nbsp;MB Flash binaries in your browser:
-          <b>8.2&times; larger Q4_0 GPT-Neo (2.12M)</b>, <b>O(1) 4&nbsp;KB SRAM Gated-Dyadic Recurrent (874K)</b>, and
+          Four genuinely ESP32-sized offline language models running directly on exact 4&nbsp;MB Flash binaries in your browser:
+          <b>28.4&times; larger Q3_0 Flagship (7.38M)</b>, <b>8.2&times; Q4_0 GPT-Neo (2.12M)</b>, <b>O(1) 4&nbsp;KB SRAM Gated-Dyadic Recurrent (874K)</b>, and
           <b>0-Matmul AGI Counts Flash Table</b> — all sharing an exact lossless <b>OpenAI GPT-2 <code>r50k_base</code></b> BPE tokenizer (45.3&nbsp;KiB) and formally verified Rattle kernels.
         </p>
       </div>
@@ -26,13 +26,13 @@
 
     <section class="stats-strip">
       <div class="stat-card">
-        <div class="stat-label">Best Held-Out Q4_0 Loss</div>
-        <div class="stat-val" id="statM1Bpb">0.828 bpb</div>
-        <div class="stat-sub">6.48 PPL · 56.4% top-1 acc (2.12M)</div>
+        <div class="stat-label">Flagship 7.38M (Q3_0)</div>
+        <div class="stat-val" id="statM4Bpb">Loading...</div>
+        <div class="stat-sub" id="statM4Sub">28.4&times; Lukas 260K · 2.95 MiB Flash</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">O(1) Dyadic Recurrent</div>
-        <div class="stat-val" id="statM2Bpb">&lt;0.99 bpb</div>
+        <div class="stat-val" id="statM2Bpb">0.981 bpb</div>
         <div class="stat-sub">4 KB persistent SRAM · Zero KV cache</div>
       </div>
       <div class="stat-card">
@@ -42,8 +42,8 @@
       </div>
       <div class="stat-card">
         <div class="stat-label">Rattle Verification</div>
-        <div class="stat-val">4/4 Proved</div>
-        <div class="stat-sub">-O3 --no-fallback .so · 4/4 mutants killed</div>
+        <div class="stat-val">5/5 Mutants</div>
+        <div class="stat-sub">Q3_0 + Q4_0 + O(1) proved · -O3 --no-fallback</div>
       </div>
     </section>
 
@@ -94,19 +94,24 @@
         </h2>
 
         <div class="model-grid">
-          <button class="model-btn active" data-model="ts2m">
-            <span class="m-title">1. ScAGI-TS-2.1M (Q4_0)</span>
-            <span class="m-meta">8L GPT-Neo · 1.18 MiB Flash</span>
-            <span class="m-badge">8.2&times; Lukas 260K</span>
+          <button class="model-btn active" data-model="ts7m">
+            <span class="m-title">1. ScAGI-TS-7.4M (Q3_0 Flagship)</span>
+            <span class="m-meta">8L GPT-Neo D=256 · 2.95 MiB Flash</span>
+            <span class="m-badge">28.4&times; Lukas 260K · Smartest</span>
+          </button>
+          <button class="model-btn" data-model="ts2m">
+            <span class="m-title">2. ScAGI-TS-2.1M (Q4_0)</span>
+            <span class="m-meta">8L GPT-Neo D=128 · 1.18 MiB Flash</span>
+            <span class="m-badge">8.2&times; Lukas 260K · Balanced</span>
           </button>
           <button class="model-btn" data-model="dyadic">
-            <span class="m-title">2. ScAGI-Dyadic-O1 (Q4_0)</span>
+            <span class="m-title">3. ScAGI-Dyadic-O1 (Q4_0)</span>
             <span class="m-meta">4L Dual-Timescale · 4 KB SRAM</span>
             <span class="m-badge">O(1) Infinite Context</span>
           </button>
           <button class="model-btn" data-model="counts">
-            <span class="m-title">3. ScAGI-Counts-Dialogue</span>
-            <span class="m-meta">FNV-1a Flash Table · &lt;2 KB SRAM</span>
+            <span class="m-title">4. ScAGI-Counts-Dialogue</span>
+            <span class="m-meta">FNV-1a-64 Table · &lt;2 KB SRAM</span>
             <span class="m-badge">0 Matmuls · Pure Lookup</span>
           </button>
         </div>
@@ -136,7 +141,7 @@ Santa says:</textarea>
 
         <div class="action-row">
           <button id="btnGenerate" class="btn primary">Generate Offline</button>
-          <button id="btnCompare" class="btn green">Compare All 3 Models</button>
+          <button id="btnCompare" class="btn green">Compare All 4 Models</button>
           <button id="btnStop" class="btn danger" disabled>Stop</button>
         </div>
 
@@ -180,6 +185,14 @@ Santa says:</textarea>
                 <td>Hardware video demo</td>
               </tr>
               <tr>
+                <td><b>ScAGI-TinyStories-7.4M (Q3_0)</b><br><small style="color:#f472b6;">Flagship · 28.4&times; Lukas 260K</small></td>
+                <td>8L GPT-Neo D=256 H=16 FF=1024<br><code>OpenAI r50k_base V=4096</code></td>
+                <td id="m4FlashCell">3,017.0 KiB (2.95 MiB)</td>
+                <td>128 KB INT4 KV (ctx=64)</td>
+                <td id="m4BpbCell">Loading...</td>
+                <td><span class="tag-pass">Q3_0 Rattle + C11 + JS</span></td>
+              </tr>
+              <tr>
                 <td><b>ScAGI-TinyStories-2.1M (Q4_0)</b><br><small style="color:#4ade80;">Highest Intelligence · 8.2&times; params</small></td>
                 <td>8L GPT-Neo D=128 H=16 FF=512<br><code>OpenAI r50k_base V=4096</code></td>
                 <td id="m1FlashCell">1,204.5 KiB</td>
@@ -217,10 +230,10 @@ Santa says:</textarea>
         <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5e1;">
           Formal proofs checked by <code>rattle theorem</code> &amp; <code>rattle typing</code> (<code>Esp32Bounds.antt</code> + <code>esp32_contracts.rt</code>):
           (1) Transformer KV cache is strictly not <code>O(1)</code> while Dual-Timescale Dyadic &amp; AGI Counts are <code>O(1)</code>;
-          (2) Q4_0 group-32 dot-product bound <code>32 &times; 7 &times; 127 = 28,448 &lt; 32,767</code> (zero int16 overflow);
-          (3) Exact 4&nbsp;MB Flash &amp; 520&nbsp;KB SRAM budgets proved with slack;
+          (2) Q4_0 group-32 bound <code>32 &times; 7 &times; 127 = 28,448 &lt; 32,767</code> AND Q3_0 group-64 bound <code>64 &times; 4 &times; 127 = 32,512 &lt; 32,767</code> (zero int16 overflow);
+          (3) Exact 4&nbsp;MB Flash (including 2.95&nbsp;MiB 7.38M Q3_0 flagship with 133.7&nbsp;KiB slack!) &amp; 520&nbsp;KB SRAM budgets proved;
           (4) Lossless OpenAI <code>r50k_base</code> byte-fallback invariant;
-          (5) 4/4 targeted negative mutants rejected. Native Rattle inference compiled with <code>-O3 --no-fallback</code>.
+          (5) 5/5 targeted negative mutants rejected. Native Rattle inference compiled with <code>-O3 --no-fallback</code>.
         </p>
         <div class="parity-log" id="parityLog">Click "Run Browser Parity Self-Test" to verify this browser's live JS engine against the frozen PyTorch + Rattle native + C11 fixtures.</div>
       </section>
@@ -232,7 +245,7 @@ Santa says:</textarea>
     </footer>
   </div>
 
-  <script src="engine.js"></script>
-  <script src="app.js"></script>
+  <script src="engine.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

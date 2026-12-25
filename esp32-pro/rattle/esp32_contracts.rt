@@ -39,17 +39,71 @@ pub fn esp32_flash_budget(
     FlashPlan { q4_bytes, f16_bytes, total_bytes, slack_bytes }
 }
 
-// Contract 2: Zero-overflow Q4_0 group-32 MAC bound (|q_w| <= 7, |q_x| <= 127 => |sum_32| <= 28448 < 32767).
+pub struct FlashPlanQ3 {
+    q3_bytes: u64,
+    f16_bytes: u64,
+    total_bytes: u64,
+    slack_bytes: u64,
+}
+
+// Contract 1b: Exact 4 MB ESP32 Flash partition budget for Q3_0 group-64 (26 B / 64 weights = 3.25 bpw) flagship 7.4M model.
+#[total]
+pub fn esp32_flash_budget_q3(
+    firmware_bytes: u64,
+    tok_bytes: u64,
+    header_bytes: u64,
+    q3_groups: u64,
+    f16_params: u64,
+    flash_cap: u64,
+) -> FlashPlanQ3
+    requires {
+        firmware_bytes ≤ 2097152
+        × tok_bytes ≤ 262144
+        × header_bytes ≤ 1024
+        × q3_groups ≤ 200000
+        × f16_params ≤ 200000
+        × flash_cap ≤ 16777216
+        × firmware_bytes + tok_bytes + header_bytes + q3_groups * 26 + f16_params * 2 ≤ flash_cap
+    }
+    ensures {
+        result.q3_bytes ≡ q3_groups * 26
+        × result.f16_bytes ≡ f16_params * 2
+        × result.total_bytes ≡ firmware_bytes + tok_bytes + header_bytes + result.q3_bytes + result.f16_bytes
+        × result.total_bytes ≤ flash_cap
+        × result.total_bytes + result.slack_bytes ≡ flash_cap
+    }
+{
+    let q3_bytes = q3_groups * 26;
+    let f16_bytes = f16_params * 2;
+    let total_bytes = firmware_bytes + tok_bytes + header_bytes + q3_bytes + f16_bytes;
+    let slack_bytes = flash_cap - total_bytes;
+    FlashPlanQ3 { q3_bytes, f16_bytes, total_bytes, slack_bytes }
+}
+
+// Contract 2a: Zero-overflow Q4_0 group-32 MAC bound (|q_w| <= 7, |q_x| <= 127 => |sum_32| <= 28448 < 32767).
 #[total]
 pub fn q4_group32_mac_bound(max_abs_qw: u64, max_abs_qx: u64) -> u64
     requires { max_abs_qw ≤ 7 × max_abs_qx ≤ 127 }
     ensures {
         result ≡ 32 * max_abs_qw * max_abs_qx
         × result ≤ 28448
-        × result < 32768
+        × result < 32767
     }
 {
     32 * max_abs_qw * max_abs_qx
+}
+
+// Contract 2b: Zero-overflow Q3_0 group-64 MAC bound (q_w in [-4..+3] => |q_w| <= 4, |q_x| <= 127 => |sum_64| <= 32512 < 32767).
+#[total]
+pub fn q3_group64_mac_bound(max_abs_qw: u64, max_abs_qx: u64) -> u64
+    requires { max_abs_qw ≤ 4 × max_abs_qx ≤ 127 }
+    ensures {
+        result ≡ 64 * max_abs_qw * max_abs_qx
+        × result ≤ 32512
+        × result < 32767
+    }
+{
+    64 * max_abs_qw * max_abs_qx
 }
 
 pub struct SramPlan {
@@ -57,7 +111,7 @@ pub struct SramPlan {
     slack_bytes: u64,
 }
 
-// Contract 3: Exact 520 KB ESP32 SRAM budget (zero PSRAM required).
+// Contract 3: Exact 520 KB ESP32 SRAM budget (zero PSRAM).
 #[total]
 pub fn esp32_sram_budget(
     state_or_kv_bytes: u64,
@@ -93,17 +147,21 @@ pub fn openai_bpe_byte_in_bounds(byte_id: u64, vocab_size: u64) -> bool
 }
 
 pub fn main() {
+    // Flagship Model 4 (ScAGI-TinyStories-7.4M Q3_0-g64): 114,688 Q3 groups + 53,760 f16 params + 22B hdr + 46,349 B tok + 900 KB fw = 4,057,379 <= 4,194,304!
+    let FlashPlanQ3 { q3_bytes: _q3, f16_bytes: _f3, total_bytes: _t3, slack_bytes: _s3 } =
+        esp32_flash_budget_q3(921600, 46349, 22, 114688, 53760, 4194304);
     // Model 1 (ScAGI-TinyStories-2.1M Q4_0): 65,664 Q4 groups + 22,272 f16 params + 46,349 B tok + 900 KB fw <= 4 MB Flash
     let FlashPlan { q4_bytes: _q1, f16_bytes: _f1, total_bytes: _t1, slack_bytes: _s1 } =
         esp32_flash_budget(921600, 46349, 65664, 22272, 4194304);
     // Model 2 (ScAGI-Dyadic-O1 874K Q4_0): 27,200 Q4 groups + 4,096 f16 params + 46,349 B tok + 900 KB fw <= 4 MB Flash
     let FlashPlan { q4_bytes: _q2, f16_bytes: _f2, total_bytes: _t2, slack_bytes: _s2 } =
         esp32_flash_budget(921600, 46349, 27200, 4096, 4194304);
-    // Q4_0 MAC safety
-    let _mac = q4_group32_mac_bound(7, 127);
-    // SRAM check: Model 1 (INT4 KV ctx=128 = 131072 B + 32 KB scratch + 220 KB RTOS/TFT <= 520 KB)
-    let SramPlan { used_bytes: _u1, slack_bytes: _sl1 } = esp32_sram_budget(131072, 32768, 225280, 532480);
-    // SRAM check: Model 2 (O(1) Dyadic state = 4096 B + 18 KB scratch + 220 KB RTOS/TFT <= 520 KB)
+    // Zero-overflow MAC proofs (Q4_0 group-32 AND Q3_0 group-64)
+    let _mac4 = q4_group32_mac_bound(7, 127);
+    let _mac3 = q3_group64_mac_bound(4, 127);
+    // SRAM check: Flagship M4 (INT4 KV ctx=64 = 131,072 B + 32 KB scratch + 220 KB RTOS/TFT = 389,120 <= 532,480)
+    let SramPlan { used_bytes: _u4, slack_bytes: _sl4 } = esp32_sram_budget(131072, 32768, 225280, 532480);
+    // SRAM check: Model 2 (O(1) Dyadic state = 4,096 B + 18 KB scratch + 220 KB RTOS/TFT <= 532,480)
     let SramPlan { used_bytes: _u2, slack_bytes: _sl2 } = esp32_sram_budget(4096, 18432, 225280, 532480);
     // Lossless OpenAI r50k_base V=4096 byte fallback
     let _ok = openai_bpe_byte_in_bounds(255, 4096);

@@ -404,3 +404,142 @@ void scagi_counts_predict(const scagi_counts_t *m, const uint16_t *hist, size_t 
     for (size_t i = 0; i < m->vocab_size; i++) sum += probs[i];
     if (sum > 0.0f) { float inv = 1.0f / sum; for (size_t i = 0; i < m->vocab_size; i++) probs[i] *= inv; }
 }
+
+/* ---------------- Flagship Model 4: SGM3 (GPT-Neo Q3_0 group-64) ---------------- */
+static void q3_embed_row(float *out, const uint16_t *sc, const uint8_t *pk, uint16_t row, size_t cols) {
+    size_t gpr = cols >> 6;
+    size_t g_base = (size_t)row * gpr;
+    for (size_t g = 0; g < gpr; g++) {
+        float s = scagi_f16_to_f32(sc[g_base + g]);
+        const uint8_t *p = pk + (g_base + g) * 24;
+        float *o = out + (g << 6);
+        for (size_t c = 0; c < 8; c++) {
+            uint32_t bits = (uint32_t)p[c*3] | ((uint32_t)p[c*3+1] << 8) | ((uint32_t)p[c*3+2] << 16);
+            size_t wo = c << 3;
+            o[wo]   = (float)((int)(bits & 7u) - 4) * s;
+            o[wo+1] = (float)((int)((bits >> 3) & 7u) - 4) * s;
+            o[wo+2] = (float)((int)((bits >> 6) & 7u) - 4) * s;
+            o[wo+3] = (float)((int)((bits >> 9) & 7u) - 4) * s;
+            o[wo+4] = (float)((int)((bits >> 12) & 7u) - 4) * s;
+            o[wo+5] = (float)((int)((bits >> 15) & 7u) - 4) * s;
+            o[wo+6] = (float)((int)((bits >> 18) & 7u) - 4) * s;
+            o[wo+7] = (float)((int)((bits >> 21) & 7u) - 4) * s;
+        }
+    }
+}
+
+static void q3_matvec(float *out, const float *x, const uint16_t *sc, const uint8_t *pk,
+                      const uint16_t *bias, size_t rows, size_t cols) {
+    size_t gpr = cols >> 6;
+    for (size_t r = 0; r < rows; r++) {
+        float acc = bias ? scagi_f16_to_f32(bias[r]) : 0.0f;
+        size_t g_base = r * gpr;
+        for (size_t g = 0; g < gpr; g++) {
+            float s = scagi_f16_to_f32(sc[g_base + g]);
+            const uint8_t *p = pk + (g_base + g) * 24;
+            const float *xg = x + (g << 6);
+            float dot = 0.0f;
+            for (size_t c = 0; c < 8; c++) {
+                uint32_t bits = (uint32_t)p[c*3] | ((uint32_t)p[c*3+1] << 8) | ((uint32_t)p[c*3+2] << 16);
+                const float *xw = xg + (c << 3);
+                dot += (float)((int)(bits & 7u) - 4) * xw[0]
+                     + (float)((int)((bits >> 3) & 7u) - 4) * xw[1]
+                     + (float)((int)((bits >> 6) & 7u) - 4) * xw[2]
+                     + (float)((int)((bits >> 9) & 7u) - 4) * xw[3]
+                     + (float)((int)((bits >> 12) & 7u) - 4) * xw[4]
+                     + (float)((int)((bits >> 15) & 7u) - 4) * xw[5]
+                     + (float)((int)((bits >> 18) & 7u) - 4) * xw[6]
+                     + (float)((int)((bits >> 21) & 7u) - 4) * xw[7];
+            }
+            acc += dot * s;
+        }
+        out[r] = acc;
+    }
+}
+
+static void take_q3(const uint8_t *buf, size_t *pos, size_t n_elem, const uint16_t **sc, const uint8_t **pk) {
+    size_t ng = n_elem >> 6;
+    *sc = (const uint16_t *)(buf + *pos); *pos += ng * 2;
+    *pk = buf + *pos; *pos += ng * 24;
+}
+
+int scagi_ts7m_init(scagi_ts2m_t *m, const uint8_t *buf, size_t len) {
+    if (len < 22 || memcmp(buf, "SGM3", 4) != 0) return -1;
+    m->vocab_size = rd_u16(buf + 6);
+    m->d          = rd_u16(buf + 8);
+    m->n_layers   = rd_u16(buf + 10);
+    m->n_heads    = rd_u16(buf + 12);
+    m->ff         = rd_u16(buf + 14);
+    m->max_seq    = rd_u16(buf + 16);
+    m->eos_id     = rd_u16(buf + 18);
+    m->group_size = rd_u16(buf + 20);
+    if (m->group_size != 64 || m->n_layers > 12) return -2;
+    m->raw = buf; m->raw_len = len;
+    size_t pos = 22;
+    size_t D = m->d, FF = m->ff;
+    take_q3(buf, &pos, (size_t)m->vocab_size * D, &m->wte_sc, &m->wte_pk);
+    m->wpe_f16 = (const uint16_t *)(buf + pos); pos += (size_t)m->max_seq * D * 2;
+    for (size_t l = 0; l < m->n_layers; l++) {
+        m->layers[l].ln1_w = (const uint16_t *)(buf + pos); pos += D * 2;
+        m->layers[l].ln1_b = (const uint16_t *)(buf + pos); pos += D * 2;
+        take_q3(buf, &pos, D * D, &m->layers[l].q_sc, &m->layers[l].q_pk);
+        take_q3(buf, &pos, D * D, &m->layers[l].k_sc, &m->layers[l].k_pk);
+        take_q3(buf, &pos, D * D, &m->layers[l].v_sc, &m->layers[l].v_pk);
+        take_q3(buf, &pos, D * D, &m->layers[l].o_sc, &m->layers[l].o_pk);
+        m->layers[l].o_b = (const uint16_t *)(buf + pos); pos += D * 2;
+        m->layers[l].ln2_w = (const uint16_t *)(buf + pos); pos += D * 2;
+        m->layers[l].ln2_b = (const uint16_t *)(buf + pos); pos += D * 2;
+        take_q3(buf, &pos, FF * D, &m->layers[l].fc_sc, &m->layers[l].fc_pk);
+        m->layers[l].fc_b = (const uint16_t *)(buf + pos); pos += FF * 2;
+        take_q3(buf, &pos, D * FF, &m->layers[l].pr_sc, &m->layers[l].pr_pk);
+        m->layers[l].pr_b = (const uint16_t *)(buf + pos); pos += D * 2;
+    }
+    m->lnf_w = (const uint16_t *)(buf + pos); pos += D * 2;
+    m->lnf_b = (const uint16_t *)(buf + pos); pos += D * 2;
+    return (pos == len) ? 0 : -3;
+}
+
+void scagi_ts7m_step(const scagi_ts2m_t *m, uint16_t tok, uint16_t pos,
+                     float *k_cache, float *v_cache, float *logits_out) {
+    size_t D = m->d, H = m->n_heads, hd = D / H, FF = m->ff, MS = m->max_seq;
+    float x[256], h[256], q[256], y[256], o[256], mlp[1024], att[256];
+    q3_embed_row(x, m->wte_sc, m->wte_pk, tok, D);
+    const uint16_t *wpe_r = m->wpe_f16 + (size_t)pos * D;
+    for (size_t i = 0; i < D; i++) x[i] += scagi_f16_to_f32(wpe_r[i]);
+    for (size_t l = 0; l < m->n_layers; l++) {
+        layernorm(h, x, m->layers[l].ln1_w, m->layers[l].ln1_b, D);
+        float *kl = k_cache + l * MS * D;
+        float *vl = v_cache + l * MS * D;
+        q3_matvec(q, h, m->layers[l].q_sc, m->layers[l].q_pk, NULL, D, D);
+        q3_matvec(kl + (size_t)pos * D, h, m->layers[l].k_sc, m->layers[l].k_pk, NULL, D, D);
+        q3_matvec(vl + (size_t)pos * D, h, m->layers[l].v_sc, m->layers[l].v_pk, NULL, D, D);
+        for (size_t hi = 0; hi < H; hi++) {
+            size_t ho = hi * hd;
+            float maxs = -1e30f;
+            for (size_t t = 0; t <= pos; t++) {
+                float s = 0.0f;
+                const float *kt = kl + t * D + ho;
+                for (size_t j = 0; j < hd; j++) s += q[ho + j] * kt[j];
+                att[t] = s;
+                if (s > maxs) maxs = s;
+            }
+            float se = 0.0f;
+            for (size_t t = 0; t <= pos; t++) { att[t] = expf(att[t] - maxs); se += att[t]; }
+            float inv = 1.0f / se;
+            for (size_t j = 0; j < hd; j++) {
+                float acc = 0.0f;
+                for (size_t t = 0; t <= pos; t++) acc += (att[t] * inv) * vl[t * D + ho + j];
+                y[ho + j] = acc;
+            }
+        }
+        q3_matvec(o, y, m->layers[l].o_sc, m->layers[l].o_pk, m->layers[l].o_b, D, D);
+        for (size_t i = 0; i < D; i++) x[i] += o[i];
+        layernorm(h, x, m->layers[l].ln2_w, m->layers[l].ln2_b, D);
+        q3_matvec(mlp, h, m->layers[l].fc_sc, m->layers[l].fc_pk, m->layers[l].fc_b, FF, D);
+        for (size_t i = 0; i < FF; i++) mlp[i] = gelu_new(mlp[i]);
+        q3_matvec(o, mlp, m->layers[l].pr_sc, m->layers[l].pr_pk, m->layers[l].pr_b, D, FF);
+        for (size_t i = 0; i < D; i++) x[i] += o[i];
+    }
+    layernorm(h, x, m->lnf_w, m->lnf_b, D);
+    q3_matvec(logits_out, h, m->wte_sc, m->wte_pk, NULL, m->vocab_size, D);
+}

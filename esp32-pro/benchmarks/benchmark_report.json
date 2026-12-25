@@ -123,28 +123,84 @@
         "eval_bytes": 13473
       },
       "sha256": "bcfc1d3816ca6897082e484ba9e6ce69f307fdeb4ce93e0218fe8081a05f4d33"
+    },
+    "scagi_ts7m_q3": {
+      "name": "ScAGI-TinyStories-7.4M-OpenAI (Q3_0-g64 Flagship)",
+      "base": "roneneldan/TinyStories-8M (all 8 layers pruned to OpenAI r50k_base V=4096 + RTX 2060 fine-tuned + 800-step Q3_0 QAT)",
+      "arch": "GPT-Neo 8L D=256 H=16 FF=1024, Q3_0 group-64 (3.25 bpw), ctx=128 (ESP32 INT4 KV ctx=64 = 128 KB)",
+      "params": 7393792,
+      "flash_bytes": 3089430,
+      "sram_kv_int4_ctx64_bytes": 131072,
+      "train_steps": 2600,
+      "train_tokens": 10649600,
+      "train_wall_sec": 167.61,
+      "zero_shot_pruned_test": {
+        "tok_nll": 4.3061,
+        "tok_ppl": 74.149,
+        "bpb": 1.9078,
+        "top1_acc_pct": 35.08,
+        "eval_tokens": 16384,
+        "eval_bytes": 53352
+      },
+      "fp32_post_qat_val": {
+        "tok_nll": 1.7893,
+        "tok_ppl": 5.985,
+        "bpb": 0.7892,
+        "top1_acc_pct": 56.79,
+        "eval_tokens": 16384,
+        "eval_bytes": 53592
+      },
+      "fp32_post_qat_test": {
+        "tok_nll": 1.7344,
+        "tok_ppl": 5.666,
+        "bpb": 0.7684,
+        "top1_acc_pct": 58.29,
+        "eval_tokens": 16384,
+        "eval_bytes": 53352
+      },
+      "q3_0_val": {
+        "tok_nll": 1.7319,
+        "tok_ppl": 5.651,
+        "bpb": 0.7639,
+        "top1_acc_pct": 58.4,
+        "eval_tokens": 16384,
+        "eval_bytes": 53592
+      },
+      "q3_0_test": {
+        "tok_nll": 1.6962,
+        "tok_ppl": 5.453,
+        "bpb": 0.7515,
+        "top1_acc_pct": 59.34,
+        "eval_tokens": 16384,
+        "eval_bytes": 53352
+      },
+      "sha256": "07eb292a505f697bd24dc969d8e8a7793ba7d8df51b61affd5f0b781dfbd7720"
     }
   },
   "samples": {
     "Once upon a time, there was a little girl named Lily.": {
       "ts2m_q4": "Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she found a big, red ball. She wanted to play with it.\nLily went to her friend, Tom. \"Tom, can",
       "dyadic_q4": "Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she found a big, red ball. She thought it was a funny ball.\nLily went to her friend, Tom, to help him",
-      "counts": "Once upon a time, there was a little girl named Lily. She loved to play with his toys. One day, Tim saw a big, red ball. He wanted to play with it.\nTim's mom saw him"
+      "counts": "Once upon a time, there was a little girl named Lily. She loved to play with his toys. One day, Tim saw a big, red ball. He wanted to play with it.\nTim's mom saw him",
+      "ts7m_q3": "Once upon a time, there was a little girl named Lily. She loved to play with her toys and eat yummy food. One day, she found a big, red ball. She was very happy and wanted to play with it.\nLily asked her mom, \"C"
     },
     "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says:": {
       "ts2m_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there,",
       "dyadic_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there,",
-      "counts": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! It smells so sweet and keeps our hands cozy in the cold.\nSnowy says: That sounds"
+      "counts": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! It smells so sweet and keeps our hands cozy in the cold.\nSnowy says: That sounds",
+      "ts7m_q3": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there, is that a friend"
     },
     "User: What are you?\nScAGI:": {
       "ts2m_q4": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.",
       "dyadic_q4": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.",
-      "counts": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-ver"
+      "counts": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-ver",
+      "ts7m_q3": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels."
     },
     "User: Merry Christmas!\nScAGI:": {
       "ts2m_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
       "dyadic_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
-      "counts": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.\nUser: What are"
+      "counts": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.\nUser: What are",
+      "ts7m_q3": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop."
     }
   }
 }

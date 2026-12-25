@@ -87,6 +87,11 @@ typedef struct {
 int scagi_counts_init(scagi_counts_t *m, const uint8_t *buf, size_t len);
 void scagi_counts_predict(const scagi_counts_t *m, const uint16_t *hist, size_t hist_len, float *probs_out);
 
+/* Flagship Model 4: SGM3 (GPT-Neo 7.4M Q3_0 group-64, 2.95 MiB Flash) */
+int scagi_ts7m_init(scagi_ts2m_t *m, const uint8_t *buf, size_t len);
+void scagi_ts7m_step(const scagi_ts2m_t *m, uint16_t tok, uint16_t pos,
+                     float *k_cache, float *v_cache, float *logits_out);
+
 #ifdef __cplusplus
 }
 #endif

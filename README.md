@@ -54,10 +54,11 @@ Code is MIT; WikiText-trained weights are distributed with CC BY-SA 3.0 attribut
 ## Higher-quality pretrained TinyStories variant
 The separate [Stories260K project](stories260k/README.md) now includes a genuine pretrained, quantized 5-layer Transformer with coherent story completion, 276 KiB-class weight payload and a host-verified native tokenizer. It is intended as a larger ESP32 model; physical board qualification and GPU fine-tuning are separate tasks.
 
-## ScAGI ESP32-Pro (GPU-Trained OpenAI `r50k_base` Suite + Formal Rattle Kernels + Live CYD Playground)
-Live client-side playground (runs directly on the exact ESP32 Flash `.bin` files offline in your browser): **[https://zqx.lat/scagi-esp32/](https://zqx.lat/scagi-esp32/)**
+## ScAGI ESP32-Pro (GPU-Trained OpenAI `r50k_base` 4-Model Suite + Formal Rattle Kernels + Live CYD Playground)
+Live client-side playground (runs directly on all 4 exact ESP32 Flash `.bin` files offline in your browser): **[https://zqx.lat/scagi-esp32/](https://zqx.lat/scagi-esp32/)**
 
-See [`esp32-pro/README.md`](esp32-pro/README.md) for the full 3-model suite trained on an RTX 2060 with an exact lossless **OpenAI `r50k_base` (`V=4096`, 45.3 KiB)** tokenizer (`4096/4096` matched against `tiktoken`), formally verified **Rattle** Flash/SRAM/Q4_0 overflow proofs (`4/4` mutants rejected), pure Rattle `-O3 --no-fallback` native kernels, portable C11 + ESP32-2432S028R ("Cheap Yellow Display") firmware, and 4-way `< 1e-5` parity (`PyTorch = Rattle = C11 = Browser JS`):
-- **ScAGI-TinyStories-2.1M (Q4_0)** — `1.18 MiB` Flash (8.2× 260K), **0.8278 bpb / 6.48 PPL / 56.37% acc** on frozen pure TinyStories test.
+See [`esp32-pro/README.md`](esp32-pro/README.md) for the full 4-model suite trained on an RTX 2060 with an exact lossless **OpenAI `r50k_base` (`V=4096`, 45.3 KiB)** tokenizer (`4096/4096` matched against `tiktoken`), formally verified **Rattle** Flash/SRAM/Q3_0/Q4_0 overflow proofs (`5/5` mutants rejected), pure Rattle `-O3 --no-fallback` native kernels, portable C11 + ESP32-2432S028R ("Cheap Yellow Display") firmware, and 4-way `< 1e-5` parity (`PyTorch = Rattle = C11 = Browser JS`):
+- **ScAGI-TinyStories-7.4M (Q3_0 Flagship)** — `2.95 MiB` Flash (**28.4× 260K**, fits stock 4 MB ESP32 with 133.7 KiB slack!), **0.7515 bpb / 5.45 PPL / 59.34% acc** on frozen pure TinyStories test.
+- **ScAGI-TinyStories-2.1M (Q4_0)** — `1.18 MiB` Flash (8.2× 260K), **0.8278 bpb / 6.48 PPL / 56.37% acc**.
 - **ScAGI-Dyadic-O1-874K (Q4_0)** — `487 KiB` Flash, **4 KB O(1) SRAM** (zero KV cache), **0.9810 bpb / 9.15 PPL / 49.87% acc**.
 - **ScAGI-Counts-Dialogue** — `656 KiB` Flash, **< 2 KB O(1) SRAM** (`0` matmuls, variable-order 1..10 FNV-1a-64 table), **1.7500 bpb**.

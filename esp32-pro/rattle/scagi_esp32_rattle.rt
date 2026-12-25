@@ -386,3 +386,91 @@ pub unsafe extern "C" fn rattle_counts_predict(
     }
     0
 }
+
+// Pure Rattle Q3_0 group-64 embedding lookup (q in [-4..+3], 24 packed bytes + f16 scale per 64 weights)
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_q3_embed_row(
+    out: *mut f32,
+    scales_f16: *const u16,
+    packed_q3: *const u8,
+    row: u64,
+    cols: u64,
+) -> u64 {
+    if cols == 0 || (cols & 63u64) != 0 { return 0; }
+    let cu = cols as usize;
+    let g_per_row = cu >> 6;
+    let g_base = (row as usize) * g_per_row;
+    unsafe {
+        for g in 0..g_per_row {
+            let gi = g_base + g;
+            let sc = f16_to_f32_pure(*scales_f16.add(gi));
+            let p_base = packed_q3.add(gi * 24);
+            let o_base = g << 6;
+            for c in 0..8usize {
+                let b0 = *p_base.add(c * 3) as u32;
+                let b1 = *p_base.add(c * 3 + 1) as u32;
+                let b2 = *p_base.add(c * 3 + 2) as u32;
+                let bits = b0 | (b1 << 8) | (b2 << 16);
+                let w_off = o_base + (c << 3);
+                *out.add(w_off)     = (((bits & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 1) = ((((bits >> 3) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 2) = ((((bits >> 6) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 3) = ((((bits >> 9) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 4) = ((((bits >> 12) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 5) = ((((bits >> 15) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 6) = ((((bits >> 18) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 7) = ((((bits >> 21) & 7u32) as i32) - 4) as f32 * sc;
+            }
+        }
+    }
+    1
+}
+
+// Pure Rattle Q3_0 group-64 matrix-vector multiply: out[rows] = Q3_0(W[rows, cols]) * x[cols] (+ bias_f16)
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_q3_matvec(
+    out: *mut f32,
+    x: *const f32,
+    scales_f16: *const u16,
+    packed_q3: *const u8,
+    bias_f16: *const u16,
+    rows: u64,
+    cols: u64,
+    has_bias: u64,
+) -> u64 {
+    if rows == 0 || cols == 0 || (cols & 63u64) != 0 { return 0; }
+    let ru = rows as usize;
+    let cu = cols as usize;
+    let g_per_row = cu >> 6;
+    unsafe {
+        for r in 0..ru {
+            let mut acc = if has_bias != 0 { f16_to_f32_pure(*bias_f16.add(r)) } else { 0.0_f32 };
+            let g_base = r * g_per_row;
+            for g in 0..g_per_row {
+                let gi = g_base + g;
+                let sc = f16_to_f32_pure(*scales_f16.add(gi));
+                let p_base = packed_q3.add(gi * 24);
+                let x_base = x.add(g << 6);
+                let mut dot = 0.0_f32;
+                for c in 0..8usize {
+                    let b0 = *p_base.add(c * 3) as u32;
+                    let b1 = *p_base.add(c * 3 + 1) as u32;
+                    let b2 = *p_base.add(c * 3 + 2) as u32;
+                    let bits = b0 | (b1 << 8) | (b2 << 16);
+                    let xw = x_base.add(c << 3);
+                    dot += (((bits & 7u32) as i32) - 4) as f32 * (*xw)
+                         + ((((bits >> 3) & 7u32) as i32) - 4) as f32 * (*xw.add(1))
+                         + ((((bits >> 6) & 7u32) as i32) - 4) as f32 * (*xw.add(2))
+                         + ((((bits >> 9) & 7u32) as i32) - 4) as f32 * (*xw.add(3))
+                         + ((((bits >> 12) & 7u32) as i32) - 4) as f32 * (*xw.add(4))
+                         + ((((bits >> 15) & 7u32) as i32) - 4) as f32 * (*xw.add(5))
+                         + ((((bits >> 18) & 7u32) as i32) - 4) as f32 * (*xw.add(6))
+                         + ((((bits >> 21) & 7u32) as i32) - 4) as f32 * (*xw.add(7));
+                }
+                acc += dot * sc;
+            }
+            *out.add(r) = acc;
+        }
+    }
+    1
+}

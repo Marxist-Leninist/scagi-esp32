@@ -228,8 +228,78 @@
         const packed = u8.subarray(pos, pos + ng * 16);
         pos += ng * 16;
         return { rows, cols, scales, packed };
+      },
+      readQ3Matrix(rows, cols) {
+        const ng = (rows * cols) >>> 6; // group-64
+        const scales = new Float32Array(ng);
+        for (let i = 0; i < ng; i++) {
+          scales[i] = F16_TABLE[dv.getUint16(pos, true)];
+          pos += 2;
+        }
+        const packed = u8.subarray(pos, pos + ng * 24);
+        pos += ng * 24;
+        return { rows, cols, scales, packed };
       }
     };
+  }
+
+  function q3EmbedRow(mat, row, out) {
+    const cols = mat.cols;
+    const gpr = cols >>> 6;
+    const gBase = row * gpr;
+    const scales = mat.scales;
+    const packed = mat.packed;
+    for (let g = 0; g < gpr; g++) {
+      const sc = scales[gBase + g];
+      const pOff = (gBase + g) * 24;
+      const oOff = g << 6;
+      for (let c = 0; c < 8; c++) {
+        const bOff = pOff + c * 3;
+        const bits = packed[bOff] | (packed[bOff + 1] << 8) | (packed[bOff + 2] << 16);
+        const wOff = oOff + (c << 3);
+        out[wOff]     = ((bits & 7) - 4) * sc;
+        out[wOff + 1] = (((bits >>> 3) & 7) - 4) * sc;
+        out[wOff + 2] = (((bits >>> 6) & 7) - 4) * sc;
+        out[wOff + 3] = (((bits >>> 9) & 7) - 4) * sc;
+        out[wOff + 4] = (((bits >>> 12) & 7) - 4) * sc;
+        out[wOff + 5] = (((bits >>> 15) & 7) - 4) * sc;
+        out[wOff + 6] = (((bits >>> 18) & 7) - 4) * sc;
+        out[wOff + 7] = (((bits >>> 21) & 7) - 4) * sc;
+      }
+    }
+  }
+
+  function q3MatVec(mat, x, bias, out) {
+    const rows = mat.rows;
+    const cols = mat.cols;
+    const gpr = cols >>> 6;
+    const scales = mat.scales;
+    const packed = mat.packed;
+    for (let r = 0; r < rows; r++) {
+      let acc = bias ? bias[r] : 0.0;
+      const gBase = r * gpr;
+      for (let g = 0; g < gpr; g++) {
+        const sc = scales[gBase + g];
+        const pOff = (gBase + g) * 24;
+        const xOff = g << 6;
+        let dot = 0.0;
+        for (let c = 0; c < 8; c++) {
+          const bOff = pOff + c * 3;
+          const bits = packed[bOff] | (packed[bOff + 1] << 8) | (packed[bOff + 2] << 16);
+          const wOff = xOff + (c << 3);
+          dot += ((bits & 7) - 4) * x[wOff]
+               + (((bits >>> 3) & 7) - 4) * x[wOff + 1]
+               + (((bits >>> 6) & 7) - 4) * x[wOff + 2]
+               + (((bits >>> 9) & 7) - 4) * x[wOff + 3]
+               + (((bits >>> 12) & 7) - 4) * x[wOff + 4]
+               + (((bits >>> 15) & 7) - 4) * x[wOff + 5]
+               + (((bits >>> 18) & 7) - 4) * x[wOff + 6]
+               + (((bits >>> 21) & 7) - 4) * x[wOff + 7];
+        }
+        acc += dot * sc;
+      }
+      out[r] = acc;
+    }
   }
 
   function q4EmbedRow(mat, row, out) {
@@ -753,9 +823,138 @@
     return sampleFromLogits(logits, { temperature: temp, topK, repPenalty: opts.repPenalty, recentIds: opts.recentIds }, rng);
   }
 
+  // =========================================================================
+  // 2b. Flagship Model 4: ScAGI-TinyStories-7.4M-OpenAI (SGM3, Q3_0-g64 GPT-Neo)
+  // =========================================================================
+  class ScagiTs7mQ3Model {
+    constructor(arrayBuffer) {
+      const cur = makeCursor(arrayBuffer);
+      if (readAscii4(cur.u8, 0) !== 'SGM3') throw new Error('Bad SGM3 magic');
+      this.version = cur.dv.getUint16(4, true);
+      this.vocabSize = cur.dv.getUint16(6, true);
+      this.d = cur.dv.getUint16(8, true);
+      this.nLayers = cur.dv.getUint16(10, true);
+      this.nHeads = cur.dv.getUint16(12, true);
+      this.ff = cur.dv.getUint16(14, true);
+      this.maxSeq = cur.dv.getUint16(16, true);
+      this.eosId = cur.dv.getUint16(18, true);
+      this.groupSize = cur.dv.getUint16(20, true);
+      cur.pos = 22;
+
+      const D = this.d;
+      const FF = this.ff;
+      this.wte = cur.readQ3Matrix(this.vocabSize, D);
+      this.wpe = cur.readF16Vec(this.maxSeq * D);
+      this.layers = [];
+      for (let l = 0; l < this.nLayers; l++) {
+        this.layers.push({
+          ln1W: cur.readF16Vec(D),
+          ln1B: cur.readF16Vec(D),
+          q: cur.readQ3Matrix(D, D),
+          k: cur.readQ3Matrix(D, D),
+          v: cur.readQ3Matrix(D, D),
+          outW: cur.readQ3Matrix(D, D),
+          outB: cur.readF16Vec(D),
+          ln2W: cur.readF16Vec(D),
+          ln2B: cur.readF16Vec(D),
+          fcW: cur.readQ3Matrix(FF, D),
+          fcB: cur.readF16Vec(FF),
+          prW: cur.readQ3Matrix(D, FF),
+          prB: cur.readF16Vec(D),
+        });
+      }
+      this.lnfW = cur.readF16Vec(D);
+      this.lnfB = cur.readF16Vec(D);
+      if (cur.pos !== cur.u8.byteLength) {
+        throw new Error(`SGM3 size mismatch: parsed ${cur.pos} vs ${cur.u8.byteLength}`);
+      }
+      this.byteLength = cur.u8.byteLength;
+
+      this._x = new Float32Array(D);
+      this._h = new Float32Array(D);
+      this._q = new Float32Array(D);
+      this._y = new Float32Array(D);
+      this._o = new Float32Array(D);
+      this._m = new Float32Array(FF);
+      this._att = new Float32Array(this.maxSeq);
+      this.logits = new Float32Array(this.vocabSize);
+      this.kCache = new Float32Array(this.nLayers * this.maxSeq * D);
+      this.vCache = new Float32Array(this.nLayers * this.maxSeq * D);
+      this.pos = 0;
+    }
+
+    reset() { this.pos = 0; }
+
+    step(tok, posOpt) {
+      const pos = posOpt !== undefined ? posOpt : this.pos;
+      const D = this.d;
+      const H = this.nHeads;
+      const hd = D / H;
+      const MS = this.maxSeq;
+      const x = this._x, h = this._h, q = this._q, y = this._y, o = this._o, m = this._m, att = this._att;
+
+      q3EmbedRow(this.wte, tok, x);
+      const wpeOff = pos * D;
+      for (let i = 0; i < D; i++) x[i] += this.wpe[wpeOff + i];
+
+      for (let l = 0; l < this.nLayers; l++) {
+        const ly = this.layers[l];
+        layerNorm(x, ly.ln1W, ly.ln1B, h, D);
+        const kvLayerOff = l * MS * D;
+        const kRow = this.kCache.subarray(kvLayerOff + pos * D, kvLayerOff + (pos + 1) * D);
+        const vRow = this.vCache.subarray(kvLayerOff + pos * D, kvLayerOff + (pos + 1) * D);
+        q3MatVec(ly.q, h, null, q);
+        q3MatVec(ly.k, h, null, kRow);
+        q3MatVec(ly.v, h, null, vRow);
+
+        for (let hi = 0; hi < H; hi++) {
+          const hOff = hi * hd;
+          let maxS = -1e30;
+          for (let t = 0; t <= pos; t++) {
+            const kBase = kvLayerOff + t * D + hOff;
+            let s = 0.0;
+            for (let j = 0; j < hd; j++) s += q[hOff + j] * this.kCache[kBase + j];
+            att[t] = s;
+            if (s > maxS) maxS = s;
+          }
+          let sumE = 0.0;
+          for (let t = 0; t <= pos; t++) { const e = Math.exp(att[t] - maxS); att[t] = e; sumE += e; }
+          const invE = 1.0 / sumE;
+          for (let j = 0; j < hd; j++) {
+            let acc = 0.0;
+            for (let t = 0; t <= pos; t++) acc += (att[t] * invE) * this.vCache[kvLayerOff + t * D + hOff + j];
+            y[hOff + j] = acc;
+          }
+        }
+
+        q3MatVec(ly.outW, y, ly.outB, o);
+        for (let i = 0; i < D; i++) x[i] += o[i];
+        layerNorm(x, ly.ln2W, ly.ln2B, h, D);
+        q3MatVec(ly.fcW, h, ly.fcB, m);
+        geluTanhInplace(m, this.ff);
+        q3MatVec(ly.prW, m, ly.prB, o);
+        for (let i = 0; i < D; i++) x[i] += o[i];
+      }
+
+      layerNorm(x, this.lnfW, this.lnfB, h, D);
+      q3MatVec(this.wte, h, null, this.logits);
+      this.pos = pos + 1;
+      return this.logits;
+    }
+
+    forwardSequence(ids) {
+      this.reset();
+      const start = Math.max(0, ids.length - this.maxSeq);
+      let out = this.logits;
+      for (let i = start; i < ids.length; i++) out = this.step(ids[i], i - start);
+      return out;
+    }
+  }
+
   return {
     F16_TABLE,
     ScagiTokenizer,
+    ScagiTs7mQ3Model,
     ScagiTs2mModel,
     ScagiDyadicModel,
     ScagiCountsModel,
