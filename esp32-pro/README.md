@@ -6,6 +6,10 @@
 - **[https://sg2.opentransformers.dynv6.net/scagi-esp32/](https://sg2.opentransformers.dynv6.net/scagi-esp32/)** *(free SG2 mirror)*
 - **[https://zqx.lat/scagi-esp32/](https://zqx.lat/scagi-esp32/)** *(primary)*
 
+**Direct Checkpoint Downloads (all 5 quantized `.bin` models + 45.3 KiB OpenAI `r50k_base` tokenizer + SHA256SUMS):**
+- **Hugging Face Hub:** **[https://huggingface.co/ScAGI/scagi-esp32](https://huggingface.co/ScAGI/scagi-esp32)**
+- **GitHub Release (`v4.0-esp32-pro`):** **[https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v4.0-esp32-pro](https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v4.0-esp32-pro)**
+
 `esp32-pro/` delivers **five genuinely stock-ESP32-sized (4 MiB Flash, 328 KiB real DRAM / 520 KiB SRAM, zero PSRAM) language & conversational models** sharing a single **45.3 KiB lossless OpenAI GPT-2 `r50k_base` BPE tokenizer** (`V = 4096`, cross-verified `4,096/4,096` byte-for-byte against official `tiktoken`), PLUS a **Pure Rattle (`-O3 --no-fallback`) cycle-accurate ESP32-2432S028R hardware emulator** (`emulator/scagi_cyd_hw_emu.rt`) that executes every real `.bin` Flash binary through an emulated **4 MiB Winbond W25Q32 QIO SPI Flash**, a **32 KiB (1,024×32 B) direct-mapped XIP cache**, and a **strict 328 KiB ESP32-WROOM-32 DRAM admission gate** (catching `ERR_DRAM_OOM` on naive 128 KiB KV caches when Wi-Fi Promiscuous is ON).
 
 ---
