@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const CACHE_VER = 'v5';
+  const CACHE_VER = 'v51';
   const E = window.ScagiEsp32Engine;
   const state = {
     tok: null,
@@ -335,11 +335,27 @@
         peakCtx = Math.max(peakCtx, ids.length);
         let logits = model.forwardSequence(ids);
         const gen = [];
-        for (let g = 0; g < 72; g++) {
+        let hitLoop = false;
+        const hasDegenerateTail = (arr) => {
+          const n = arr.length;
+          for (let p = 1; p <= 4; p++) {
+            const need = p === 1 ? 6 : 4;
+            if (n >= p * need) {
+              let same = true;
+              for (let k = 0; k < p * (need - 1); k++) {
+                if (arr[n - 1 - k] !== arr[n - 1 - k - p]) { same = false; break; }
+              }
+              if (same) return true;
+            }
+          }
+          return false;
+        };
+        for (let g = 0; g < 96; g++) {
           if (g === 0) renderTop5Probs(logits, false);
           const nxt = E.sampleFromLogits(logits, { temperature: 0 });
           if (nxt === tok.eosId) break;
           gen.push(nxt); genToks++;
+          if (hasDegenerateTail(gen)) { hitLoop = true; break; }
           const piece = tok.tokenToString(nxt);
           if (piece.includes('\n') || model.pos >= model.maxSeq) break;
           logits = model.step(nxt);
@@ -347,6 +363,12 @@
         updateTokenStrip(ids.concat(gen));
         const line = tok.decode(gen).trim();
         peakCtx = Math.max(peakCtx, ids.length + gen.length);
+        if (hitLoop) {
+          const msg = 'Stopped: out-of-distribution repetition detected (try Reset Sandbox or one of the supported CLI tools).';
+          appendCliLine('cli-obs', 'GUARD> ', msg);
+          state.bubbleText = msg;
+          break;
+        }
         if (!line) break;
 
         if (line.startsWith('FINAL:')) {

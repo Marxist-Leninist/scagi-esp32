@@ -1,6 +1,6 @@
 {
   "schema": "scagi-esp32-cyd-rattle-hw-emu-v5",
-  "created_utc": "2026-12-25T14:36:00Z",
+  "created_utc": "2026-12-25T17:49:52Z",
   "honesty_disclaimer": "All timings, XIP cache hit/miss counts, cross-tokenizer chars/s estimates, Xtensa LX6 cycles, and battery figures are reproducible Pure Rattle hardware-emulator estimates (libscagi_cyd_hw_emu.so, -O3 --no-fallback) anchored to Lukas Wesemann's reported 16.6-17.0 tok/s (a calibration anchor, not independent physical validation). DRAM figures count raw KV/state payloads before allocator/IDF overhead \u2014 NOT physical ESP32-2432S028R board measurements.",
   "target_hardware": {
     "board": "ESP32-2432S028R ('Cheap Yellow Display' / CYD)",
@@ -237,14 +237,14 @@
       "label": "ScAGI-AgentCLI-1.3M (Q4_0)",
       "file": "scagi_agent_cli_q4.bin",
       "flash_bytes": 813590,
-      "sha256": "e926bc0cf0297bf52165ce796add57dc6e300198a77d0f8beb387cdadf2560df",
+      "sha256": "6f1ed0a06447bd4fe101d0030e3b6c5e5e674ffd5a4e8024282c62d9883dbb6d",
       "wifi_on_naive_oom_bytes": -28672,
       "wifi_on_status": "PASS @ ctx=128 (ctx=256 OOMs)",
       "wifi_on_ctx_cap": "ctx=128 (64 KiB raw KV)",
       "wifi_off_ctx_cap": "ctx=256 (128 KiB raw KV)",
       "emu_parity": {
         "argmax": "4/4",
-        "max_abs": 1.025e-05
+        "max_abs": 1.007e-05
       },
       "wifi_on": {
         "xip_hits_per_tok": 724906.8,

@@ -1,6 +1,6 @@
 {
   "schema": "scagi-esp32-pro-v5-6models-5way-parity",
-  "created_utc": "2026-12-25T14:36:13Z",
+  "created_utc": "2026-12-25T17:50:05Z",
   "host": "geth (x86_64 Linux single-thread host benchmark; ESP32 estimates live in hw_emu_scorecard.json as Rattle Hardware Emulation, NOT physical board timings)",
   "tiktoken_r50k_base_exact_tokens": "4096/4096",
   "rattle_proofs": {
@@ -24,7 +24,7 @@
     "tok_r50k_4096.bin": "22b703cfb72b395681d78101b7d16e66b1f01a441971fa3311914edd63fc24e1",
     "scagi_ts7m_q3.bin": "a54466068e1be8bc0042827714c543a83f002ea516845bb65f3ccff0a9717d82",
     "scagi_turbo_o1_q4.bin": "619cd48cf2ebf80b5fa7bdd9f0566ee88b01c5330ea18d59885b78ba9713b11e",
-    "scagi_agent_cli_q4.bin": "e926bc0cf0297bf52165ce796add57dc6e300198a77d0f8beb387cdadf2560df",
+    "scagi_agent_cli_q4.bin": "6f1ed0a06447bd4fe101d0030e3b6c5e5e674ffd5a4e8024282c62d9883dbb6d",
     "scagi_dyadic_q4.bin": "b37654c633a0c13feedb147aec303c3d218f5246673cf58d1c98db7a8e2f7180",
     "scagi_ts2m_q4.bin": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
     "scagi_counts_r50k.bin": "758e18b209caebaf2b4a57bdc7812e61531556ea82a8d25c4751c856c44870a1",
@@ -39,64 +39,64 @@
       "m4_ts7m_q3": {
         "argmax": "4/4",
         "max_abs": 7.63e-06,
-        "x86_tok_per_sec": 77.0
+        "x86_tok_per_sec": 84.3
       },
       "m5_turbo_o1_q4": {
         "argmax": "4/4",
         "max_abs": 1.264e-05,
-        "x86_tok_per_sec": 882.6
+        "x86_tok_per_sec": 1273.2
       },
       "m6_agent_cli_q4": {
         "argmax": "4/4",
-        "max_abs": 1.132e-05,
-        "x86_tok_per_sec": 381.4
+        "max_abs": 9.54e-06,
+        "x86_tok_per_sec": 413.6
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
         "max_abs": 5.72e-06,
-        "x86_tok_per_sec": 240.5
+        "x86_tok_per_sec": 232.9
       },
       "m1_ts2m_q4": {
         "argmax": "4/4",
         "max_abs": 9.54e-06,
-        "x86_tok_per_sec": 264.4
+        "x86_tok_per_sec": 281.8
       },
       "m3_counts_v3": {
         "argmax": "4/4",
         "max_abs": 1.435e-05,
-        "x86_tok_per_sec": 59772.6
+        "x86_tok_per_sec": 47218.0
       }
     },
     "rattle_native_o3_no_fallback": {
       "m4_ts7m_q3": {
         "argmax": "4/4",
         "max_abs": 1.001e-05,
-        "x86_tok_per_sec": 89.3
+        "x86_tok_per_sec": 82.4
       },
       "m5_turbo_o1_q4": {
         "argmax": "4/4",
         "max_abs": 8.82e-06,
-        "x86_tok_per_sec": 960.3
+        "x86_tok_per_sec": 873.1
       },
       "m6_agent_cli_q4": {
         "argmax": "4/4",
-        "max_abs": 1.025e-05,
-        "x86_tok_per_sec": 408.5
+        "max_abs": 1.007e-05,
+        "x86_tok_per_sec": 396.9
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
         "max_abs": 1.001e-05,
-        "x86_tok_per_sec": 290.0
+        "x86_tok_per_sec": 196.8
       },
       "m1_ts2m_q4": {
         "argmax": "4/4",
         "max_abs": 7.63e-06,
-        "x86_tok_per_sec": 266.8
+        "x86_tok_per_sec": 229.6
       },
       "m3_counts_v3": {
         "argmax": "4/4",
         "max_abs": 1.435e-05,
-        "x86_tok_per_sec": 38342.2
+        "x86_tok_per_sec": 49722.5
       }
     },
     "rattle_cyd_hw_emulator_xip": {
@@ -106,7 +106,7 @@
       },
       "agent_cli": {
         "argmax": "4/4",
-        "max_abs": 1.025e-05
+        "max_abs": 1.007e-05
       },
       "dyadic": {
         "argmax": "4/4",
@@ -130,32 +130,32 @@
       "m4_ts7m_q3": {
         "argmax": "4/4",
         "max_abs": 6.65e-06,
-        "js_tok_per_sec": 42.6
+        "js_tok_per_sec": 32.8
       },
       "m5_turbo_o1_q4": {
         "argmax": "4/4",
         "max_abs": 8.1e-06,
-        "js_tok_per_sec": 507.8
+        "js_tok_per_sec": 488.2
       },
       "m6_agent_cli_q4": {
         "argmax": "4/4",
-        "max_abs": 4.73e-06,
-        "js_tok_per_sec": 157.8
+        "max_abs": 6.15e-06,
+        "js_tok_per_sec": 187.8
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
         "max_abs": 5.37e-06,
-        "js_tok_per_sec": 121.2
+        "js_tok_per_sec": 95.4
       },
       "m1_ts2m_q4": {
         "argmax": "4/4",
         "max_abs": 6.85e-06,
-        "js_tok_per_sec": 120.8
+        "js_tok_per_sec": 131.4
       },
       "m3_counts_v3": {
         "argmax": "4/4",
         "max_abs": 4.8e-07,
-        "js_tok_per_sec": 7451.0
+        "js_tok_per_sec": 6237.2
       }
     }
   }

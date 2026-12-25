@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ScAGI ESP32-Pro v5 — Agentic CLI + Offline Stock-ESP32 LLMs &amp; Rattle Hardware Emulator</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
   <div class="wrap">
@@ -23,9 +23,9 @@
         <a class="btn-link" href="https://huggingface.co/ScAGI/scagi-esp32" target="_blank" rel="noopener">Hugging Face Checkpoints</a>
         <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v5.0-esp32-pro" target="_blank" rel="noopener">GitHub Releases</a>
         <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/tree/main/esp32-pro" target="_blank" rel="noopener">GitHub Repo</a>
-        <a class="btn-link" href="assets/agent_cli_report.json?v=5" target="_blank" rel="noopener">Agent CLI Benchmark</a>
-        <a class="btn-link" href="assets/hw_emu_scorecard.json?v=5" target="_blank" rel="noopener">Rattle HW Emu JSON</a>
-        <a class="btn-link" href="assets/qual_receipt.json?v=5" target="_blank" rel="noopener">6-Model Parity JSON</a>
+        <a class="btn-link" href="assets/agent_cli_report.json?v=51" target="_blank" rel="noopener">Agent CLI Benchmark</a>
+        <a class="btn-link" href="assets/hw_emu_scorecard.json?v=51" target="_blank" rel="noopener">Rattle HW Emu JSON</a>
+        <a class="btn-link" href="assets/qual_receipt.json?v=51" target="_blank" rel="noopener">6-Model Parity JSON</a>
       </div>
     </header>
 
@@ -251,7 +251,7 @@ Santa says:</textarea>
       <!-- NEW v5 SECTION: Strictly Unseen Closed-Loop Agentic CLI Benchmark -->
       <section class="panel">
         <h2>
-          <span>ScAGI-AgentCLI-1.3M — Strictly Disjoint Unseen 56-Episode Closed-Loop CLI Benchmark</span>
+          <span>ScAGI-AgentCLI-1.3M — Strictly Disjoint Unseen 70-Episode Closed-Loop CLI Benchmark (Multi-Step + Casual Math/CLI + Idempotent Re-Runs)</span>
           <span id="cliBenchTag" class="tag-pass">Loading...</span>
         </h2>
         <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1;" id="cliBenchSummary">
@@ -469,7 +469,7 @@ Click a preset above to run live offline multi-step Agentic CLI inference right 
                 <td><b>SGM1 Q4_0</b> · 1.35M 4L Agentic CLI (<b>54/56 = 96.4% unseen</b>, 49/49 = 100% across all 7 tool families)</td>
                 <td>794.5 KiB</td>
                 <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_agent_cli_q4.bin" target="_blank" rel="noopener">HF Download</a></td>
-                <td><a href="assets/scagi_agent_cli_q4.bin?v=5" download>Direct .bin</a></td>
+                <td><a href="assets/scagi_agent_cli_q4.bin?v=51" download>Direct .bin</a></td>
               </tr>
               <tr>
                 <td><code>scagi_agent_cli_2m_q3.bin</code></td>
@@ -546,8 +546,8 @@ Click a preset above to run live offline multi-step Agentic CLI inference right 
     </footer>
   </div>
 
-  <script src="engine.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="engine.js?v=51"></script>
+  <script src="app.js?v=51"></script>
   <script src="v4_agent_emu.js?v=5"></script>
 </body>
 </html>

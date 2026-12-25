@@ -258,9 +258,9 @@
       "format": "SGM1",
       "params": 1348864,
       "flash_bytes": 813590,
-      "sha256": "e926bc0cf0297bf52165ce796add57dc6e300198a77d0f8beb387cdadf2560df",
-      "unseen_closed_loop_pass": "54/56 (96.4%)",
-      "tool_validity": "133/137 (97.1%)",
+      "sha256": "6f1ed0a06447bd4fe101d0030e3b6c5e5e674ffd5a4e8024282c62d9883dbb6d",
+      "unseen_closed_loop_pass": "66/70 (94.3%)",
+      "tool_validity": "135/141 (95.7%)",
       "peak_context_tokens": 265
     }
   },
