@@ -1,0 +1,8 @@
+{
+  "logits": 46592,
+  "max_abs": 5.000000058430487e-8,
+  "mean_abs": 1.0602709836610621e-8,
+  "argmax_equal": 91,
+  "positions": 91,
+  "example": " Tim loved to play outside. He loved to play in the sun. One day, he found a white room. Tim wanted to climb it, but he couldn't find it.\nWhile"
+}

@@ -40,3 +40,6 @@ The native 512-token SentencePiece vocabulary **cannot** be replaced by OpenAI t
 
 ## Rattle scope
 Actual prior Rattle-generated sm75 AdamW PTX and scoped Rattle guard sources staged in `rattle/`; GPU fine-tuning wrapper uses that exact kernel for bounded 16,800-lane chunks and phase-local steps 1..160; actual new GPU run pending exclusive device access. PyTorch graph/autograd remains separate. The ESP32 inference uses portable C; the candidate signed integer dot Rattle source is not yet checked or deployed as native ESP32 code.
+
+## Browser inference (local only)
+`browser/engine.mjs` and `browser/weights.mjs` are a self-contained ES-module implementation of the same quantized Transformer. No prompts leave the browser. Import `generate` from `engine.mjs`; `generate(prompt,{maxNew:64,temperature:0.8,seed:20261225,context:96})` returns `{text,tokens,elapsedMs,context,used}`. `Stories260K` and `encode` are also exported for stepwise UI. Browser tokenizer and all 46,592 logits across 91 prompt positions matched the host C implementation within 5e-8 (printed C decimal representation), 91/91 argmax. Test with `node stories260k/browser/test.mjs ./stories`. This Node test is not a physical ESP32 benchmark.
