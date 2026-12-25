@@ -34,3 +34,5 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tools/train.py
 python3 tests/test_host.py
 ```
 The script contains all self-authored training text, freezes a separate held-out split, trains a real recurrent neural network and emits reproducible int8 weights, fixtures and measured metrics. See `tests/training.json`. Code, model weights and synthetic corpus are MIT-licensed.
+
+Additional host checks: run `python3 tests/test_integer.py` for 132 independent standard-library integer parity prompts (including out-of-vocabulary characters) and host syntax checking of the actual firmware entry against minimal FreeRTOS API declarations. This syntax check is not an ESP-IDF or hardware qualification. The included training run was repeated on the same NumPy 2.2.6 environment and emitted byte-identical weight, fixture and metric files.

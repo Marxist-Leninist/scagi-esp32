@@ -2,6 +2,7 @@
 #include "weights.h"
 #include <string.h>
 _Static_assert(SCAGI_H == SCAGI_STATE, "state shape");
+_Static_assert(SCAGI_V == SCAGI_VOCAB, "vocabulary shape");
 void scagi_reset(scagi_model *m) { memset(m,0,sizeof *m); }
 size_t scagi_vocab_size(void) {return SCAGI_V;}
 static int tok(char c) { for(int i=0;i<SCAGI_V;i++) if(scagi_vocab[i]==c)return i;return 0; }
