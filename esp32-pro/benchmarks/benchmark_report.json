@@ -1,0 +1,150 @@
+{
+  "created_utc": "2026-12-25T11:37:21Z",
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "dataset": {
+    "name": "roneneldan/TinyStories (TinyStoriesV2-GPT4)",
+    "license": "cdla-sharing-1.0",
+    "train_story_docs": 61392,
+    "train_dialogue_docs": 700,
+    "val_docs_pure_tinystories": 500,
+    "test_docs_pure_tinystories": 500,
+    "val_sha256": "aaa45a775fa0405cfb59e17bbe86d96e257ae515afab88f20680d0872adcf6b6",
+    "test_sha256": "3ef179d4a5d395db875662a46cae9e476b7b0779d6ef6aae26765feb0f9bc0d8"
+  },
+  "tokenizer": {
+    "name": "OpenAI GPT-2 r50k_base exact closed BPE prefix",
+    "vocab_size": 4096,
+    "byte_tokens": 256,
+    "openai_merges": 3840,
+    "eos_id": 188,
+    "lossless_utf8": true,
+    "test_bytes_per_token": 3.2743,
+    "flash_bytes": 46349,
+    "sha256": "22b703cfb72b395681d78101b7d16e66b1f01a441971fa3311914edd63fc24e1"
+  },
+  "models": {
+    "scagi_ts2m_q4": {
+      "name": "ScAGI-TinyStories-2.1M-OpenAI (Q4_0)",
+      "base": "roneneldan/TinyStories-3M (pruned to OpenAI r50k_base V=4096 + RTX 2060 fine-tuned + QAT)",
+      "arch": "GPT-Neo 8L D=128 H=16 FF=512, ctx=128",
+      "params": 2124032,
+      "flash_bytes": 1233430,
+      "sram_kv_int4_ctx128_bytes": 131072,
+      "train_steps": 2600,
+      "train_tokens": 10649600,
+      "train_wall_sec": 142.2,
+      "zero_shot_pruned_test_bpb": 2.0325,
+      "fp32_test_bpb": 0.8295,
+      "q4_0_val": {
+        "tok_nll": 1.9033,
+        "tok_ppl": 6.708,
+        "bpb": 0.8394,
+        "top1_acc_pct": 55.71,
+        "eval_tokens": 16384,
+        "eval_bytes": 53592
+      },
+      "q4_0_test": {
+        "tok_nll": 1.8685,
+        "tok_ppl": 6.479,
+        "bpb": 0.8278,
+        "top1_acc_pct": 56.37,
+        "eval_tokens": 16384,
+        "eval_bytes": 53352
+      },
+      "sha256": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c"
+    },
+    "scagi_dyadic_q4": {
+      "name": "ScAGI-Dyadic-O1-874K-OpenAI (Q4_0)",
+      "base": "ScAGI Dual-Timescale Gated-Dyadic Recurrent (O(1) SRAM, distilled from M1 on RTX 2060)",
+      "arch": "4L Gated-Dyadic D=128 d_emb=64 FF=256, O(1) 4 KB state",
+      "params": 873600,
+      "flash_bytes": 498964,
+      "sram_state_bytes": 4096,
+      "sram_total_est_bytes": 22528,
+      "train_steps": 2800,
+      "train_tokens": 11468800,
+      "train_wall_sec": 312.43,
+      "fp32_val": {
+        "tok_nll": 2.239,
+        "tok_ppl": 9.384,
+        "bpb": 0.9875,
+        "top1_acc_pct": 49.57,
+        "eval_tokens": 16384,
+        "eval_bytes": 53592
+      },
+      "fp32_test": {
+        "tok_nll": 2.2224,
+        "tok_ppl": 9.23,
+        "bpb": 0.9846,
+        "top1_acc_pct": 49.77,
+        "eval_tokens": 16384,
+        "eval_bytes": 53352
+      },
+      "q4_0_val": {
+        "tok_nll": 2.2289,
+        "tok_ppl": 9.29,
+        "bpb": 0.9831,
+        "top1_acc_pct": 50.23,
+        "eval_tokens": 16384,
+        "eval_bytes": 53592
+      },
+      "q4_0_test": {
+        "tok_nll": 2.2142,
+        "tok_ppl": 9.154,
+        "bpb": 0.981,
+        "top1_acc_pct": 49.87,
+        "eval_tokens": 16384,
+        "eval_bytes": 53352
+      },
+      "sha256": "fd2a20d8f4a348687e01db90961f42873f03706a05734607b0ac7d82b9d6cbf8"
+    },
+    "scagi_counts_r50k": {
+      "name": "ScAGI-Counts-Dialogue-OpenAI (Variable-Order Flash Table)",
+      "base": "Pure AGI Counts (orders 1-3 + unigram, FNV-1a open-addressing Flash table)",
+      "arch": "32,768-slot x 20B FNV-1a-64 flat hash table (orders 1..10), top-4 next tokens, 0 matmuls",
+      "entries": 24000,
+      "flash_bytes": 671760,
+      "sram_total_est_bytes": 2048,
+      "build_wall_sec": 19.76,
+      "val": {
+        "tok_nll": 4.0948,
+        "tok_ppl": 60.027,
+        "bpb": 1.8174,
+        "top1_acc_pct": 37.04,
+        "eval_tokens": 4096,
+        "eval_bytes": 13314
+      },
+      "test": {
+        "tok_nll": 3.9901,
+        "tok_ppl": 54.058,
+        "bpb": 1.75,
+        "top1_acc_pct": 37.67,
+        "eval_tokens": 4096,
+        "eval_bytes": 13473
+      },
+      "sha256": "bcfc1d3816ca6897082e484ba9e6ce69f307fdeb4ce93e0218fe8081a05f4d33"
+    }
+  },
+  "samples": {
+    "Once upon a time, there was a little girl named Lily.": {
+      "ts2m_q4": "Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she found a big, red ball. She wanted to play with it.\nLily went to her friend, Tom. \"Tom, can",
+      "dyadic_q4": "Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she found a big, red ball. She thought it was a funny ball.\nLily went to her friend, Tom, to help him",
+      "counts": "Once upon a time, there was a little girl named Lily. She loved to play with his toys. One day, Tim saw a big, red ball. He wanted to play with it.\nTim's mom saw him"
+    },
+    "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says:": {
+      "ts2m_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there,",
+      "dyadic_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there,",
+      "counts": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! It smells so sweet and keeps our hands cozy in the cold.\nSnowy says: That sounds"
+    },
+    "User: What are you?\nScAGI:": {
+      "ts2m_q4": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.",
+      "dyadic_q4": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.",
+      "counts": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-ver"
+    },
+    "User: Merry Christmas!\nScAGI:": {
+      "ts2m_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
+      "dyadic_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
+      "counts": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.\nUser: What are"
+    }
+  }
+}

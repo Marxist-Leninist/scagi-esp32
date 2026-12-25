@@ -1,0 +1,49 @@
+-- ScAGI ESP32-Pro Formal Mathematical Bounds (Rattle AnTT)
+-- Proves:
+--  1. Transformer O(L) KV-cache is NOT O(1), whereas ScAGI-Dyadic recurrent state is O(1).
+--  2. Bounded-probe AGI Counts lookup work is O(1) independent of context length.
+--  3. Q4_0 group-32 packed storage (18 B/group) is strictly smaller than FP32 (128 B/group).
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Nat use mul-le-mul_left
+from std.Path use refl, ◌≡◌
+
+abbrev pub BigO : (ℕ → ℕ) → (ℕ → ℕ) → Type 0
+BigO f g = (c : ℕ) × (n0 : ℕ) × (0 < c) × ((n : ℕ) → n0 ≤ n → f n ≤ c * g n)
+
+abbrev pub TransformerKvBytes : ℕ → ℕ → ℕ
+TransformerKvBytes ctx kv_per_tok = ctx * kv_per_tok
+
+abbrev pub DyadicStateBytes : ℕ → ℕ → ℕ
+DyadicStateBytes _ state_bytes = state_bytes
+
+-- Theorem 1: Transformer KV cache grows unboundedly and is NOT O(1) in context length.
+pub transformer-kv-not-o1 :
+    (kv state_b : ℕ) → 1 ≤ kv → 1 ≤ state_b →
+    BigO (λ ctx. TransformerKvBytes ctx kv) (λ ctx. DyadicStateBytes ctx state_b) → ⊥
+transformer-kv-not-o1 kv state_b hkv hst (c, n0, _, bound) =
+    let ctx = n0 + c * state_b + 1 in
+    let hge : n0 ≤ ctx = omega in
+    let hbound : ctx * kv ≤ c * state_b = bound ctx hge in
+    let hmul : ctx * 1 ≤ ctx * kv = mul-le-mul_left ctx hkv in
+    omega (hst, hbound, hmul)
+
+-- Theorem 2: ScAGI-Dyadic constant state IS O(1) in context length.
+pub dyadic-state-is-o1 :
+    (state_b : ℕ) → 1 ≤ state_b →
+    BigO (λ ctx. DyadicStateBytes ctx state_b) (λ _. 1)
+dyadic-state-is-o1 state_b hst =
+    (state_b, 0, omega hst, λ _ _. omega)
+
+-- Theorem 3: Bounded-probe AGI Counts Flash lookup (<= max_probes * orders) IS O(1) in sequence length.
+pub counts-lookup-is-o1 :
+    (max_probes : ℕ) → 1 ≤ max_probes →
+    BigO (λ _. max_probes * 3) (λ _. 1)
+counts-lookup-is-o1 max_probes hp =
+    (max_probes * 3, 0, omega hp, λ _ _. omega)
+
+-- Theorem 4: Q4_0 group-32 storage (18 bytes per 32 params) is strictly smaller than FP32 (128 bytes).
+pub q4-strictly-smaller-than-fp32 :
+    (groups : ℕ) → 1 ≤ groups →
+    groups * 18 < groups * 128
+q4-strictly-smaller-than-fp32 groups hg = omega hg

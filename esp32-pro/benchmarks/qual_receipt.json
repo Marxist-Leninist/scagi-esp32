@@ -1,0 +1,58 @@
+{
+  "created_utc": "2026-12-25T11:42:25Z",
+  "host": "geth (x86_64 Linux, single-thread CPU benchmark; NOT physical ESP32 hardware timings)",
+  "tiktoken_r50k_base_exact_tokens": "4096/4096",
+  "rattle_proofs": {
+    "Esp32Bounds_antt_sha256": "860959028dfb30a4ce139fb92865f1a203d89bdafa733f454cac47e7b60a6cf6",
+    "esp32_contracts_rt_sha256": "fc03d14b47b3a093f351eba4513726b4609a97c7d7dbde4d04d961f1b9306eff",
+    "theorem_rc": 0,
+    "typing_rc": 0,
+    "mutants_rejected": "4/4 (mutant_flash_overflow, mutant_q4_overflow, mutant_sram_breach, mutant_vocab_oob)"
+  },
+  "artifacts_sha256": {
+    "tok_r50k_4096.bin": "22b703cfb72b395681d78101b7d16e66b1f01a441971fa3311914edd63fc24e1",
+    "scagi_ts2m_q4.bin": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
+    "scagi_dyadic_q4.bin": "fd2a20d8f4a348687e01db90961f42873f03706a05734607b0ac7d82b9d6cbf8",
+    "scagi_counts_r50k.bin": "bcfc1d3816ca6897082e484ba9e6ce69f307fdeb4ce93e0218fe8081a05f4d33",
+    "libscagi_esp32_rattle.so": "fddc7d86514aadc09cbb7a5f2aa7e22d7f081320de4ee66ecaeea6523bde69c7",
+    "libscagi_esp32_c.so": "cfd8c5903139a8a23aebe64466d21ccb03f04bb8489fa12240f1dd83428344f3",
+    "engine.js": "1ae845ed682edf2ee9a20244b3011fc8390a0d34667d93f01c3472c7bcad5061"
+  },
+  "four_way_parity": {
+    "c11_portable": {
+      "tokenizer_exact": "4/4",
+      "m1_argmax": "4/4",
+      "m1_max_abs": 9.54e-06,
+      "m1_x86_tok_per_sec": 268.5,
+      "m2_argmax": "4/4",
+      "m2_max_abs": 5.72e-06,
+      "m2_x86_tok_per_sec": 874.4,
+      "m3_argmax": "4/4",
+      "m3_max_abs": 7.56e-06,
+      "m3_x86_tok_per_sec": 73677.9
+    },
+    "rattle_native_o3_no_fallback": {
+      "m1_argmax": "4/4",
+      "m1_max_abs": 7.63e-06,
+      "m1_x86_tok_per_sec": 190.3,
+      "m2_argmax": "4/4",
+      "m2_max_abs": 7.63e-06,
+      "m2_x86_tok_per_sec": 747.0,
+      "m3_argmax": "4/4",
+      "m3_max_abs": 7.56e-06,
+      "m3_x86_tok_per_sec": 48796.2
+    },
+    "browser_js_engine": {
+      "tokenizer_exact": "4/4",
+      "m1_argmax": "4/4",
+      "m1_max_abs": 6.85e-06,
+      "m1_js_tok_per_sec": 129.4,
+      "m2_argmax": "4/4",
+      "m2_max_abs": 6.79e-06,
+      "m2_js_tok_per_sec": 331.7,
+      "m3_argmax": "4/4",
+      "m3_max_abs": 4.8e-07,
+      "m3_js_tok_per_sec": 15247.7
+    }
+  }
+}
