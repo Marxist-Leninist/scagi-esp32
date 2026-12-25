@@ -1,0 +1,840 @@
+// SPDX-License-Identifier: MIT
+// Pure Rattle ESP32-2432S028R ("CYD") Hardware Emulator (compiled with -O3 --no-fallback).
+//
+// Models stock ESP32-WROOM-32 (zero PSRAM) physical hardware directly while executing
+// bit-exact inference directly from the virtual 4 MiB SPI Flash binary image:
+//   - Physical 4 MiB (4,194,304 B) SPI Flash boundary enforcement (traps on OOB)
+//   - Real 32 KiB 2-way set-associative SPI Flash XIP cache (512 sets x 2 ways x 32 B lines, LRU)
+//   - Real 80 MHz QIO SPI Flash miss penalty (160 Xtensa LX6 cycles @ 240 MHz per 32 B miss)
+//   - Real ESP-IDF 320 KiB DRAM pool enforcement (Wi-Fi+TFT ON vs Serial-CLI Wi-Fi OFF + 16 KiB frag guard)
+//   - Exact Xtensa LX6 240 MHz FPU MAC, Q3_0/Q4_0 unpack, transcendental, and SRAM cycle counters
+//   - Dual-core FreeRTOS SMP model respecting shared physical SPI Flash bus (Amdahl's Law)
+//   - Native Rattle Agentic CLI Safety Gate enforcing allowlist, length, no '..', no shell metachars
+#![targets("x86_64-linux")]
+
+#[repr(C)]
+pub struct Esp32HwState {
+    pub flash_cap_bytes: u64,
+    pub part_base_addr: u64,
+    pub part_size_bytes: u64,
+    pub dram_cap_bytes: u64,
+    pub rtos_wifi_tft_bytes: u64,
+    pub heap_frag_reserve: u64,
+    pub dram_alloc_bytes: u64,
+    pub dram_peak_bytes: u64,
+    pub dram_oom_traps: u64,
+    pub flash_oob_traps: u64,
+    pub xip_cache_hits: u64,
+    pub xip_cache_misses: u64,
+    pub flash_bytes_requested: u64,
+    pub flash_bytes_spi_fetched: u64,
+    pub fpu_macs: u64,
+    pub q_unpack_ops: u64,
+    pub transcendental_ops: u64,
+    pub sram_rw_bytes: u64,
+    pub tokens_executed: u64,
+    pub cli_gate_admitted: u64,
+    pub cli_gate_blocked: u64,
+}
+
+#[inline(always)]
+fn f16_to_f32_pure(h: u16) -> f32 {
+    let sign = ((h as u32) & 0x8000u32) << 16;
+    let exp = ((h as u32) >> 10) & 0x1fu32;
+    let mant = (h as u32) & 0x03ffu32;
+    if exp == 0u32 {
+        if mant == 0u32 { return f32::from_bits(sign); }
+        let mut m = mant;
+        let mut e: i32 = -14;
+        while (m & 0x0400u32) == 0u32 {
+            m = m << 1;
+            e -= 1;
+        }
+        m = m & 0x03ffu32;
+        return f32::from_bits(sign | (((e + 127) as u32) << 23) | (m << 13));
+    }
+    if exp == 31u32 {
+        return f32::from_bits(sign | 0x7f800000u32 | (mant << 13));
+    }
+    f32::from_bits(sign | ((exp + 112u32) << 23) | (mant << 13))
+}
+
+#[inline(always)]
+fn fast_expf(x_in: f32) -> f32 {
+    let x = if x_in < -88.0_f32 { -88.0_f32 } else if x_in > 88.0_f32 { 88.0_f32 } else { x_in };
+    let kf = x * 1.4426950408889634_f32;
+    let k = if kf >= 0.0_f32 { (kf + 0.5_f32) as i32 } else { (kf - 0.5_f32) as i32 };
+    let kd = k as f32;
+    let r = (x - kd * 0.693359375_f32) + kd * 2.12194440e-4_f32;
+    let p = 1.0_f32 + r * (1.0_f32 + r * (0.5_f32 + r * (0.16666667_f32
+        + r * (0.041666668_f32 + r * (0.008333334_f32 + r * 0.0013888889_f32)))));
+    let pow2 = f32::from_bits(((k + 127) as u32) << 23);
+    p * pow2
+}
+
+#[inline(always)]
+fn fast_sqrtf(x: f32) -> f32 {
+    if x <= 0.0_f32 { return 0.0_f32; }
+    let mut y = f32::from_bits(0x1fbd1df5u32 + (x.to_bits() >> 1));
+    y = 0.5_f32 * (y + x / y);
+    y = 0.5_f32 * (y + x / y);
+    y = 0.5_f32 * (y + x / y);
+    y
+}
+
+#[inline(always)]
+fn fast_tanhf(x: f32) -> f32 {
+    if x > 10.0_f32 { return 1.0_f32; }
+    if x < -10.0_f32 { return -1.0_f32; }
+    let e2 = fast_expf(2.0_f32 * x);
+    (e2 - 1.0_f32) / (e2 + 1.0_f32)
+}
+
+#[inline(always)]
+fn gelu_new(x: f32) -> f32 {
+    let inner = 0.7978845608_f32 * (x + 0.044715_f32 * x * x * x);
+    0.5_f32 * x * (1.0_f32 + fast_tanhf(inner))
+}
+
+#[inline(always)]
+fn sigmoidf(x: f32) -> f32 {
+    if x >= 0.0_f32 {
+        let e = fast_expf(-x);
+        1.0_f32 / (1.0_f32 + e)
+    } else {
+        let e = fast_expf(x);
+        e / (1.0_f32 + e)
+    }
+}
+
+#[inline(always)]
+fn siluf(x: f32) -> f32 {
+    x * sigmoidf(x)
+}
+
+// Reset ESP32 hardware state & flush 32 KiB 2-way XIP Flash cache (512 sets x 2 ways).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_init(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    part_base_addr: u64,
+    part_size_bytes: u64,
+    wifi_tft_on: u64,
+) -> u64 {
+    unsafe {
+        let s = &mut *st;
+        s.flash_cap_bytes = 4194304u64;
+        s.part_base_addr = part_base_addr;
+        s.part_size_bytes = part_size_bytes;
+        s.dram_cap_bytes = 327680u64; // 320 KiB usable ESP32-WROOM-32 DRAM
+        s.rtos_wifi_tft_bytes = if wifi_tft_on != 0 { 176128u64 } else { 98304u64 };
+        s.heap_frag_reserve = 16384u64;
+        s.dram_alloc_bytes = 0u64;
+        s.dram_peak_bytes = 0u64;
+        s.dram_oom_traps = 0u64;
+        s.flash_oob_traps = 0u64;
+        s.xip_cache_hits = 0u64;
+        s.xip_cache_misses = 0u64;
+        s.flash_bytes_requested = 0u64;
+        s.flash_bytes_spi_fetched = 0u64;
+        s.fpu_macs = 0u64;
+        s.q_unpack_ops = 0u64;
+        s.transcendental_ops = 0u64;
+        s.sram_rw_bytes = 0u64;
+        s.tokens_executed = 0u64;
+        s.cli_gate_admitted = 0u64;
+        s.cli_gate_blocked = 0u64;
+        for i in 0..1024usize { *cache_tags.add(i) = 0u32; }
+        for i in 0..512usize { *cache_lru.add(i) = 0u8; }
+        if part_base_addr + part_size_bytes > s.flash_cap_bytes {
+            s.flash_oob_traps += 1;
+            return 0u64;
+        }
+    }
+    1u64
+}
+
+// Reset per-token performance counters (preserving DRAM watermark & warm XIP cache if desired).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_reset_counters(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flush_cache: u64,
+) -> u64 {
+    unsafe {
+        let s = &mut *st;
+        s.xip_cache_hits = 0u64;
+        s.xip_cache_misses = 0u64;
+        s.flash_bytes_requested = 0u64;
+        s.flash_bytes_spi_fetched = 0u64;
+        s.fpu_macs = 0u64;
+        s.q_unpack_ops = 0u64;
+        s.transcendental_ops = 0u64;
+        s.sram_rw_bytes = 0u64;
+        s.tokens_executed = 0u64;
+        if flush_cache != 0 {
+            for i in 0..1024usize { *cache_tags.add(i) = 0u32; }
+            for i in 0..512usize { *cache_lru.add(i) = 0u8; }
+        }
+    }
+    1u64
+}
+
+// Hardware-aware DRAM allocation check (enforces 320 KiB DRAM cap minus RTOS/Wi-Fi/TFT & 16 KiB frag reserve).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_dram_alloc(st: *mut Esp32HwState, nbytes: u64) -> u64 {
+    unsafe {
+        let s = &mut *st;
+        let next = s.dram_alloc_bytes + nbytes;
+        if next + s.rtos_wifi_tft_bytes + s.heap_frag_reserve > s.dram_cap_bytes {
+            s.dram_oom_traps += 1;
+            return 0u64;
+        }
+        s.dram_alloc_bytes = next;
+        if next > s.dram_peak_bytes { s.dram_peak_bytes = next; }
+    }
+    1u64
+}
+
+// Simulate touching [rel_off, rel_off + nbytes) in SPI Flash through the 32 KiB 2-way 32B-line XIP cache.
+#[inline(always)]
+unsafe fn xip_touch(
+    s: &mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    rel_off: u64,
+    nbytes: u64,
+) -> bool {
+    if nbytes == 0u64 { return true; }
+    if rel_off > s.part_size_bytes || nbytes > s.part_size_bytes - rel_off {
+        s.flash_oob_traps += 1;
+        return false;
+    }
+    let phys_start = s.part_base_addr + rel_off;
+    let phys_end = phys_start + nbytes;
+    if phys_end > s.flash_cap_bytes {
+        s.flash_oob_traps += 1;
+        return false;
+    }
+    s.flash_bytes_requested += nbytes;
+    let first_line = phys_start >> 5;
+    let last_line = (phys_end - 1u64) >> 5;
+    let mut line = first_line;
+    unsafe {
+        while line <= last_line {
+            let set_idx = (line & 511u64) as usize;
+            let tag = ((line >> 9) as u32) | 0x80000000u32;
+            let w0_idx = set_idx << 1;
+            let w1_idx = w0_idx + 1usize;
+            if *cache_tags.add(w0_idx) == tag {
+                s.xip_cache_hits += 1;
+                *cache_lru.add(set_idx) = 1u8; // way 1 is now LRU
+            } else if *cache_tags.add(w1_idx) == tag {
+                s.xip_cache_hits += 1;
+                *cache_lru.add(set_idx) = 0u8; // way 0 is now LRU
+            } else {
+                s.xip_cache_misses += 1;
+                s.flash_bytes_spi_fetched += 32u64;
+                let victim = *cache_lru.add(set_idx);
+                if victim == 0u8 {
+                    *cache_tags.add(w0_idx) = tag;
+                    *cache_lru.add(set_idx) = 1u8;
+                } else {
+                    *cache_tags.add(w1_idx) = tag;
+                    *cache_lru.add(set_idx) = 0u8;
+                }
+            }
+            line += 1;
+        }
+    }
+    true
+}
+
+#[inline(always)]
+unsafe fn read_u16_le(base: *const u8, off: usize) -> u16 {
+    unsafe {
+        (*base.add(off) as u16) | ((*base.add(off + 1) as u16) << 8)
+    }
+}
+
+// Emulated Q4_0 group-32 matvec directly from virtual 4 MiB SPI Flash image through 32 KiB XIP cache.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_q4_matvec(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flash_img: *const u8,
+    out: *mut f32,
+    x: *const f32,
+    sc_off: u64,
+    pk_off: u64,
+    bias_off: u64,
+    rows: u64,
+    cols: u64,
+    has_bias: u64,
+) -> u64 {
+    if rows == 0 || cols == 0 || (cols & 31u64) != 0 { return 0; }
+    let ru = rows as usize;
+    let cu = cols as usize;
+    let g_per_row = cu >> 5;
+    let total_groups = rows * (g_per_row as u64);
+    unsafe {
+        let s = &mut *st;
+        if !xip_touch(s, cache_tags, cache_lru, sc_off, total_groups * 2u64) { return 0; }
+        if !xip_touch(s, cache_tags, cache_lru, pk_off, total_groups * 16u64) { return 0; }
+        if has_bias != 0 {
+            if !xip_touch(s, cache_tags, cache_lru, bias_off, rows * 2u64) { return 0; }
+        }
+        let sc_base = sc_off as usize;
+        let pk_base = pk_off as usize;
+        let bi_base = bias_off as usize;
+        for r in 0..ru {
+            let mut acc = if has_bias != 0 {
+                f16_to_f32_pure(read_u16_le(flash_img, bi_base + r * 2))
+            } else { 0.0_f32 };
+            let g_base = r * g_per_row;
+            for g in 0..g_per_row {
+                let gi = g_base + g;
+                let sc = f16_to_f32_pure(read_u16_le(flash_img, sc_base + gi * 2));
+                let p = flash_img.add(pk_base + gi * 16);
+                let xp = x.add(g * 32);
+                let mut gsum = 0.0_f32;
+                for j in 0..16usize {
+                    let b = *p.add(j);
+                    let q0 = ((b & 0x0fu8) as i32 - 8) as f32;
+                    let q1 = (((b >> 4) & 0x0fu8) as i32 - 8) as f32;
+                    gsum += q0 * (*xp.add(j * 2)) + q1 * (*xp.add(j * 2 + 1));
+                }
+                acc += sc * gsum;
+            }
+            *out.add(r) = acc;
+        }
+        s.fpu_macs += rows * cols;
+        s.q_unpack_ops += rows * cols;
+        s.sram_rw_bytes += (rows * cols * 4u64) + rows * 4u64;
+    }
+    1
+}
+
+// Emulated Q4_0 embedding row lookup through 32 KiB XIP cache.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_q4_embed_row(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flash_img: *const u8,
+    out: *mut f32,
+    sc_off: u64,
+    pk_off: u64,
+    row: u64,
+    cols: u64,
+) -> u64 {
+    if cols == 0 || (cols & 31u64) != 0 { return 0; }
+    let cu = cols as usize;
+    let g_per_row = cu >> 5;
+    let g_base = (row as usize) * g_per_row;
+    let row_sc_off = sc_off + (g_base as u64) * 2u64;
+    let row_pk_off = pk_off + (g_base as u64) * 16u64;
+    unsafe {
+        let s = &mut *st;
+        if !xip_touch(s, cache_tags, cache_lru, row_sc_off, (g_per_row as u64) * 2u64) { return 0; }
+        if !xip_touch(s, cache_tags, cache_lru, row_pk_off, (g_per_row as u64) * 16u64) { return 0; }
+        for g in 0..g_per_row {
+            let gi = g_base + g;
+            let sc = f16_to_f32_pure(read_u16_le(flash_img, (sc_off as usize) + gi * 2));
+            let p = flash_img.add((pk_off as usize) + gi * 16);
+            let op = out.add(g * 32);
+            for j in 0..16usize {
+                let b = *p.add(j);
+                let q0 = ((b & 0x0fu8) as i32 - 8) as f32;
+                let q1 = (((b >> 4) & 0x0fu8) as i32 - 8) as f32;
+                *op.add(j * 2) = q0 * sc;
+                *op.add(j * 2 + 1) = q1 * sc;
+            }
+        }
+        s.q_unpack_ops += cols;
+        s.sram_rw_bytes += cols * 4u64;
+    }
+    1
+}
+
+// Emulated Q3_0 group-64 matvec directly from virtual 4 MiB SPI Flash image through 32 KiB XIP cache.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_q3_matvec(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flash_img: *const u8,
+    out: *mut f32,
+    x: *const f32,
+    sc_off: u64,
+    pk_off: u64,
+    bias_off: u64,
+    rows: u64,
+    cols: u64,
+    has_bias: u64,
+) -> u64 {
+    if rows == 0 || cols == 0 || (cols & 63u64) != 0 { return 0; }
+    let ru = rows as usize;
+    let cu = cols as usize;
+    let g_per_row = cu >> 6;
+    let total_groups = rows * (g_per_row as u64);
+    unsafe {
+        let s = &mut *st;
+        if !xip_touch(s, cache_tags, cache_lru, sc_off, total_groups * 2u64) { return 0; }
+        if !xip_touch(s, cache_tags, cache_lru, pk_off, total_groups * 24u64) { return 0; }
+        if has_bias != 0 {
+            if !xip_touch(s, cache_tags, cache_lru, bias_off, rows * 2u64) { return 0; }
+        }
+        let sc_base = sc_off as usize;
+        let pk_base = pk_off as usize;
+        let bi_base = bias_off as usize;
+        for r in 0..ru {
+            let mut acc = if has_bias != 0 {
+                f16_to_f32_pure(read_u16_le(flash_img, bi_base + r * 2))
+            } else { 0.0_f32 };
+            let g_base = r * g_per_row;
+            for g in 0..g_per_row {
+                let gi = g_base + g;
+                let sc = f16_to_f32_pure(read_u16_le(flash_img, sc_base + gi * 2));
+                let p_base = flash_img.add(pk_base + gi * 24);
+                let x_base = x.add(g << 6);
+                let mut dot = 0.0_f32;
+                for c in 0..8usize {
+                    let b0 = *p_base.add(c * 3) as u32;
+                    let b1 = *p_base.add(c * 3 + 1) as u32;
+                    let b2 = *p_base.add(c * 3 + 2) as u32;
+                    let bits = b0 | (b1 << 8) | (b2 << 16);
+                    let xw = x_base.add(c << 3);
+                    dot += (((bits & 7u32) as i32) - 4) as f32 * (*xw)
+                         + ((((bits >> 3) & 7u32) as i32) - 4) as f32 * (*xw.add(1))
+                         + ((((bits >> 6) & 7u32) as i32) - 4) as f32 * (*xw.add(2))
+                         + ((((bits >> 9) & 7u32) as i32) - 4) as f32 * (*xw.add(3))
+                         + ((((bits >> 12) & 7u32) as i32) - 4) as f32 * (*xw.add(4))
+                         + ((((bits >> 15) & 7u32) as i32) - 4) as f32 * (*xw.add(5))
+                         + ((((bits >> 18) & 7u32) as i32) - 4) as f32 * (*xw.add(6))
+                         + ((((bits >> 21) & 7u32) as i32) - 4) as f32 * (*xw.add(7));
+                }
+                acc += dot * sc;
+            }
+            *out.add(r) = acc;
+        }
+        s.fpu_macs += rows * cols;
+        s.q_unpack_ops += rows * cols;
+        s.sram_rw_bytes += (rows * cols * 4u64) + rows * 4u64;
+    }
+    1
+}
+
+// Emulated Q3_0 group-64 embedding row lookup through 32 KiB XIP cache.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_q3_embed_row(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flash_img: *const u8,
+    out: *mut f32,
+    sc_off: u64,
+    pk_off: u64,
+    row: u64,
+    cols: u64,
+) -> u64 {
+    if cols == 0 || (cols & 63u64) != 0 { return 0; }
+    let cu = cols as usize;
+    let g_per_row = cu >> 6;
+    let g_base = (row as usize) * g_per_row;
+    let row_sc_off = sc_off + (g_base as u64) * 2u64;
+    let row_pk_off = pk_off + (g_base as u64) * 24u64;
+    unsafe {
+        let s = &mut *st;
+        if !xip_touch(s, cache_tags, cache_lru, row_sc_off, (g_per_row as u64) * 2u64) { return 0; }
+        if !xip_touch(s, cache_tags, cache_lru, row_pk_off, (g_per_row as u64) * 24u64) { return 0; }
+        for g in 0..g_per_row {
+            let gi = g_base + g;
+            let sc = f16_to_f32_pure(read_u16_le(flash_img, (sc_off as usize) + gi * 2));
+            let p_base = flash_img.add((pk_off as usize) + gi * 24);
+            let o_base = g << 6;
+            for c in 0..8usize {
+                let b0 = *p_base.add(c * 3) as u32;
+                let b1 = *p_base.add(c * 3 + 1) as u32;
+                let b2 = *p_base.add(c * 3 + 2) as u32;
+                let bits = b0 | (b1 << 8) | (b2 << 16);
+                let w_off = o_base + (c << 3);
+                *out.add(w_off)     = (((bits & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 1) = ((((bits >> 3) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 2) = ((((bits >> 6) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 3) = ((((bits >> 9) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 4) = ((((bits >> 12) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 5) = ((((bits >> 15) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 6) = ((((bits >> 18) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(w_off + 7) = ((((bits >> 21) & 7u32) as i32) - 4) as f32 * sc;
+            }
+        }
+        s.q_unpack_ops += cols;
+        s.sram_rw_bytes += cols * 4u64;
+    }
+    1
+}
+
+// Emulated f16 vector add-from-Flash (e.g. WPE positional embedding).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_f16_add_flash(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flash_img: *const u8,
+    x_inout: *mut f32,
+    f16_off: u64,
+    n: u64,
+) -> u64 {
+    unsafe {
+        let s = &mut *st;
+        if !xip_touch(s, cache_tags, cache_lru, f16_off, n * 2u64) { return 0; }
+        let nu = n as usize;
+        let base = f16_off as usize;
+        for i in 0..nu {
+            *x_inout.add(i) += f16_to_f32_pure(read_u16_le(flash_img, base + i * 2));
+        }
+        s.fpu_macs += n;
+        s.sram_rw_bytes += n * 8u64;
+    }
+    1
+}
+
+// Emulated LayerNorm reading gamma/beta from virtual Flash via XIP cache.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_layernorm(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flash_img: *const u8,
+    out: *mut f32,
+    x: *const f32,
+    gamma_off: u64,
+    beta_off: u64,
+    d: u64,
+) -> u64 {
+    if d == 0 { return 0; }
+    let du = d as usize;
+    let inv_d = 1.0_f32 / (du as f32);
+    unsafe {
+        let s = &mut *st;
+        if !xip_touch(s, cache_tags, cache_lru, gamma_off, d * 2u64) { return 0; }
+        if !xip_touch(s, cache_tags, cache_lru, beta_off, d * 2u64) { return 0; }
+        let mut mean = 0.0_f32;
+        for i in 0..du { mean += *x.add(i); }
+        mean *= inv_d;
+        let mut var = 0.0_f32;
+        for i in 0..du {
+            let diff = *x.add(i) - mean;
+            var += diff * diff;
+        }
+        let inv_std = 1.0_f32 / fast_sqrtf(var * inv_d + 1e-5_f32);
+        let gb = gamma_off as usize;
+        let bb = beta_off as usize;
+        for i in 0..du {
+            let g = f16_to_f32_pure(read_u16_le(flash_img, gb + i * 2));
+            let b = f16_to_f32_pure(read_u16_le(flash_img, bb + i * 2));
+            *out.add(i) = ((*x.add(i) - mean) * inv_std) * g + b;
+        }
+        s.fpu_macs += d * 4u64;
+        s.transcendental_ops += 1u64;
+        s.sram_rw_bytes += d * 12u64;
+    }
+    1
+}
+
+// Emulated RMSNorm reading weights from virtual Flash via XIP cache.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_rmsnorm(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flash_img: *const u8,
+    out: *mut f32,
+    x: *const f32,
+    w_off: u64,
+    d: u64,
+) -> u64 {
+    if d == 0 { return 0; }
+    let du = d as usize;
+    let inv_d = 1.0_f32 / (du as f32);
+    unsafe {
+        let s = &mut *st;
+        if !xip_touch(s, cache_tags, cache_lru, w_off, d * 2u64) { return 0; }
+        let mut ss = 0.0_f32;
+        for i in 0..du {
+            let v = *x.add(i);
+            ss += v * v;
+        }
+        let inv_rms = 1.0_f32 / fast_sqrtf(ss * inv_d + 1e-5_f32);
+        let wb = w_off as usize;
+        for i in 0..du {
+            *out.add(i) = (*x.add(i) * inv_rms) * f16_to_f32_pure(read_u16_le(flash_img, wb + i * 2));
+        }
+        s.fpu_macs += d * 3u64;
+        s.transcendental_ops += 1u64;
+        s.sram_rw_bytes += d * 8u64;
+    }
+    1
+}
+
+// Emulated GPT-Neo causal attention step (accounts for KV DRAM bandwidth, MACs, and expf).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_gptneo_attn(
+    st: *mut Esp32HwState,
+    out: *mut f32,
+    q: *const f32,
+    k_cache: *const f32,
+    v_cache: *const f32,
+    scores_scratch: *mut f32,
+    d: u64,
+    n_heads: u64,
+    pos: u64,
+) -> u64 {
+    if d == 0 || n_heads == 0 { return 0; }
+    let du = d as usize;
+    let hu = n_heads as usize;
+    let hd = du / hu;
+    let seq_len = (pos as usize) + 1;
+    unsafe {
+        let s = &mut *st;
+        for h in 0..hu {
+            let h_off = h * hd;
+            let mut max_s = -1e30_f32;
+            for t in 0..seq_len {
+                let kt = k_cache.add(t * du + h_off);
+                let mut dot = 0.0_f32;
+                for j in 0..hd { dot += (*q.add(h_off + j)) * (*kt.add(j)); }
+                *scores_scratch.add(t) = dot;
+                if dot > max_s { max_s = dot; }
+            }
+            let mut sum_e = 0.0_f32;
+            for t in 0..seq_len {
+                let e = fast_expf(*scores_scratch.add(t) - max_s);
+                *scores_scratch.add(t) = e;
+                sum_e += e;
+            }
+            let inv_s = 1.0_f32 / sum_e;
+            for j in 0..hd { *out.add(h_off + j) = 0.0_f32; }
+            for t in 0..seq_len {
+                let w = (*scores_scratch.add(t)) * inv_s;
+                let vt = v_cache.add(t * du + h_off);
+                for j in 0..hd { *out.add(h_off + j) += w * (*vt.add(j)); }
+            }
+        }
+        let sl = seq_len as u64;
+        s.fpu_macs += 2u64 * sl * d;
+        s.transcendental_ops += n_heads * sl;
+        s.sram_rw_bytes += 2u64 * sl * d * 4u64;
+    }
+    1
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_gelu_inplace(st: *mut Esp32HwState, x: *mut f32, n: u64) -> u64 {
+    let nu = n as usize;
+    unsafe {
+        for i in 0..nu { *x.add(i) = gelu_new(*x.add(i)); }
+        let s = &mut *st;
+        s.fpu_macs += n * 4u64;
+        s.transcendental_ops += n;
+        s.sram_rw_bytes += n * 8u64;
+    }
+    1
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_silu_inplace(st: *mut Esp32HwState, x: *mut f32, n: u64) -> u64 {
+    let nu = n as usize;
+    unsafe {
+        for i in 0..nu { *x.add(i) = siluf(*x.add(i)); }
+        let s = &mut *st;
+        s.fpu_macs += n * 2u64;
+        s.transcendental_ops += n;
+        s.sram_rw_bytes += n * 8u64;
+    }
+    1
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_dyadic_mix_step(
+    st: *mut Esp32HwState,
+    mix_out: *mut f32,
+    u4d: *const f32,
+    sf: *mut f32,
+    ss: *mut f32,
+    d: u64,
+) -> u64 {
+    let du = d as usize;
+    unsafe {
+        for i in 0..du {
+            let v = *u4d.add(i);
+            let af = sigmoidf(*u4d.add(du + i));
+            let as_ = sigmoidf(*u4d.add(2 * du + i));
+            let go = *u4d.add(3 * du + i);
+            let nsf = af * (*sf.add(i)) + (1.0_f32 - af) * v;
+            let nss = as_ * (*ss.add(i)) + (1.0_f32 - as_) * v;
+            *sf.add(i) = nsf;
+            *ss.add(i) = nss;
+            *mix_out.add(i) = siluf(go) * (0.5_f32 * (nsf + nss));
+        }
+        let s = &mut *st;
+        s.fpu_macs += d * 7u64;
+        s.transcendental_ops += d * 3u64;
+        s.sram_rw_bytes += d * 28u64;
+    }
+    1
+}
+
+// Emulated AGI Counts Flash-table lookup with real XIP cache line hits/misses per probe!
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_counts_predict(
+    st: *mut Esp32HwState,
+    cache_tags: *mut u32,
+    cache_lru: *mut u8,
+    flash_img: *const u8,
+    probs_out: *mut f32,
+    unigram_off: u64,
+    slots_off: u64,
+    table_size: u64,
+    vocab_size: u64,
+    eos_id: u64,
+    hist: *const u32,
+    hist_len: u64,
+) -> u64 {
+    let vu = vocab_size as usize;
+    let mask = (table_size as u32) - 1u32;
+    let eos = eos_id as u32;
+    let hl = hist_len as usize;
+    unsafe {
+        let s = &mut *st;
+        if !xip_touch(s, cache_tags, cache_lru, unigram_off, vocab_size * 4u64) { return 0; }
+        let uni_ptr = flash_img.add(unigram_off as usize) as *const f32;
+        for i in 0..vu { *probs_out.add(i) = (*uni_ptr.add(i)) * 0.01_f32; }
+        let orders: [usize; 8] = [10, 8, 6, 5, 4, 3, 2, 1];
+        let weights: [f32; 8] = [1.80_f32, 1.40_f32, 0.90_f32, 0.65_f32, 0.45_f32, 0.28_f32, 0.14_f32, 0.05_f32];
+        for oi in 0..8usize {
+            let ord = orders[oi];
+            if hl >= ord {
+                let mut valid = true;
+                let mut h1: u32 = 2166136261u32;
+                let mut h2: u32 = 33554467u32;
+                h1 = (h1 ^ (ord as u32)).wrapping_mul(16777619u32);
+                h2 = (h2 ^ ((ord as u32).wrapping_mul(131u32))).wrapping_mul(2246822519u32);
+                for k in 0..ord {
+                    let t = *hist.add(hl - ord + k);
+                    if t == eos { valid = false; break; }
+                    let lo_b = t & 0xffu32;
+                    let hi_b = (t >> 8) & 0xffu32;
+                    h1 = (h1 ^ lo_b).wrapping_mul(16777619u32);
+                    h1 = (h1 ^ hi_b).wrapping_mul(16777619u32);
+                    h2 = (h2 ^ hi_b).wrapping_mul(2246822519u32);
+                    h2 = (h2 ^ lo_b).wrapping_mul(2246822519u32);
+                }
+                if valid {
+                    let mut k64: u64 = ((h2 as u64) << 32) | (h1 as u64);
+                    if k64 == 0u64 { k64 = 1u64; }
+                    let mut slot = h1 & mask;
+                    let w = weights[oi];
+                    for _ in 0..64 {
+                        let slot_rel = slots_off + (slot as u64) * 20u64;
+                        if !xip_touch(s, cache_tags, cache_lru, slot_rel, 20u64) { return 0; }
+                        let base = flash_img.add(slot_rel as usize);
+                        let mut kv: u64 = 0;
+                        for b_i in 0..8usize {
+                            kv |= (*base.add(b_i) as u64) << (b_i * 8);
+                        }
+                        if kv == 0u64 { break; }
+                        if kv == k64 {
+                            for j in 0..4usize {
+                                let pq = *base.add(16 + j);
+                                if pq > 0u8 {
+                                    let tid = (*base.add(8 + j * 2) as usize)
+                                        | ((*base.add(9 + j * 2) as usize) << 8);
+                                    if tid < vu {
+                                        *probs_out.add(tid) += w * ((pq as f32) / 255.0_f32);
+                                    }
+                                }
+                            }
+                            break;
+                        }
+                        slot = (slot + 1u32) & mask;
+                    }
+                }
+            }
+        }
+        let mut sm = 0.0_f32;
+        for i in 0..vu { sm += *probs_out.add(i); }
+        if sm > 0.0_f32 {
+            let inv = 1.0_f32 / sm;
+            for i in 0..vu { *probs_out.add(i) *= inv; }
+        }
+        s.fpu_macs += vocab_size * 2u64;
+        s.sram_rw_bytes += vocab_size * 12u64;
+    }
+    1
+}
+
+// Compute exact Xtensa LX6 240 MHz hardware cycle breakdown (1-core & 2-core SMP with shared SPI bus).
+// out_cycles[6] = [flash_cycles, compute_cycles, sram_cycles, total_1core, total_2core_smp, bottleneck_code]
+// bottleneck_code: 1 = Flash XIP bandwidth bound, 2 = Xtensa FPU/unpack compute bound, 3 = SRAM bound
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_cycle_report(st: *const Esp32HwState, out_cycles: *mut u64) -> u64 {
+    unsafe {
+        let s = &*st;
+        let flash_cyc = s.xip_cache_hits * 2u64 + s.xip_cache_misses * 160u64;
+        let comp_cyc = s.fpu_macs * 3u64 + s.q_unpack_ops * 2u64 + s.transcendental_ops * 38u64;
+        let sram_cyc = s.sram_rw_bytes >> 2;
+        let tot_1c = flash_cyc + comp_cyc + sram_cyc;
+        // Core 0 + Core 1 split matvec compute (~1.82x), but BOTH cores share the single 80 MHz QIO SPI Flash bus!
+        let tot_2c = flash_cyc + (comp_cyc * 55u64) / 100u64 + sram_cyc;
+        let bcode = if flash_cyc >= comp_cyc && flash_cyc >= sram_cyc { 1u64 }
+                    else if comp_cyc >= sram_cyc { 2u64 } else { 3u64 };
+        *out_cycles.add(0) = flash_cyc;
+        *out_cycles.add(1) = comp_cyc;
+        *out_cycles.add(2) = sram_cyc;
+        *out_cycles.add(3) = tot_1c;
+        *out_cycles.add(4) = tot_2c;
+        *out_cycles.add(5) = bcode;
+    }
+    1
+}
+
+// Native Rattle Agentic CLI Safety Gate (mirrors formally proved esp32_agent_cli_gate contract).
+// Returns 1 if admitted, 0 if blocked (unknown tool, oversized arg/reply, '..' traversal, abs path, or shell metachars).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rattle_emu_cli_gate_bytes(
+    st: *mut Esp32HwState,
+    tool_id: u64,
+    arg_ptr: *const u8,
+    arg_len: u64,
+    out_cap_bytes: u64,
+) -> u64 {
+    let mut has_dotdot = 0u64;
+    let mut has_shell = 0u64;
+    let n = arg_len as usize;
+    unsafe {
+        if n > 0 {
+            let first = *arg_ptr.add(0);
+            if first == b'/' || first == b'\\' { has_dotdot = 1u64; }
+        }
+        for i in 0..n {
+            let b = *arg_ptr.add(i);
+            if b == 0u8 || b == b';' || b == b'|' || b == b'&' || b == b'$'
+                || b == b'`' || b == b'>' || b == b'<' || b == b'\n' || b == b'\r' {
+                has_shell = 1u64;
+            }
+            if i + 1 < n && b == b'.' && *arg_ptr.add(i + 1) == b'.' {
+                has_dotdot = 1u64;
+            }
+        }
+        let ok = if tool_id < 10u64 && arg_len <= 128u64 && has_dotdot == 0u64
+                    && has_shell == 0u64 && out_cap_bytes <= 2048u64 { 1u64 } else { 0u64 };
+        let s = &mut *st;
+        if ok == 1u64 { s.cli_gate_admitted += 1; } else { s.cli_gate_blocked += 1; }
+        ok
+    }
+}

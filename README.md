@@ -62,3 +62,12 @@ See [`esp32-pro/README.md`](esp32-pro/README.md) for the full v3 suite trained o
 - **ScAGI-Dyadic-2.4M v3 (`Q4_0`)** — `1.32 MiB` Flash, **6L `D=192`, 9 KB O(1) SRAM** (zero KV cache!), **0.8903 bpb / 7.46 PPL / 53.61% acc** on TinyStories & **1.1020 bpb / 11.30 PPL / 55.18% acc** on unseen chat.
 - **ScAGI-TS-2.1M (`Q4_0`)** — `1.18 MiB` Flash (8.2× 260K), **0.8278 bpb / 6.48 PPL / 56.37% acc** on TinyStories.
 - **ScAGI-Counts-Dialogue v3** — `1.27 MiB` Flash, **< 2 KB O(1) SRAM** (`0` matmuls, 65K-slot orders 1–10 FNV-1a-64 table), **43.58% top-1 acc** on unseen chat.
+
+## ScAGI ESP32-Pro v4/v5 — Hardware-Aware Turbo-O1, Offline Agentic CLI & Unconditional Rattle Hardware Emulator
+Direct checkpoint downloads on Hugging Face: **[https://huggingface.co/ScAGI/scagi-esp32](https://huggingface.co/ScAGI/scagi-esp32)** · GitHub Releases: [`v5.0-esp32-agent-cli`](https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v5.0-esp32-agent-cli) · [`v4.0-esp32-pro`](https://github.com/Marxist-Leninist/scagi-esp32/releases/tag/v4.0-esp32-pro)
+
+See [`esp32-pro/README.md`](esp32-pro/README.md) for:
+- **ScAGI-AgentCLI-2.1M (`SGM3` Q3_0-g64)** — **884.5 KiB Flash**, **+46.8 KiB Wi-Fi-ON DRAM margin**, **108/120 (90.0%)** exact match on strictly-disjoint unseen CLI tasks (10 tools, **96.0%** tool selection, **80.0%** 2-step chains, **100.0%** adversarial attack refusal), 4-way parity (`max_abs <= 3.35e-6`).
+- **ScAGI-AgentCLI-O1-874K (`SGD1` Q4_0)** — **487.3 KiB Flash**, **4 KiB O(1) SRAM** (+106.8 KiB Wi-Fi DRAM margin), **100.0%** tool routing (`100/100`), cleanly measuring the O(1) fixed-state exact-copy bottleneck (`16.7%` exact arg copy).
+- **ScAGI-Turbo-O1-473K (`SGD1` Q4_0)** — **265.3 KiB Flash**, **3 KiB O(1) SRAM** (+105 KiB Wi-Fi DRAM free), hardware-aware CYD speed leader.
+- **Unconditional `rattle verdict` Hardware Emulator & CLI Safety Gate** (`esp32-pro/emulator/rattle_verdict_emu/`) + standalone CLI runner (`esp32-pro/agent_cli/scagi_esp32_agent_cli.py`) and live offline browser Agentic CLI terminal.

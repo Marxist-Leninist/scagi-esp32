@@ -1,0 +1,71 @@
+-- ScAGI ESP32-2432S028R ("CYD") Hardware Emulator Formal Mathematical Bounds (Rattle AnTT)
+-- Proves:
+--  1. SPI Flash 80 MHz QIO cache-miss stall cycles increase strictly with miss count.
+--  2. Q3_0-g64 Flash bandwidth (26 B / 64 weights) is strictly lower than Q4_0-g32 (36 B / 64 weights).
+--  3. Real ESP32-WROOM-32 DRAM KV-cache growth is NOT O(1), whereas O(1) Dyadic state IS O(1).
+--  4. Flash XIP partition access within [base, base+size) <= 4 MiB never exceeds physical 4 MiB Flash.
+--  5. Hardware-aware 320 KiB DRAM ceiling containment.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Nat use mul-le-mul_left
+from std.Path use refl, ◌≡◌
+
+abbrev pub BigO : (ℕ → ℕ) → (ℕ → ℕ) → Type 0
+BigO f g = (c : ℕ) × (n0 : ℕ) × (0 < c) × ((n : ℕ) → n0 ≤ n → f n ≤ c * g n)
+
+-- 160 Xtensa LX6 cycles (@ 240 MHz) per 32-byte 80 MHz QIO SPI Flash cache line miss.
+abbrev pub XipMissCycles : ℕ → ℕ
+XipMissCycles misses = misses * 160
+
+pub xip-miss-cycles-strict-mono :
+    (m1 m2 : ℕ) → m1 < m2 → XipMissCycles m1 < XipMissCycles m2
+xip-miss-cycles-strict-mono m1 m2 h = omega h
+
+-- Exact per-64-weight Flash traffic: Q3_0-g64 uses 26 B vs Q4_0-g32 uses 36 B (2 x 18 B).
+pub q3-flash-traffic-lt-q4 :
+    (blocks64 : ℕ) → 1 ≤ blocks64 → blocks64 * 26 < blocks64 * 36
+q3-flash-traffic-lt-q4 blocks64 h = omega h
+
+-- Exact per-64-weight Flash traffic: Q4_0-g32 uses 36 B vs FP32 uses 256 B.
+pub q4-flash-traffic-lt-fp32 :
+    (blocks64 : ℕ) → 1 ≤ blocks64 → blocks64 * 36 < blocks64 * 256
+q4-flash-traffic-lt-fp32 blocks64 h = omega h
+
+-- Real ESP32 DRAM: Transformer KV-cache grows linearly O(ctx) and is NOT O(1).
+abbrev pub KvBytes : ℕ → ℕ → ℕ
+KvBytes ctx kv_per_tok = ctx * kv_per_tok
+
+abbrev pub ConstStateBytes : ℕ → ℕ → ℕ
+ConstStateBytes _ st = st
+
+pub transformer-kv-not-o1 :
+    (kv state_b : ℕ) → 1 ≤ kv → 1 ≤ state_b →
+    BigO (λ ctx. KvBytes ctx kv) (λ ctx. ConstStateBytes ctx state_b) → ⊥
+transformer-kv-not-o1 kv state_b hkv hst (c, n0, _, bound) =
+    let ctx = n0 + c * state_b + 1 in
+    let hge : n0 ≤ ctx = omega in
+    let hbound : ctx * kv ≤ c * state_b = bound ctx hge in
+    let hmul : ctx * 1 ≤ ctx * kv = mul-le-mul_left ctx hkv in
+    omega (hst, hbound, hmul)
+
+-- ScAGI-Dyadic recurrent state is strictly O(1) independent of context length.
+pub dyadic-state-is-o1 :
+    (state_b : ℕ) → 1 ≤ state_b →
+    BigO (λ ctx. ConstStateBytes ctx state_b) (λ _. 1)
+dyadic-state-is-o1 state_b hst =
+    (state_b, 0, omega hst, λ _ _. omega)
+
+-- Physical 4 MiB SPI Flash containment theorem.
+pub xip-read-within-4mib :
+    (base off len size : ℕ) →
+    base + size ≤ 4194304 →
+    off + len ≤ size →
+    base + off + len ≤ 4194304
+xip-read-within-4mib base off len size h1 h2 = omega (h1, h2)
+
+-- Hardware-aware DRAM ceiling: static RTOS/WiFi/TFT + dynamic heap <= 327,680 B (320 KiB ESP32 DRAM).
+pub dram-strictly-bounded :
+    (static_b heap_b frag_b : ℕ) →
+    static_b + heap_b + frag_b ≤ 327680 →
+    static_b + heap_b ≤ 327680
+dram-strictly-bounded static_b heap_b frag_b h = omega h

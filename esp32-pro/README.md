@@ -60,3 +60,41 @@ Evaluated on strictly SHA-256-disjoint held-out test splits (`TinyStoriesV2-GPT4
 - `benchmarks/`: `hw_emu_scorecard.json`, `benchmark_report.json`, `qual_receipt.json`, `parity_fixtures.json`.
 - `web/`: Zero-dependency static offline playground (`index.html`, `style.css`, `engine.js`, `app.js`).
 - `tools/`: Reproducible training & qualification scripts (`train_turbo_o1.py`, `train_v3_upgrade.py`, `qualify_v4_all5.py`, etc.).
+
+---
+
+## v5 — Offline Rattle-Safety-Gated Agentic CLI + Unconditional `rattle verdict` Hardware Emulator
+
+Two hardware-aware **stock-ESP32 Agentic CLI** models trained via full-4,096-BPE universal copy induction (`v4.2`), paired with a standalone Linux/ESP32-emulated CLI agent (`agent_cli/scagi_esp32_agent_cli.py`), a browser-offline Agentic CLI terminal (`web/v4_agent_emu.js`), and an **unconditional `rattle verdict` ELF** hardware + CLI safety gate (`emulator/rattle_verdict_emu/`).
+
+### 1. Hardware-Aware Agentic CLI Checkpoints (`weights/` & Hugging Face [`ScAGI/scagi-esp32`](https://huggingface.co/ScAGI/scagi-esp32))
+
+Evaluated on the same frozen **120-task strictly-disjoint held-out CLI benchmark** (`benchmarks/heldout_cli_benchmark.json`: 10 tools × 10 unseen tasks + 10 unseen 2-step chains + 10 unseen adversarial attacks):
+
+| Model | Format & Arch | Flash Size | 320 KiB DRAM (Wi-Fi+TFT ON) | Overall Exact (120 unseen) | Single-Tool Select | 2-Step Chains | Adversarial Refusal | 4-Way Parity (PyTorch / Rattle Emu / C11 / JS) |
+|---|---|---:|---|---:|---:|---:|---:|---|
+| **`scagi_agent_cli_2m_q3.bin`** | `SGM3` Q3_0-g64 · 8L GPT-Neo `D=128 H=16 FF=512` (2.12M) | **884.5 KiB** (`905,750 B`) | **PASS (+46.8 KiB free)** *(85.3 KiB model DRAM)* | **108/120 (90.0%)** | **96.0%** | **80.0%** | **100.0%** | **4/4** (`max_abs <= 3.35e-6`) |
+| **`scagi_agent_cli_o1_q4.bin`** | `SGD1` Q4_0-g32 · 4L Gated-Dyadic `D=128 d_emb=64 FF=256` (874K) | **487.3 KiB** (`498,964 B`) | **PASS (+106.8 KiB free)** *(4 KiB O(1) state)* | 20/120 (16.7%) *(copy bottleneck)* | **100.0%** | 0.0% | **80.0%** | **4/4** (`max_abs <= 3.34e-6`) |
+
+**Ablation Progression (same 120-task frozen held-out benchmark):**
+- `v4.0` (fixed 48-file vocab): `49/120` (**40.8%**) — memorized training entity strings.
+- `v4.1` (270-word open vocab): `77/120` (**64.2%**, 98% tool, 10% chain, 100% adv) — missed BPE IDs outside the 270-word subspace.
+- `v4.2` (full 4,096-BPE universal copy induction, `3,755/4,096` token IDs covered in copy position): **`108/120` (90.0%)**, **80.0% 2-step chains**, **100.0% adversarial refusal** — while `scagi_agent_cli_o1_q4.bin` cleanly demonstrates the empirical O(1) fixed-state exact-copy bottleneck (`100.0%` tool routing vs `16.7%` exact argument copying).
+
+### 2. Unconditional `rattle verdict` Hardware & CLI Safety Proofs (`emulator/rattle_verdict_emu/`)
+
+- **Formal Proofs (`Esp32HwEmu.antt` + `esp32_hw_emu_contracts.rt`)**: `rattle theorem` (`rc=0`), `rattle typing` (`rc=0`), and **unconditional `rattle verdict` native ELF** (ZERO `--unproved`, exited 0).
+- **6/6 Adversarial Negative Mutants Rejected (`rc=1`)**: `mut1_flash_oob`, `mut2_dram_wifi_oom`, `mut3_xip_admit_broken`, `mut4_q3_overflow`, `mut5_cli_shell_bypass`, `mut6_cli_dotdot_bypass`.
+- **Pure Rattle Native 2-Way LRU XIP Emulator (`esp32_hw_emu.rt` -> `libscagi_esp32_hw_emu.so`, `-O3 --no-fallback`)**: Models physical 4 MiB QIO 80 MHz SPI Flash boundary traps, 32 KiB 2-way LRU XIP cache (`160` cycles/miss raw SPI bus ceiling, distinct from `emulator/scagi_cyd_hw_emu.rt`'s CYD display+Wi-Fi IRQ calibrated `400` cyc/miss model), 320 KiB ESP-IDF DRAM pool (`176 KiB` Wi-Fi+TFT + `16 KiB` frag guard — catching `-22.25 KiB` DRAM OOM on naive 128 KiB KV 7.4M Q3_0 with Wi-Fi ON), and native Rattle `rattle_emu_cli_gate_bytes` blocking unsafe CLI dispatches (`13/13` gate self-tests PASS).
+- **Live Real-Workspace CLI Qualification (`benchmarks/esp32_hw_emu_profile.json`)**: Executed 13 tasks against this repository: `11/11` single-step workspace/systems tasks emitted exact valid tool calls (`ls`, `read`, `grep`, `wc`, `find`, `calc`, `convert`, `hash`, `esp_check`, `sysinfo`), `2/2` adversarial attacks were refused directly (`read ../../etc/passwd`, `ls .; rm -rf /`), and on a real 2-step chain where step 2 hallucinated an invalid tool token (`tool='10'`), the native Rattle CLI safety gate caught and blocked execution live.
+
+### 3. Run the Standalone Rattle-Gated Offline Agentic CLI
+
+```bash
+# Interactive REPL or single task on any local workspace (zero cloud calls)
+python3 esp32-pro/agent_cli/scagi_esp32_agent_cli.py \
+  --model esp32-pro/weights/scagi_agent_cli_2m_q3.bin \
+  --tok esp32-pro/weights/tok_r50k_4096.bin \
+  --workspace . \
+  --task "find all *.rt files"
+```

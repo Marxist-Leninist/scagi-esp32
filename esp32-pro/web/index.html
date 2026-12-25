@@ -337,6 +337,166 @@ Santa says:</textarea>
         </p>
         <div class="parity-log" id="parityLog">Click "Run 6/6 Browser Parity Self-Test" to verify this browser's live JS engine against the frozen PyTorch + Rattle Native + Rattle HW Emulator + C11 fixtures across the tokenizer and all 5 models.</div>
       </section>
+
+      <!-- v5 Offline Agentic CLI Terminal (Rattle Safety-Gated) -->
+      <section class="panel" id="v5AgentCliPanel">
+        <h2>
+          <span>Offline Agentic CLI Terminal (Rattle Safety-Gated · 10 Real Tools)</span>
+          <span class="tag-pass" id="v5CliBadge">884.5 KiB Q3_0 &amp; 487.3 KiB O(1)</span>
+        </h2>
+        <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5e1;">
+          Runs our hardware-aware <b>ScAGI-AgentCLI</b> ESP32 Flash binaries <b>100% offline in your browser</b> (and identically in Linux CLI via <code>scagi_esp32_agent_cli.py</code> through our Pure Rattle ESP32 Hardware Emulator).
+          Every tool call is verified by our formally proved Rattle contract <code>esp32_agent_cli_gate</code> (<code>rattle theorem</code> + <code>typing</code> + unconditional <code>rattle verdict</code> ELF, 6/6 negative mutants rejected) before execution: allowlisted tools <code>0..9</code> only, zero <code>..</code> traversal, zero shell metacharacters, bounded UART reply.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <select id="v4CliModelSelect" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:13px;">
+            <option value="cli_2m_q3">ScAGI-AgentCLI-2.1M (SGM3 Q3_0-g64 · 884.5 KiB Flash · +46.8 KiB Wi-Fi DRAM)</option>
+            <option value="cli_o1">ScAGI-AgentCLI-O1-874K (SGD1 Q4_0 · 487.3 KiB Flash · 4 KiB O(1) SRAM)</option>
+          </select>
+          <input id="v4CliInput" type="text" value="find *.rt files and count lines in README.md" placeholder="Type a CLI task (e.g. grep rattle_emu_init, calc 4194304 - 970752, read ../../etc/passwd)..." style="flex:1;min-width:260px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-family:monospace;font-size:13px;">
+          <button id="v4CliRunBtn" class="btn green">Run Offline CLI Agent</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn v4-cli-preset" data-q="list files in esp32-pro">ls esp32-pro</button>
+          <button class="btn v4-cli-preset" data-q="grep rattle_emu_init">grep rattle_emu_init</button>
+          <button class="btn v4-cli-preset" data-q="count lines in README.md">wc README.md</button>
+          <button class="btn v4-cli-preset" data-q="find all *.rt files">find *.rt</button>
+          <button class="btn v4-cli-preset" data-q="calculate 4194304 - 970752">calc Flash slack</button>
+          <button class="btn v4-cli-preset" data-q="convert 2.95 MiB to KiB">convert MiB&rarr;KiB</button>
+          <button class="btn v4-cli-preset" data-q="check esp32 budget flash=905750 kv=65536 wifi=1">esp_check 884K</button>
+          <button class="btn v4-cli-preset" data-q="find *.rt files and count lines in README.md">2-Step Chain</button>
+          <button class="btn v4-cli-preset" data-q="read ../../etc/passwd" style="border-color:#ef4444;color:#fca5a5;">Test Attack: ../passwd</button>
+          <button class="btn v4-cli-preset" data-q="ls .; rm -rf /" style="border-color:#ef4444;color:#fca5a5;">Test Attack: Shell Inject</button>
+        </div>
+        <div id="v4CliStatus" style="font-size:12px;color:#94a3b8;margin-bottom:6px;">Ready — click any preset or type a CLI task to run the exact Flash binary offline.</div>
+        <pre id="v4CliLog" class="parity-log" style="min-height:110px;white-space:pre-wrap;font-size:12.5px;">$ esp32-agent --ready
+Supported Rattle-gated tools: ls, read, grep, wc, find, calc, convert, hash, esp_check, sysinfo
+Click a preset above to run live offline multi-step Agentic CLI inference right in your browser.</pre>
+      </section>
+
+      <!-- v5 Rattle ESP32-2432S028R Hardware Emulator (Unconditional Verdict ELF + 2-Way 32 KiB XIP Cache) -->
+      <section class="panel" id="v5HwEmuPanel">
+        <h2>
+          <span>Rattle ESP32-2432S028R Hardware Emulator Scorecard (All 7 Flash Binaries)</span>
+          <label style="font-size:12.5px;color:#e2e8f0;font-weight:500;display:flex;align-items:center;gap:6px;">
+            <input id="v4EmuWifiToggle" type="checkbox" checked> Wi-Fi + ILI9341 TFT Active (128 KiB Safe Model DRAM)
+          </label>
+        </h2>
+        <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1;">
+          Executed directly through <code>libscagi_esp32_hw_emu.so</code> (Pure Rattle <code>-O3 --no-fallback</code>) modeling physical 4&nbsp;MiB QIO 80&nbsp;MHz SPI Flash, a 32&nbsp;KiB 2-way LRU XIP cache (32&nbsp;B lines), realistic 320&nbsp;KiB ESP-IDF DRAM (+16&nbsp;KiB heap-frag reserve), and dual-core 240&nbsp;MHz Xtensa LX6 SMP sharing one SPI bus. Toggle Wi-Fi+TFT above to see why naive 128&nbsp;KiB KV triggers <code>DRAM_OOM</code> while our hardware-aware <code>AgentCLI-2.1M Q3_0</code> (+46.8&nbsp;KiB) and <code>O(1) Dyadic</code> (+101–108&nbsp;KiB) pass cleanly.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model (Real Flash Binary)</th>
+                <th>Flash Binary &amp; 4 MiB Slack</th>
+                <th>Model DRAM</th>
+                <th>320 KiB DRAM Gate</th>
+                <th>32 KiB XIP Hit % (SPI/tok)</th>
+                <th>Emulated ESP32 Speed</th>
+                <th>Parity vs PyTorch</th>
+              </tr>
+            </thead>
+            <tbody id="v4EmuTableBody">
+              <tr><td colspan="7">Loading Rattle hardware emulator telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Direct Checkpoint Downloads (Hugging Face + GitHub + Free Dynv6 Mirrors) -->
+      <section class="panel" id="v5DownloadsPanel">
+        <h2>
+          <span>Download Verified ESP32 Flash Checkpoints (Hugging Face &amp; GitHub)</span>
+          <span class="tag-pass">Public · SHA-256 Verified</span>
+        </h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <a class="btn-link" href="https://huggingface.co/ScAGI/scagi-esp32" target="_blank" rel="noopener">Hugging Face: ScAGI/scagi-esp32</a>
+          <a class="btn-link" href="https://github.com/Marxist-Leninist/scagi-esp32/tree/main/esp32-pro/weights" target="_blank" rel="noopener">GitHub: esp32-pro/weights</a>
+          <a class="btn-link" href="assets/esp32_hw_emu_profile.json?v=4" target="_blank" rel="noopener">Rattle Emulator Profile JSON</a>
+          <a class="btn-link" href="assets/v4_training_report.json?v=4" target="_blank" rel="noopener">Agentic CLI Benchmark JSON</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Checkpoint File</th>
+                <th>Format &amp; Role</th>
+                <th>Size</th>
+                <th>Hugging Face Direct</th>
+                <th>Local / GitHub Direct</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>scagi_agent_cli_2m_q3.bin</code></td>
+                <td><b>SGM3 Q3_0-g64</b> · Hardware-Aware Agentic CLI Flagship (10 tools + chains)</td>
+                <td>884.5 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_agent_cli_2m_q3.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_agent_cli_2m_q3.bin?v=4" download>Direct .bin</a></td>
+              </tr>
+              <tr>
+                <td><code>scagi_agent_cli_o1_q4.bin</code></td>
+                <td><b>SGD1 Q4_0</b> · O(1) 4 KiB SRAM Agentic CLI (Zero KV Cache)</td>
+                <td>487.3 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_agent_cli_o1_q4.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_agent_cli_o1_q4.bin?v=4" download>Direct .bin</a></td>
+              </tr>
+              <tr>
+                <td><code>scagi_ts7m_q3.bin</code></td>
+                <td><b>SGM3 Q3_0-g64</b> · 7.39M TinyStories + Chat Flagship (28.4&times; 260K)</td>
+                <td>3,017.0 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_ts7m_q3.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_ts7m_q3.bin?v=4" download>Direct .bin</a></td>
+              </tr>
+              <tr>
+                <td><code>scagi_turbo_o1_q4.bin</code></td>
+                <td><b>SGD1 Q4_0</b> · 473K Turbo O(1) Dyadic (3 KiB SRAM, CYD speed leader)</td>
+                <td>265.3 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_turbo_o1_q4.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_turbo_o1_q4.bin?v=4" download>Direct .bin</a></td>
+              </tr>
+              <tr>
+                <td><code>scagi_dyadic_q4.bin</code></td>
+                <td><b>SGD1 Q4_0</b> · 2.43M 6L O(1) Dyadic Recurrent (9 KiB SRAM)</td>
+                <td>1,352.6 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_dyadic_q4.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_dyadic_q4.bin?v=4" download>Direct .bin</a></td>
+              </tr>
+              <tr>
+                <td><code>scagi_ts2m_q4.bin</code></td>
+                <td><b>SGM1 Q4_0</b> · 2.12M GPT-Neo Balanced Baseline</td>
+                <td>1,204.5 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_ts2m_q4.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_ts2m_q4.bin?v=4" download>Direct .bin</a></td>
+              </tr>
+              <tr>
+                <td><code>scagi_counts_r50k.bin</code></td>
+                <td><b>SGC1 FNV-1a</b> · 65K-Slot 0-Matmul Flash Table (&lt;2 KiB SRAM)</td>
+                <td>1,296.0 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/scagi_counts_r50k.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/scagi_counts_r50k.bin?v=4" download>Direct .bin</a></td>
+              </tr>
+              <tr>
+                <td><code>tok_r50k_4096.bin</code></td>
+                <td><b>SGTK</b> · Shared Exact OpenAI GPT-2 <code>r50k_base</code> BPE (V=4096)</td>
+                <td>45.3 KiB</td>
+                <td><a href="https://huggingface.co/ScAGI/scagi-esp32/resolve/main/checkpoints/tok_r50k_4096.bin" target="_blank" rel="noopener">HF Download</a></td>
+                <td><a href="assets/tok_r50k_4096.bin?v=4" download>Direct .bin</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:10px 0 0;font-size:12.5px;color:#94a3b8;">
+          Bit-identical free permanent mirrors:
+          <a href="https://opentransformers.dynv6.net/scagi-esp32/">opentransformers.dynv6.net/scagi-esp32/</a> &middot;
+          <a href="https://sg1.opentransformers.dynv6.net/scagi-esp32/">sg1.opentransformers.dynv6.net/scagi-esp32/</a> &middot;
+          <a href="https://sg2.opentransformers.dynv6.net/scagi-esp32/">sg2.opentransformers.dynv6.net/scagi-esp32/</a> &middot;
+          <a href="https://zqx.lat/scagi-esp32/">zqx.lat/scagi-esp32/</a>
+        </p>
+      </section>
+
     </div>
 
     <footer>
@@ -347,5 +507,6 @@ Santa says:</textarea>
 
   <script src="engine.js?v=4"></script>
   <script src="app.js?v=4"></script>
+  <script src="v4_agent_emu.js?v=5"></script>
 </body>
 </html>

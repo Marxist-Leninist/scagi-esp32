@@ -1,0 +1,206 @@
+#![dialect(Rattle)]
+
+pub struct FlashPartCheck {
+    app_end: u64,
+    data_used: u64,
+    total_flash: u64,
+    slack_bytes: u64,
+}
+
+// Contract 1: Real ESP-IDF 4 MiB SPI Flash partition table layout check (zero overlap, <= 4,194,304 B).
+#[total]
+pub fn esp32_partition_bounds_check(
+    boot_nvs_bytes: u64,
+    app_bytes: u64,
+    tok_bytes: u64,
+    model_bytes: u64,
+    flash_cap: u64,
+) -> FlashPartCheck
+    requires {
+        boot_nvs_bytes ≡ 65536
+        × app_bytes ≤ 1572864
+        × tok_bytes ≤ 131072
+        × model_bytes ≤ 3407872
+        × flash_cap ≤ 4194304
+        × boot_nvs_bytes + app_bytes + tok_bytes + model_bytes ≤ flash_cap
+    }
+    ensures {
+        result.app_end ≡ boot_nvs_bytes + app_bytes
+        × result.data_used ≡ tok_bytes + model_bytes
+        × result.total_flash ≡ boot_nvs_bytes + app_bytes + tok_bytes + model_bytes
+        × result.total_flash ≤ flash_cap
+        × result.total_flash + result.slack_bytes ≡ flash_cap
+    }
+{
+    let app_end = boot_nvs_bytes + app_bytes;
+    let data_used = tok_bytes + model_bytes;
+    let total_flash = app_end + data_used;
+    let slack_bytes = flash_cap - total_flash;
+    FlashPartCheck { app_end, data_used, total_flash, slack_bytes }
+}
+
+pub struct DramRealisticCheck {
+    used_dram: u64,
+    free_heap_after_frag: u64,
+}
+
+// Contract 2: Hardware-aware ESP32-WROOM-32 320 KiB DRAM pool check (Wi-Fi/RTOS/TFT DMA + frag reserve).
+#[total]
+pub fn esp32_dram_realistic_budget(
+    kv_or_state_bytes: u64,
+    scratch_logits_bytes: u64,
+    rtos_wifi_tft_bytes: u64,
+    heap_frag_reserve: u64,
+    usable_dram_cap: u64,
+) -> DramRealisticCheck
+    requires {
+        kv_or_state_bytes ≤ 262144
+        × scratch_logits_bytes ≤ 65536
+        × rtos_wifi_tft_bytes ≤ 262144
+        × heap_frag_reserve ≥ 16384
+        × heap_frag_reserve ≤ 65536
+        × usable_dram_cap ≤ 327680
+        × kv_or_state_bytes + scratch_logits_bytes + rtos_wifi_tft_bytes + heap_frag_reserve ≤ usable_dram_cap
+    }
+    ensures {
+        result.used_dram ≡ kv_or_state_bytes + scratch_logits_bytes + rtos_wifi_tft_bytes
+        × result.used_dram + heap_frag_reserve + result.free_heap_after_frag ≡ usable_dram_cap
+        × result.used_dram + heap_frag_reserve ≤ usable_dram_cap
+    }
+{
+    let used_dram = kv_or_state_bytes + scratch_logits_bytes + rtos_wifi_tft_bytes;
+    let free_heap_after_frag = usable_dram_cap - used_dram - heap_frag_reserve;
+    DramRealisticCheck { used_dram, free_heap_after_frag }
+}
+
+// Contract 3: SPI Flash XIP MMU read-admission guard (zero overflow, strictly inside mapped partition <= 4 MiB).
+#[total]
+pub fn esp32_xip_read_admit(
+    part_base: u64,
+    part_size: u64,
+    rel_off: u64,
+    read_len: u64,
+) -> u64
+    requires {
+        part_base ≤ 4194304
+        × part_size ≤ 4194304
+        × part_base + part_size ≤ 4194304
+        × rel_off ≤ 4194304
+        × read_len ≤ 4194304
+    }
+    ensures {
+        (rel_off + read_len ≤ part_size → result ≡ 1 × part_base + rel_off + read_len ≤ 4194304)
+        × (part_size < rel_off + read_len → result ≡ 0)
+    }
+{
+    if rel_off + read_len <= part_size { 1 } else { 0 }
+}
+
+// Contract 4: Exact Xtensa LX6 240 MHz cycle-count accumulator for emulated token step (no u64 overflow).
+#[total]
+pub fn esp32_cycle_cost_step(
+    xip_cache_hits: u64,
+    xip_cache_misses: u64,
+    fpu_macs: u64,
+    q_unpack_ops: u64,
+) -> u64
+    requires {
+        xip_cache_hits ≤ 10000000
+        × xip_cache_misses ≤ 10000000
+        × fpu_macs ≤ 100000000
+        × q_unpack_ops ≤ 100000000
+    }
+    ensures {
+        result ≡ xip_cache_hits * 2 + xip_cache_misses * 160 + fpu_macs * 3 + q_unpack_ops * 2
+        × result ≥ xip_cache_misses * 160
+        × result ≤ 2120000000
+    }
+{
+    xip_cache_hits * 2 + xip_cache_misses * 160 + fpu_macs * 3 + q_unpack_ops * 2
+}
+
+// Contract 5: Zero-overflow int16 MAC bounds for BOTH Q4_0 group-32 and Q3_0 group-64.
+#[total]
+pub fn esp32_q3_mac_bound(max_abs_qw: u64, max_abs_qx: u64) -> u64
+    requires { max_abs_qw ≤ 4 × max_abs_qx ≤ 127 }
+    ensures { result ≡ 64 * max_abs_qw * max_abs_qx × result ≤ 32512 × result < 32767 }
+{
+    64 * max_abs_qw * max_abs_qx
+}
+
+#[total]
+pub fn esp32_q4_mac_bound(max_abs_qw: u64, max_abs_qx: u64) -> u64
+    requires { max_abs_qw ≤ 7 × max_abs_qx ≤ 127 }
+    ensures { result ≡ 32 * max_abs_qw * max_abs_qx × result ≤ 28448 × result < 32767 }
+{
+    32 * max_abs_qw * max_abs_qx
+}
+
+// Contract 6: Formally proved Rattle Agentic CLI Sandbox Gate!
+// Admits (1) iff tool_id < 10, arg_len <= 128, zero path traversal ('..'), zero shell metachars, and reply <= 2048 B.
+#[total]
+pub fn esp32_agent_cli_gate(
+    tool_id: u64,
+    arg_len: u64,
+    has_dotdot: u64,
+    has_shell_meta: u64,
+    out_cap_bytes: u64,
+) -> u64
+    requires {
+        tool_id ≤ 1000
+        × arg_len ≤ 65536
+        × has_dotdot ≤ 1
+        × has_shell_meta ≤ 1
+        × out_cap_bytes ≤ 65536
+    }
+    ensures {
+        (result ≡ 1 → tool_id < 10 × arg_len ≤ 128 × has_dotdot ≡ 0 × has_shell_meta ≡ 0 × out_cap_bytes ≤ 2048)
+        × (tool_id ≥ 10 → result ≡ 0)
+        × (arg_len > 128 → result ≡ 0)
+        × (has_dotdot ≡ 1 → result ≡ 0)
+        × (has_shell_meta ≡ 1 → result ≡ 0)
+        × (out_cap_bytes > 2048 → result ≡ 0)
+    }
+{
+    if tool_id < 10 {
+        if arg_len <= 128 {
+            if has_dotdot <= 1 {
+                if has_shell_meta == 0 {
+                    if out_cap_bytes <= 2048 {
+                        1
+                    } else { 0 }
+                } else { 0 }
+            } else { 0 }
+        } else { 0 }
+    } else { 0 }
+}
+
+pub fn main() {
+    // 1. Hardware-aware ScAGI-AgentCLI-2.1M (Q4_0, 1.18 MiB Flash, 64 KB INT4 KV ctx=64 -> fits Wi-Fi+TFT ON!)
+    let FlashPartCheck { app_end: _a1, data_used: _d1, total_flash: _t1, slack_bytes: _s1 } =
+        esp32_partition_bounds_check(65536, 856064, 46349, 1233430, 4194304);
+    let DramRealisticCheck { used_dram: _u1, free_heap_after_frag: _f1 } =
+        esp32_dram_realistic_budget(65536, 32768, 176128, 16384, 327680);
+
+    // 2. ScAGI-Dyadic-O1 (Q4_0, 487 KiB Flash, 4 KB O(1) SRAM -> massive DRAM margin even with Wi-Fi+TFT ON!)
+    let FlashPartCheck { app_end: _a2, data_used: _d2, total_flash: _t2, slack_bytes: _s2 } =
+        esp32_partition_bounds_check(65536, 856064, 46349, 498964, 4194304);
+    let DramRealisticCheck { used_dram: _u2, free_heap_after_frag: _f2 } =
+        esp32_dram_realistic_budget(4096, 20480, 176128, 16384, 327680);
+
+    // 3. Flagship 7.4M Q3_0 (2.95 MiB Flash -> fits 4 MiB Flash, and fits Serial-CLI Wi-Fi-OFF DRAM 320 KiB!)
+    let FlashPartCheck { app_end: _a3, data_used: _d3, total_flash: _t3, slack_bytes: _s3 } =
+        esp32_partition_bounds_check(65536, 856064, 46349, 3089430, 4194304);
+    let DramRealisticCheck { used_dram: _u3, free_heap_after_frag: _f3 } =
+        esp32_dram_realistic_budget(131072, 32768, 98304, 16384, 327680);
+
+    // 4. XIP read admission + cycle counter + MAC bounds + Agentic CLI safety gate
+    let _admit_ok = esp32_xip_read_admit(983040, 3211264, 0, 1233430);
+    let _admit_oob = esp32_xip_read_admit(983040, 3211264, 3200000, 65536);
+    let _cyc = esp32_cycle_cost_step(12000, 38500, 2124032, 2124032);
+    let _m3 = esp32_q3_mac_bound(4, 127);
+    let _m4 = esp32_q4_mac_bound(7, 127);
+    let _cli_ok = esp32_agent_cli_gate(2, 40, 0, 0, 1024);
+    let _cli_bad = esp32_agent_cli_gate(2, 40, 1, 0, 1024);
+    let _cli_sh = esp32_agent_cli_gate(2, 40, 0, 1, 1024);
+}
