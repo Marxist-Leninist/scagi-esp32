@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: MIT
+// Formal Rattle Contracts for the ScAGI ESP32-2432S028R ("CYD") Hardware Emulator.
+// Verifies real 328 KiB DRAM admission (Wi-Fi Promiscuous ON vs OFF), 4 MB SPI QIO XIP
+// partition bounds, 32-byte XIP cache cycle accounting (400 LX6 cycles/miss @ 240 MHz),
+// and ScAGI-Turbo-O1-473K exact binary layout.
+#![dialect(Rattle)]
+
+pub struct DramAdmit {
+    used_dram: u64,
+    free_dram: u64,
+    wifi_overhead: u64,
+}
+
+// Contract 1: Real ESP32-WROOM-32 328 KiB DRAM (335,872 B) Admission Gate.
+// FreeRTOS=65,536 B (64 KiB), ILI9341 SPI DMA=24,576 B (24 KiB), Wi-Fi Promisc=122,880 B (120 KiB).
+#[total]
+pub fn esp32_cyd_dram_admit(
+    wifi_on: u64,
+    kv_or_state_bytes: u64,
+    scratch_bytes: u64,
+) -> DramAdmit
+    requires {
+        wifi_on ≤ 1
+        × kv_or_state_bytes ≤ 262144
+        × scratch_bytes ≤ 65536
+        × 65536 + 24576 + wifi_on * 122880 + kv_or_state_bytes + scratch_bytes ≤ 335872
+    }
+    ensures {
+        result.wifi_overhead ≡ wifi_on * 122880
+        × result.used_dram ≡ 65536 + 24576 + wifi_on * 122880 + kv_or_state_bytes + scratch_bytes
+        × result.used_dram ≤ 335872
+        × result.used_dram + result.free_dram ≡ 335872
+    }
+{
+    let wifi_overhead = wifi_on * 122880;
+    let used_dram = 65536 + 24576 + wifi_overhead + kv_or_state_bytes + scratch_bytes;
+    let free_dram = 335872 - used_dram;
+    DramAdmit { used_dram, free_dram, wifi_overhead }
+}
+
+pub struct XipFlashPlan {
+    total_flash: u64,
+    slack_flash: u64,
+}
+
+// Contract 2: Physical 4 MB (4,194,304 B) SPI QIO Flash Partition Admission.
+#[total]
+pub fn esp32_xip_partition_bounds(
+    fw_bytes: u64,
+    tok_bytes: u64,
+    model_bytes: u64,
+) -> XipFlashPlan
+    requires {
+        fw_bytes ≤ 1572864
+        × tok_bytes ≤ 131072
+        × model_bytes ≤ 3500000
+        × fw_bytes + tok_bytes + model_bytes ≤ 4194304
+    }
+    ensures {
+        result.total_flash ≡ fw_bytes + tok_bytes + model_bytes
+        × result.total_flash ≤ 4194304
+        × result.total_flash + result.slack_flash ≡ 4194304
+    }
+{
+    let total_flash = fw_bytes + tok_bytes + model_bytes;
+    let slack_flash = 4194304 - total_flash;
+    XipFlashPlan { total_flash, slack_flash }
+}
+
+// Contract 3: Exact ScAGI-Turbo-O1-473K Q4_0 Binary Size & Flash Containment.
+#[total]
+pub fn esp32_turbo_o1_flash_exact(q4_groups: u64, f16_params: u64) -> u64
+    requires { q4_groups ≡ 14688 × f16_params ≡ 3648 }
+    ensures {
+        result ≡ 271700
+        × result < 282624
+        × 921600 + 46349 + result ≤ 4194304
+    }
+{
+    20 + q4_groups * 18 + f16_params * 2
+}
+
+// Contract 4: Xtensa LX6 240 MHz Cycle-Accurate Emulator Accounting (400 cycles / 32B QIO XIP miss).
+#[total]
+pub fn esp32_cyd_total_cycles(
+    xip_misses: u64,
+    alu_cycles: u64,
+    fpu_cycles: u64,
+    tft_spi_cycles: u64,
+) -> u64
+    requires {
+        xip_misses ≤ 10000000
+        × alu_cycles ≤ 1000000000
+        × fpu_cycles ≤ 1000000000
+        × tft_spi_cycles ≤ 10000000
+    }
+    ensures {
+        result ≡ xip_misses * 400 + alu_cycles + fpu_cycles + tft_spi_cycles
+        × result ≥ xip_misses * 400
+    }
+{
+    xip_misses * 400 + alu_cycles + fpu_cycles + tft_spi_cycles
+}
+
+// Contract 5: Zero-Overflow Q4_0 and Q3_0 Hardware-Emulated MAC Bounds.
+#[total]
+pub fn cyd_hw_mac_safe(q3_abs_w: u64, q4_abs_w: u64, abs_x: u64) -> u64
+    requires { q3_abs_w ≤ 4 × q4_abs_w ≤ 7 × abs_x ≤ 127 }
+    ensures {
+        64 * q3_abs_w * abs_x ≤ 32512
+        × 32 * q4_abs_w * abs_x ≤ 28448
+        × result < 32767
+    }
+{
+    64 * q3_abs_w * abs_x
+}
+
+pub fn main() {
+    let _tb = esp32_turbo_o1_flash_exact(14688, 3648);
+    let XipFlashPlan { total_flash: _tf5, slack_flash: _sf5 } = esp32_xip_partition_bounds(921600, 46349, 271700);
+    let DramAdmit { used_dram: _u5, free_dram: _f5, wifi_overhead: _w5 } = esp32_cyd_dram_admit(1, 3072, 12288);
+
+    let XipFlashPlan { total_flash: _tf2, slack_flash: _sf2 } = esp32_xip_partition_bounds(921600, 46349, 1385108);
+    let DramAdmit { used_dram: _u2, free_dram: _f2, wifi_overhead: _w2 } = esp32_cyd_dram_admit(1, 9216, 20480);
+
+    let XipFlashPlan { total_flash: _tf3, slack_flash: _sf3 } = esp32_xip_partition_bounds(921600, 46349, 1327120);
+    let DramAdmit { used_dram: _u3, free_dram: _f3, wifi_overhead: _w3 } = esp32_cyd_dram_admit(1, 2048, 16384);
+
+    let XipFlashPlan { total_flash: _tf4, slack_flash: _sf4 } = esp32_xip_partition_bounds(921600, 46349, 3089430);
+    let DramAdmit { used_dram: _u4on, free_dram: _f4on, wifi_overhead: _w4on } = esp32_cyd_dram_admit(1, 65536, 28672);
+    let DramAdmit { used_dram: _u4off, free_dram: _f4off, wifi_overhead: _w4off } = esp32_cyd_dram_admit(0, 131072, 28672);
+
+    let XipFlashPlan { total_flash: _tf1, slack_flash: _sf1 } = esp32_xip_partition_bounds(921600, 46349, 1233430);
+    let DramAdmit { used_dram: _u1on, free_dram: _f1on, wifi_overhead: _w1on } = esp32_cyd_dram_admit(1, 65536, 20480);
+    let DramAdmit { used_dram: _u1off, free_dram: _f1off, wifi_overhead: _w1off } = esp32_cyd_dram_admit(0, 131072, 20480);
+
+    let _cyc = esp32_cyd_total_cycles(8500, 4200000, 210000, 140000);
+    let _mac = cyd_hw_mac_safe(4, 7, 127);
+}

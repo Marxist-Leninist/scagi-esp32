@@ -1,68 +1,113 @@
 {
-  "created_utc": "2026-12-25T13:29:46Z",
-  "host": "geth (x86_64 Linux, single-thread CPU benchmark; NOT physical ESP32 hardware timings)",
+  "schema": "scagi-esp32-pro-v4-5way-parity",
+  "created_utc": "2026-12-25T13:50:11Z",
+  "host": "geth (x86_64 Linux, single-thread CPU benchmark; ESP32 hardware timings live in hw_emu_scorecard.json as Rattle Hardware Emulation, NOT physical board timings)",
   "tiktoken_r50k_base_exact_tokens": "4096/4096",
   "rattle_proofs": {
-    "Esp32Bounds_antt_sha256": "860959028dfb30a4ce139fb92865f1a203d89bdafa733f454cac47e7b60a6cf6",
-    "esp32_contracts_rt_sha256": "4a47c7d0fcdfbe5d88eed015688190a9506570765adba34f0a593cb2b374603d",
-    "theorem_rc": 0,
-    "typing_rc": 0,
-    "mutants_rejected": "5/5 (mutant_flash_overflow, mutant_q4_overflow, mutant_q3_overflow, mutant_sram_breach, mutant_vocab_oob)"
+    "model_contracts": {
+      "Esp32Bounds_antt_sha256": "860959028dfb30a4ce139fb92865f1a203d89bdafa733f454cac47e7b60a6cf6",
+      "esp32_contracts_rt_sha256": "4a47c7d0fcdfbe5d88eed015688190a9506570765adba34f0a593cb2b374603d",
+      "theorem_rc": 0,
+      "typing_rc": 0,
+      "mutants_rejected": "5/5"
+    },
+    "hw_emulator_contracts": {
+      "Esp32CydHw_antt_sha256": "af0cf3d99efb5bb08ed82ffd2abc2d2d7cd35b4ee551d089c30491a2c2a3c548",
+      "cyd_hw_contracts_rt_sha256": "2be2e0a03e86d0c18a20a8784c7840e38e63ed5fbde62b1ceab004947264d721",
+      "theorem_rc": 0,
+      "typing_rc": 0,
+      "mutants_rejected": "4/4"
+    },
+    "total_mutants_rejected": "9/9"
   },
   "artifacts_sha256": {
     "tok_r50k_4096.bin": "22b703cfb72b395681d78101b7d16e66b1f01a441971fa3311914edd63fc24e1",
     "scagi_ts7m_q3.bin": "a54466068e1be8bc0042827714c543a83f002ea516845bb65f3ccff0a9717d82",
-    "scagi_ts2m_q4.bin": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
+    "scagi_turbo_o1_q4.bin": "619cd48cf2ebf80b5fa7bdd9f0566ee88b01c5330ea18d59885b78ba9713b11e",
     "scagi_dyadic_q4.bin": "b37654c633a0c13feedb147aec303c3d218f5246673cf58d1c98db7a8e2f7180",
+    "scagi_ts2m_q4.bin": "5004365bfb1b6be52d389cd34b0558a8442561addb1eab80b6708fe3a6bc8d8c",
     "scagi_counts_r50k.bin": "758e18b209caebaf2b4a57bdc7812e61531556ea82a8d25c4751c856c44870a1",
     "libscagi_esp32_rattle.so": "ebbbd7a7ad1de8f7935e815847073c0f19bce88248a21474ebe0ce0d1a522538",
+    "libscagi_cyd_hw_emu.so": "5e009d4875fee2325a4a1381b991881d549fca71c92c2d9d967b5e355189b675",
     "libscagi_esp32_c.so": "56e2206d934682234e6fcb9951a4f151f2852fd2c30095c9498676ec8a2eccaa",
     "engine.js": "c0b97101e37edbff96a19d1f693cf2dff596089a2256d057b57335ebcb1ead36"
   },
-  "four_way_parity": {
+  "five_way_parity": {
     "c11_portable": {
       "tokenizer_exact": "4/4",
       "m4_ts7m_q3": {
         "argmax": "4/4",
         "max_abs": 7.63e-06,
-        "x86_tok_per_sec": 90.8
+        "x86_tok_per_sec": 71.6
       },
-      "m1_ts2m_q4": {
+      "m5_turbo_o1_q4": {
         "argmax": "4/4",
-        "max_abs": 9.54e-06,
-        "x86_tok_per_sec": 301.3
+        "max_abs": 1.264e-05,
+        "x86_tok_per_sec": 1040.9
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
         "max_abs": 5.72e-06,
-        "x86_tok_per_sec": 189.2
+        "x86_tok_per_sec": 237.9
       },
-      "m3_counts_v2": {
+      "m1_ts2m_q4": {
+        "argmax": "4/4",
+        "max_abs": 9.54e-06,
+        "x86_tok_per_sec": 264.9
+      },
+      "m3_counts_v3": {
         "argmax": "4/4",
         "max_abs": 1.435e-05,
-        "x86_tok_per_sec": 49826.9
+        "x86_tok_per_sec": 51577.4
       }
     },
     "rattle_native_o3_no_fallback": {
       "m4_ts7m_q3": {
         "argmax": "4/4",
         "max_abs": 1.001e-05,
-        "x86_tok_per_sec": 77.4
+        "x86_tok_per_sec": 74.6
       },
-      "m1_ts2m_q4": {
+      "m5_turbo_o1_q4": {
         "argmax": "4/4",
-        "max_abs": 7.63e-06,
-        "x86_tok_per_sec": 168.5
+        "max_abs": 8.82e-06,
+        "x86_tok_per_sec": 887.7
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
         "max_abs": 1.001e-05,
-        "x86_tok_per_sec": 211.2
+        "x86_tok_per_sec": 233.9
       },
-      "m3_counts_v2": {
+      "m1_ts2m_q4": {
+        "argmax": "4/4",
+        "max_abs": 7.63e-06,
+        "x86_tok_per_sec": 272.5
+      },
+      "m3_counts_v3": {
         "argmax": "4/4",
         "max_abs": 1.435e-05,
-        "x86_tok_per_sec": 39491.5
+        "x86_tok_per_sec": 41102.2
+      }
+    },
+    "rattle_cyd_hw_emulator_xip": {
+      "turbo": {
+        "argmax": "4/4",
+        "max_abs": 8.82e-06
+      },
+      "dyadic": {
+        "argmax": "4/4",
+        "max_abs": 1.001e-05
+      },
+      "ts7m": {
+        "argmax": "4/4",
+        "max_abs": 1.001e-05
+      },
+      "ts2m": {
+        "argmax": "4/4",
+        "max_abs": 7.63e-06
+      },
+      "counts": {
+        "argmax": "4/4",
+        "max_abs": 1.435e-05
       }
     },
     "browser_js_engine": {
@@ -72,20 +117,25 @@
         "max_abs": 6.65e-06,
         "js_tok_per_sec": 39.3
       },
-      "m1_ts2m_q4": {
+      "m5_turbo_o1_q4": {
         "argmax": "4/4",
-        "max_abs": 6.85e-06,
-        "js_tok_per_sec": 119.7
+        "max_abs": 8.1e-06,
+        "js_tok_per_sec": 603.6
       },
       "m2_dyadic_q4": {
         "argmax": "4/4",
         "max_abs": 5.37e-06,
-        "js_tok_per_sec": 124.6
+        "js_tok_per_sec": 123.3
       },
-      "m3_counts_v2": {
+      "m1_ts2m_q4": {
+        "argmax": "4/4",
+        "max_abs": 6.85e-06,
+        "js_tok_per_sec": 118.5
+      },
+      "m3_counts_v3": {
         "argmax": "4/4",
         "max_abs": 4.8e-07,
-        "js_tok_per_sec": 19023.2
+        "js_tok_per_sec": 14676.8
       }
     }
   }

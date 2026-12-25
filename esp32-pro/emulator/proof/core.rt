@@ -1,0 +1,3 @@
+#![dialect(Rattle)]
+#[lang = "prelude"] pub mod prelude {}
+#[lang = "option"] pub enum Option<T> { None, Some(T) }

@@ -214,29 +214,70 @@
         "eval_tokens": 8192,
         "eval_bytes": 26000
       }
+    },
+    "scagi_turbo_o1_q4": {
+      "name": "ScAGI-Turbo-O1-473K (ESP32 Hardware Speed Champion, Q4_0)",
+      "base": "Hardware-native 4L Dual-Timescale Gated-Dyadic (distilled from 7.4M v3 on RTX 2060 for 80 MHz QIO Flash + Wi-Fi-ON DRAM)",
+      "arch": "4L Gated-Dyadic D=96 d_emb=32 FF=192, O(1) 3.0 KiB DRAM state (zero KV cache)",
+      "params": 472928,
+      "flash_bytes": 271700,
+      "sram_state_bytes": 3072,
+      "sram_total_est_bytes": 15360,
+      "train_steps": 4200,
+      "train_tokens": 17203200,
+      "train_wall_sec": 548.06,
+      "q4_0_val": {
+        "tok_nll": 2.4775,
+        "tok_ppl": 11.912,
+        "bpb": 1.0927,
+        "top1_acc_pct": 46.45,
+        "eval_tokens": 16384,
+        "eval_bytes": 53592
+      },
+      "q4_0_test": {
+        "tok_nll": 2.464,
+        "tok_ppl": 11.752,
+        "bpb": 1.0916,
+        "top1_acc_pct": 46.67,
+        "eval_tokens": 16384,
+        "eval_bytes": 53352
+      },
+      "chat_heldout_test": {
+        "tok_nll": 3.0486,
+        "tok_ppl": 21.087,
+        "bpb": 1.3858,
+        "top1_acc_pct": 47.78,
+        "eval_tokens": 8192,
+        "eval_bytes": 26000
+      },
+      "sha256": "619cd48cf2ebf80b5fa7bdd9f0566ee88b01c5330ea18d59885b78ba9713b11e"
     }
   },
   "samples": {
     "Once upon a time, there was a little girl named Lily.": {
       "ts7m_q3": "Once upon a time, there was a little girl named Lily. She loved to play with her toys and make funny faces. One day, she found a big box of toys in her room. She was very happy and wanted to play with them.\nLily took the toys and started to",
       "dyadic_q4": "Once upon a time, there was a little girl named Lily. She had a big, red ball that she loved to play with. One day, she saw a big, red ball. She wanted to play with it, but she was too small.\nLily's friend, Tom, came to play.",
-      "counts": "Once upon a time, there was a little girl named Lily. She loved to play with his toys. One day, she saw a big tree. The tree had many friends. They played together every day.\nOne day, a little girl named Lily."
+      "counts": "Once upon a time, there was a little girl named Lily. She loved to play with his toys. One day, she saw a big tree. The tree had many friends. They played together every day.\nOne day, a little girl named Lily.",
+      "turbo_o1_q4": "Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she saw a big, red ball. She wanted to play with it.\nLily saw a big box of flowers. She wanted to play with it. She wanted"
     },
     "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says:": {
       "ts7m_q3": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there, is that a friendly little robin",
       "dyadic_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there, is that a pair of ice",
-      "counts": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! It smells so sweet and keeps our hands cozy in the cold.\nSnowy says: That sounds wonderful! Look over there"
+      "counts": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! It smells so sweet and keeps our hands cozy in the cold.\nSnowy says: That sounds wonderful! Look over there",
+      "turbo_o1_q4": "Snowy says: Look, Santa, I found a shiny red sled!\nSanta says: Ho ho ho! We can slide down the snowy hill and laugh all afternoon!\nSnowy says: That sounds wonderful! Look over there, is that a t"
     },
     "User: What are you?\nScAGI:": {
       "ts7m_q3": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.\nUser: How do you work without internet",
       "dyadic_q4": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.",
-      "counts": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.\nUser"
+      "counts": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels.\nUser",
+      "turbo_o1_q4": "User: What are you?\nScAGI: I am ScAGI Pocket, an offline language model running locally with an OpenAI BPE tokenizer and Rattle-verified kernels."
     },
     "User: Merry Christmas!\nScAGI:": {
       "ts2m_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
       "dyadic_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
       "counts": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.\nUser: What are",
-      "ts7m_q3": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop."
+      "ts7m_q3": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop.",
+      "turbo_o1_q4": "User: Merry Christmas!\nScAGI: Merry Christmas! May the snow fall gently and the aurora shine bright over your workshop."
     },
     "User: Hi! How is your day going? Do you have any weekend plans?\nScAGI:": {
       "ts7m_q3": "User: Hi! How is your day going? Do you have any weekend plans?\nScAGI: I do. What's your sister's birthday?\nUser: She's birthday. I have a lot of siblings and a lot of siblings. Do you have any siblings?\nScAG",

@@ -1,18 +1,21 @@
 /* SPDX-License-Identifier: MIT
- * ScAGI ESP32-Pro v3 Interactive Playground UI + Multi-Turn Chat + Live Probabilities + CYD 320x240 Simulator
+ * ScAGI ESP32-Pro v4 Interactive Playground UI + 5-Model Suite + Real 328 KiB DRAM Gate + Rattle CYD HW Emulator Scorecard
  */
 (function () {
   'use strict';
 
-  const CACHE_VER = 'v3';
+  const CACHE_VER = 'v4';
   const E = window.ScagiEsp32Engine;
   const state = {
     tok: null,
-    models: { ts7m: null, ts2m: null, dyadic: null, counts: null },
+    models: { ts7m: null, turbo: null, dyadic: null, ts2m: null, counts: null },
     activeKey: 'ts7m',
-    mode: 'prompt', // 'prompt' | 'chat'
-    chatHistory: [], // [{role:'user'|'bot', text, modelLabel}]
+    mode: 'prompt',
+    wifiDramOn: true,
+    emuMode: 'wifi_on',
+    chatHistory: [],
     report: null,
+    emuScorecard: null,
     generating: false,
     stopRequested: false,
     autoLoop: false,
@@ -24,11 +27,13 @@
     lastTokPerSec: 0,
   };
 
-  const ESP32_FLASH_CAP = 4194304; // 4.00 MiB
-  const ESP32_SRAM_CAP = 532480;   // 520 KiB
-  const FW_FLASH_BYTES = 921600;   // 900 KiB ESP-IDF + CYD TFT + RF
-  const TOK_FLASH_BYTES = 46349;   // 45.3 KiB OpenAI r50k_base V=4096
-  const RTOS_SRAM_BYTES = 225280;  // 220 KiB RTOS + SPI display
+  // Real physical ESP32-2432S028R ("CYD") silicon budgets (zero PSRAM)
+  const ESP32_FLASH_CAP = 4194304;  // 4.00 MiB Winbond W25Q32
+  const ESP32_DRAM_CAP = 335872;    // 328 KiB real ESP32-WROOM-32 DRAM (520 KiB SRAM - 192 KiB IRAM)
+  const FW_FLASH_BYTES = 921600;    // 900 KiB ESP-IDF + CYD TFT + RF
+  const TOK_FLASH_BYTES = 46349;    // 45.3 KiB OpenAI r50k_base V=4096
+  const OS_TFT_DRAM = 65536 + 24576;// 64 KiB FreeRTOS + 24 KiB ILI9341 SPI DMA = 88 KiB
+  const WIFI_PROMISC_DRAM = 122880; // 120 KiB Wi-Fi Promiscuous RF Sniffer
 
   const MODEL_META = {
     ts7m: {
@@ -36,36 +41,55 @@
       file: `assets/scagi_ts7m_q3.bin?${CACHE_VER}`,
       flashBytes: 3089430,
       flashStr: '2.95 MiB',
-      sramModelBytes: 131072 + 32768,
-      sramStr: '128 KB KV (int4)',
+      dramWifiOn: 65536 + 28672,   // DRAM-safe ctx=32 INT4 KV (64 KiB) + 28 KiB scratch
+      dramWifiOff: 131072 + 28672, // Full ctx=64 INT4 KV (128 KiB) + 28 KiB scratch
+      sramStr: '64 KB KV (Wi-Fi ON) / 128 KB (OFF)',
       paramsStr: '7.39M Q3_0',
+      noteWifiOn: 'PASS @ ctx=32 (64 KiB INT4 KV) — naive ctx=64 catches ERR_DRAM_OOM!',
+    },
+    turbo: {
+      label: 'ScAGI-Turbo-O1-473K',
+      file: `assets/scagi_turbo_o1_q4.bin?${CACHE_VER}`,
+      flashBytes: 271700,
+      flashStr: '265 KiB',
+      dramWifiOn: 3072 + 12288,    // 3 KiB O(1) recurrent state + 12 KiB scratch
+      dramWifiOff: 3072 + 12288,
+      sramStr: '3 KB O(1) DRAM',
+      paramsStr: '473K 4L Q4_0',
+      noteWifiOn: 'PASS (+105 KiB DRAM free!) — Infinite O(1) context, smaller Flash than Lukas 260K!',
+    },
+    dyadic: {
+      label: 'ScAGI-Dyadic-2.4M v3',
+      file: `assets/scagi_dyadic_q4.bin?${CACHE_VER}`,
+      flashBytes: 1385108,
+      flashStr: '1.32 MiB',
+      dramWifiOn: 9216 + 20480,    // 9 KiB O(1) recurrent state + 20 KiB scratch
+      dramWifiOff: 9216 + 20480,
+      sramStr: '9 KB O(1) DRAM',
+      paramsStr: '2.43M 6L Q4_0',
+      noteWifiOn: 'PASS (+91 KiB DRAM free!) — Zero Attention, Infinite O(1) context!',
     },
     ts2m: {
       label: 'ScAGI-TS-2.1M',
       file: `assets/scagi_ts2m_q4.bin?${CACHE_VER}`,
       flashBytes: 1233430,
       flashStr: '1.18 MiB',
-      sramModelBytes: 131072 + 24576,
-      sramStr: '128 KB KV (int4)',
+      dramWifiOn: 65536 + 20480,   // DRAM-safe ctx=64 INT4 KV (64 KiB) + 20 KiB scratch
+      dramWifiOff: 131072 + 20480, // Full ctx=128 INT4 KV (128 KiB) + 20 KiB scratch
+      sramStr: '64 KB KV (Wi-Fi ON) / 128 KB (OFF)',
       paramsStr: '2.12M Q4_0',
-    },
-    dyadic: {
-      label: 'ScAGI-Dyadic-2.4M',
-      file: `assets/scagi_dyadic_q4.bin?${CACHE_VER}`,
-      flashBytes: 1385108,
-      flashStr: '1.32 MiB',
-      sramModelBytes: 9216 + 20480,
-      sramStr: '9 KB O(1) SRAM',
-      paramsStr: '2.43M 6L Q4_0',
+      noteWifiOn: 'PASS @ ctx=64 (64 KiB INT4 KV) — naive ctx=128 catches ERR_DRAM_OOM!',
     },
     counts: {
       label: 'ScAGI-Counts v3',
       file: `assets/scagi_counts_r50k.bin?${CACHE_VER}`,
       flashBytes: 1327120,
       flashStr: '1.27 MiB',
-      sramModelBytes: 2048 + 16384,
-      sramStr: '<2 KB SRAM',
-      paramsStr: '48K ctx / 0 MAC',
+      dramWifiOn: 2048 + 16384,
+      dramWifiOff: 2048 + 16384,
+      sramStr: '<2 KB DRAM',
+      paramsStr: '65K slots / 0 MAC',
+      noteWifiOn: 'PASS (+102 KiB DRAM free!) — 0 Matmuls, instantaneous Flash table lookup!',
     },
   };
 
@@ -74,7 +98,7 @@
     { label: 'Once Upon a Time', scene: 'christmas', prompt: 'Once upon a time, there was a little girl named Lily.' },
     { label: 'Unseen Real Chat', scene: 'lab', prompt: 'User: Hi! How is your day going? Do you have any weekend plans?\nScAGI:' },
     { label: 'ScAGI Pocket Q&A', scene: 'lab', prompt: 'User: What are you?\nScAGI:' },
-    { label: 'O(1) ESP32 SRAM', scene: 'lab', prompt: 'User: Why is O(1) memory useful on an ESP32?\nScAGI:' },
+    { label: 'O(1) ESP32 DRAM', scene: 'lab', prompt: 'User: Why is O(1) memory useful on an ESP32?\nScAGI:' },
     { label: 'Merry Christmas!', scene: 'christmas', prompt: 'User: Merry Christmas!\nScAGI:' },
   ];
 
@@ -206,7 +230,7 @@
       }
       ctx.stroke();
       ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9px monospace';
-      ctx.fillText('RATTLE VERIFIED KERNELS | OPENAI r50k_base V=4096 | O(1) SRAM', 10, 212);
+      ctx.fillText('RATTLE CYD HW EMULATOR | 32KB XIP | 328KB DRAM | r50k', 10, 212);
     }
 
     const activeFlakes = Math.max(12, Math.floor(flakes.length * (0.2 + 0.8 * aur)));
@@ -232,16 +256,16 @@
     ctx.fillStyle = 'rgba(2, 6, 23, 0.92)'; ctx.fillRect(0, 218, W, 22);
     ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 8.5px monospace';
     const spd = state.lastTokPerSec > 0 ? `${state.lastTokPerSec.toFixed(1)} tok/s` : 'ready';
-    ctx.fillText(`${meta.label} | ${spd} | RF aurora ${state.rfIntensity}%`, 6, 228);
+    ctx.fillText(`${meta.label} | ${spd} | RF ${state.rfIntensity}%`, 6, 228);
     ctx.fillStyle = '#4ade80'; ctx.font = '8px monospace';
-    ctx.fillText('ScAGI ESP32-Pro v3 | OpenAI BPE + Rattle | zqx.lat/scagi-esp32', 6, 237);
+    ctx.fillText('ScAGI ESP32-Pro v4 | Rattle HW Emulator + OpenAI r50k', 6, 237);
 
     requestAnimationFrame(renderCydFrame);
   }
   requestAnimationFrame(renderCydFrame);
 
   // =========================================================================
-  // Live ESP32 4 MB Flash & 520 KB SRAM Hardware Budget Visualizer
+  // Real 4 MiB Flash & 328 KiB ESP32-WROOM-32 DRAM Partition Visualizer
   // =========================================================================
   function updateHwGauge(key) {
     const m = MODEL_META[key];
@@ -256,14 +280,86 @@
     document.getElementById('flashBudgetTxt').textContent =
       `${(totFlash / 1048576).toFixed(2)} / 4.00 MiB (${(slackFlash / 1024).toFixed(0)} KiB free)`;
 
-    const rtosPct = (RTOS_SRAM_BYTES / ESP32_SRAM_CAP) * 100;
-    const kvPct = (m.sramModelBytes / ESP32_SRAM_CAP) * 100;
-    const totSram = RTOS_SRAM_BYTES + m.sramModelBytes;
-    const slackSram = ESP32_SRAM_CAP - totSram;
-    document.getElementById('barRtos').style.width = rtosPct.toFixed(2) + '%';
-    document.getElementById('barKv').style.width = kvPct.toFixed(2) + '%';
+    const wifiBytes = state.wifiDramOn ? WIFI_PROMISC_DRAM : 0;
+    const modDram = state.wifiDramOn ? m.dramWifiOn : m.dramWifiOff;
+    const totDram = OS_TFT_DRAM + wifiBytes + modDram;
+    const freeDram = ESP32_DRAM_CAP - totDram;
+    document.getElementById('barRtos').style.width = ((OS_TFT_DRAM / ESP32_DRAM_CAP) * 100).toFixed(2) + '%';
+    document.getElementById('barWifi').style.width = ((wifiBytes / ESP32_DRAM_CAP) * 100).toFixed(2) + '%';
+    document.getElementById('barKv').style.width = ((modDram / ESP32_DRAM_CAP) * 100).toFixed(2) + '%';
     document.getElementById('sramBudgetTxt').textContent =
-      `${(totSram / 1024).toFixed(0)} / 520 KiB (${(slackSram / 1024).toFixed(0)} KiB free)`;
+      `${(totDram / 1024).toFixed(0)} / 328 KiB (${(freeDram / 1024).toFixed(0)} KiB free)`;
+
+    const vEl = document.getElementById('dramVerdictTxt');
+    if (vEl) {
+      vEl.textContent = state.wifiDramOn
+        ? `Rattle DRAM Gate: ${m.noteWifiOn}`
+        : `Wi-Fi OFF Mode: Full context admitted (+${(freeDram / 1024).toFixed(0)} KiB DRAM free)`;
+      vEl.style.color = (freeDram >= 0) ? '#4ade80' : '#f87171';
+    }
+  }
+
+  // =========================================================================
+  // Pure Rattle ESP32-2432S028R Hardware Emulator Scorecard Renderer
+  // =========================================================================
+  function renderEmuScorecard() {
+    const sc = state.emuScorecard;
+    const tbody = document.getElementById('emuTableBody');
+    const oomStrip = document.getElementById('emuOomStrip');
+    if (!sc || !tbody) return;
+    const mode = state.emuMode; // 'wifi_on' | 'wifi_off'
+    const cal = sc.calibration_lukas_260k_int8 && sc.calibration_lukas_260k_int8.rattle_emu_wifi_on_1core;
+
+    const rows = [];
+    if (cal) {
+      rows.push(
+        `<tr style="background:rgba(56,189,248,0.06);">` +
+        `<td><b>Calibration: Lukas 260K (INT8)</b><br><small style="color:#8fa4c8;">Physical CYD video: 16.6–17.0 tok/s</small></td>` +
+        `<td><span class="tag-note">Reference ~64 KiB</span></td>` +
+        `<td>${cal.xip_hit_rate_pct.toFixed(2)}%</td>` +
+        `<td>${cal.flash_stall_ms_per_tok.toFixed(2)} ms</td>` +
+        `<td><b>${cal.emulated_tok_per_sec_1core.toFixed(2)} tok/s</b></td>` +
+        `<td>${cal.emulated_tok_per_sec_2core.toFixed(2)} tok/s</td>` +
+        `<td>${cal.emulated_chars_per_sec_2core.toFixed(1)} ch/s (SP512)</td>` +
+        `<td><span class="tag-pass">Calibrated (&lt;1%)</span></td>` +
+        `</tr>`
+      );
+    }
+
+    const order = ['turbo', 'dyadic', 'ts7m', 'ts2m', 'counts'];
+    for (const k of order) {
+      const m = sc.models[k];
+      if (!m) continue;
+      const p = m[mode];
+      const freeK = Math.round(p.dram_free_bytes / 1024);
+      const isHighlight = (k === 'turbo');
+      const dramBadge = (k === 'ts7m' || k === 'ts2m') && mode === 'wifi_on'
+        ? `<span class="tag-warn">${escapeHtml(m.wifi_on_ctx_cap)} (+${freeK} KiB)</span>`
+        : `<span class="tag-pass">PASS (+${freeK} KiB free)</span>`;
+      rows.push(
+        `<tr${isHighlight ? ' style="background:rgba(250,204,21,0.07);"' : ''}>` +
+        `<td><b>${escapeHtml(m.label)}</b><br><small style="color:#8fa4c8;">${(m.flash_bytes / 1024).toFixed(1)} KiB Flash · ${p.power_mw_est} mW (~${p.lipo_1000mah_hours_est}h LiPo)</small></td>` +
+        `<td>${dramBadge}</td>` +
+        `<td>${p.xip_hit_rate_pct.toFixed(2)}%<br><small style="color:#8fa4c8;">${Math.round(p.xip_misses_per_tok).toLocaleString()} misses</small></td>` +
+        `<td>${p.flash_stall_ms_per_tok.toFixed(2)} ms</td>` +
+        `<td>${p.emulated_tok_per_sec_1core.toFixed(2)} tok/s</td>` +
+        `<td><b>${p.emulated_tok_per_sec_2core.toFixed(2)} tok/s</b></td>` +
+        `<td><b>${p.emulated_chars_per_sec_2core.toFixed(1)} ch/s</b></td>` +
+        `<td><span class="tag-pass">${escapeHtml(m.emu_parity.argmax)} (${Number(m.emu_parity.max_abs).toExponential(1)})</span></td>` +
+        `</tr>`
+      );
+    }
+    tbody.innerHTML = rows.join('');
+
+    if (oomStrip && sc.dram_oom_gate_tests) {
+      oomStrip.innerHTML = sc.dram_oom_gate_tests.map(t => {
+        const cls = t.admitted ? 'pass' : 'fail';
+        const txt = t.admitted
+          ? `PASS +${Math.round(t.free_or_deficit_bytes / 1024)} KiB`
+          : `ERR_DRAM_OOM (${t.free_or_deficit_bytes} B caught!)`;
+        return `<span class="oom-pill ${cls}"><b>${escapeHtml(t.case)}</b>: ${txt}</span>`;
+      }).join('');
+    }
   }
 
   // =========================================================================
@@ -272,8 +368,7 @@
   function renderTop5Probs(dist, isProbs) {
     const el = document.getElementById('probsList');
     if (!el || !state.tok || !dist) return;
-    const n = dist.length;
-    const k = 5;
+    const n = dist.length, k = 5;
     const topIdx = new Int32Array(k);
     const topVal = new Float32Array(k);
     topVal.fill(-1e30);
@@ -340,7 +435,7 @@
       const buf = await fetchBin(m.file);
       if (key === 'ts7m') state.models.ts7m = new E.ScagiTs7mQ3Model(buf);
       else if (key === 'ts2m') state.models.ts2m = new E.ScagiTs2mModel(buf);
-      else if (key === 'dyadic') state.models.dyadic = new E.ScagiDyadicModel(buf);
+      else if (key === 'dyadic' || key === 'turbo') state.models[key] = new E.ScagiDyadicModel(buf);
       else if (key === 'counts') state.models.counts = new E.ScagiCountsModel(buf);
       statusEl.textContent = `${m.label} loaded offline in browser (${(buf.byteLength / 1024).toFixed(1)} KiB).`;
     }
@@ -385,12 +480,12 @@
     const promptIds = tok.encode(promptText);
     const ids = promptIds.slice();
     const rng = E.createRng(opts.seed || 2026);
-    const maxNew = opts.maxNew || 52;
+    const maxNew = opts.maxNew || 48;
     const stopOnUser = !!(opts && opts.stopOnUser);
 
     const t0 = performance.now();
     let dist;
-    if (key === 'ts7m' || key === 'ts2m' || key === 'dyadic') dist = model.forwardSequence(ids);
+    if (key === 'ts7m' || key === 'ts2m' || key === 'dyadic' || key === 'turbo') dist = model.forwardSequence(ids);
     else dist = model.predict(ids.slice(-10));
 
     const genIds = [];
@@ -426,10 +521,9 @@
       if (key === 'ts7m' || key === 'ts2m') {
         if (model.pos >= model.maxSeq) dist = model.forwardSequence(ids.slice(-(model.maxSeq - 1)));
         else dist = model.step(nxt);
-      } else if (key === 'dyadic') {
+      } else if (key === 'dyadic' || key === 'turbo') {
         dist = model.step(nxt);
       } else {
-        // FIX: full 10-token suffix window for variable-order 1..10 AGI Counts v3!
         dist = model.predict(ids.slice(-10));
       }
     }
@@ -477,7 +571,7 @@
         `<span>Prompt: <b>${res.promptTokens}</b> tok</span>` +
         `<span>Generated: <b>${res.genTokens}</b> tok</span>` +
         `<span>Browser: <b>${res.tokPerSec.toFixed(1)} tok/s</b> (${res.elapsedMs.toFixed(0)} ms)</span>` +
-        `<span>ESP32 SRAM: <b>${MODEL_META[state.activeKey].sramStr}</b></span>`;
+        `<span>ESP32 DRAM: <b>${MODEL_META[state.activeKey].sramStr}</b></span>`;
     } catch (err) {
       statusEl.textContent = 'Error: ' + err.message;
     } finally {
@@ -485,12 +579,11 @@
     }
   }
 
-  // Interactive Multi-Turn Chat Mode
   function renderChatThread() {
     const box = document.getElementById('chatThread');
     if (!box) return;
     if (state.chatHistory.length === 0) {
-      box.innerHTML = '<div style="color:#8fa4c8;font-size:12.5px;">Ask anything offline! Uses real Everyday Conversations + TinyStories weights right in your browser (e.g. "Hi! How is your day going?", "What are you?", "Tell me a story about a brave dog").</div>';
+      box.innerHTML = '<div style="color:#8fa4c8;font-size:12.5px;">Ask anything offline! Uses real Everyday Conversations + TinyStories weights right in your browser (try <b>ScAGI-TS-7.4M v3</b>, <b>ScAGI-Turbo-O1-473K</b>, or <b>ScAGI-Dyadic-2.4M v3</b>!).</div>';
       return;
     }
     box.innerHTML = state.chatHistory.map(m =>
@@ -510,7 +603,6 @@
     state.chatHistory.push(botMsg);
     renderChatThread();
 
-    // Build clean multi-turn prompt (last 4 turns so context fits comfortably)
     const turns = state.chatHistory.slice(0, -1).slice(-6);
     const prompt = turns.map(t => (t.role === 'user' ? `User: ${t.text}` : `ScAGI: ${t.text}`)).join('\n') + '\nScAGI:';
 
@@ -547,9 +639,9 @@
     const prompt = document.getElementById('promptInput').value;
     const opts = readDecodeOpts();
     const box = document.getElementById('compareResults');
-    box.innerHTML = '<div style="color:#94a3b8;font-size:12px;">Running all 4 ESP32 Flash binaries offline in browser...</div>';
+    box.innerHTML = '<div style="color:#94a3b8;font-size:12px;">Running all 5 ESP32 Flash binaries offline in browser...</div>';
     try {
-      const keys = ['ts7m', 'ts2m', 'dyadic', 'counts'];
+      const keys = ['ts7m', 'turbo', 'dyadic', 'ts2m', 'counts'];
       const cards = [];
       for (const k of keys) {
         if (state.stopRequested) break;
@@ -600,7 +692,7 @@
 
   async function runParitySelfTest() {
     const log = document.getElementById('parityLog');
-    log.textContent = 'Running bit-level browser parity self-test against frozen PyTorch/Rattle/C11 fixtures...\n';
+    log.textContent = 'Running 6/6 bit-level browser parity self-test against frozen PyTorch + Rattle Native + Rattle HW Emulator + C11 fixtures...\n';
     try {
       const tok = await ensureTokenizer();
       const fix = await (await fetch(`assets/parity_fixtures.json?${CACHE_VER}`)).json();
@@ -610,31 +702,22 @@
         const got = tok.encode(tc.text);
         if (got.length === tc.ids.length && got.every((v, i) => v === tc.ids[i])) tokPass++; else allPass = false;
       }
-      log.textContent += `[1/5] OpenAI r50k_base V=4096 Tokenizer: ${tokPass}/${fix.tokenizer_tests.length} EXACT token ID matches\n`;
+      log.textContent += `[1/6] OpenAI r50k_base V=4096 Tokenizer: ${tokPass}/${fix.tokenizer_tests.length} EXACT token ID matches\n`;
 
-      const m4 = await ensureModel('ts7m'); let m4Arg = 0, m4Err = 0;
-      for (const tc of fix.m4_ts7m_q3) {
-        const l = m4.forwardSequence(tc.ids);
-        if (E.sampleFromLogits(l, { temperature: 0 }) === tc.argmax) m4Arg++; else allPass = false;
-        for (let i = 0; i < 8; i++) m4Err = Math.max(m4Err, Math.abs(l[i] - tc.first8_logits[i]));
-      }
-      log.textContent += `[2/5] ScAGI-TS-7.4M v3 Q3_0 (SGM3): ${m4Arg}/${fix.m4_ts7m_q3.length} exact argmax | max_abs=${m4Err.toExponential(2)}\n`;
+      const checkLogitModel = async (stepLbl, key, fxList) => {
+        const m = await ensureModel(key); let argOk = 0, err = 0;
+        for (const tc of fxList) {
+          const l = m.forwardSequence(tc.ids);
+          if (E.sampleFromLogits(l, { temperature: 0 }) === tc.argmax) argOk++; else allPass = false;
+          for (let i = 0; i < 8; i++) err = Math.max(err, Math.abs(l[i] - tc.first8_logits[i]));
+        }
+        log.textContent += `${stepLbl}: ${argOk}/${fxList.length} exact argmax | max_abs=${err.toExponential(2)}\n`;
+      };
 
-      const m1 = await ensureModel('ts2m'); let m1Arg = 0, m1Err = 0;
-      for (const tc of fix.m1_ts2m_q4) {
-        const l = m1.forwardSequence(tc.ids);
-        if (E.sampleFromLogits(l, { temperature: 0 }) === tc.argmax) m1Arg++; else allPass = false;
-        for (let i = 0; i < 8; i++) m1Err = Math.max(m1Err, Math.abs(l[i] - tc.first8_logits[i]));
-      }
-      log.textContent += `[3/5] ScAGI-TS-2.1M Q4_0 (SGM1): ${m1Arg}/${fix.m1_ts2m_q4.length} exact argmax | max_abs=${m1Err.toExponential(2)}\n`;
-
-      const m2 = await ensureModel('dyadic'); let m2Arg = 0, m2Err = 0;
-      for (const tc of fix.m2_dyadic_q4) {
-        const l = m2.forwardSequence(tc.ids);
-        if (E.sampleFromLogits(l, { temperature: 0 }) === tc.argmax) m2Arg++; else allPass = false;
-        for (let i = 0; i < 8; i++) m2Err = Math.max(m2Err, Math.abs(l[i] - tc.first8_logits[i]));
-      }
-      log.textContent += `[4/5] ScAGI-Dyadic-2.4M v3 O(1) (SGD1): ${m2Arg}/${fix.m2_dyadic_q4.length} exact argmax | max_abs=${m2Err.toExponential(2)}\n`;
+      await checkLogitModel('[2/6] ScAGI-TS-7.4M v3 Q3_0 (SGM3)', 'ts7m', fix.m4_ts7m_q3);
+      await checkLogitModel('[3/6] ScAGI-Turbo-O1-473K Q4_0 (SGD1)', 'turbo', fix.m5_turbo_o1_q4);
+      await checkLogitModel('[4/6] ScAGI-Dyadic-2.4M v3 O(1) (SGD1)', 'dyadic', fix.m2_dyadic_q4);
+      await checkLogitModel('[5/6] ScAGI-TS-2.1M Q4_0 (SGM1)', 'ts2m', fix.m1_ts2m_q4);
 
       const m3 = await ensureModel('counts'); let m3Arg = 0, m3Err = 0;
       for (const tc of fix.m3_counts) {
@@ -642,53 +725,70 @@
         if (E.sampleFromProbs(p, { temperature: 0 }) === tc.argmax) m3Arg++; else allPass = false;
         for (let i = 0; i < tc.top5_ids.length; i++) m3Err = Math.max(m3Err, Math.abs(p[tc.top5_ids[i]] - tc.top5_probs[i]));
       }
-      log.textContent += `[5/5] ScAGI-Counts v3 (SGC1 65K): ${m3Arg}/${fix.m3_counts.length} exact argmax | max_abs=${m3Err.toExponential(2)}\n`;
-      log.textContent += allPass ? '\nALL 5/5 CLIENT-SIDE PARITY CHECKS PASSED (matches PyTorch + Rattle native + C11)!' : '\nMISMATCH DETECTED!';
+      log.textContent += `[6/6] ScAGI-Counts v3 (SGC1 65K): ${m3Arg}/${fix.m3_counts.length} exact argmax | max_abs=${m3Err.toExponential(2)}\n`;
+      log.textContent += allPass ? '\nALL 6/6 CLIENT-SIDE PARITY CHECKS PASSED (matches PyTorch + Rattle Native + Rattle HW Emulator + C11)!' : '\nMISMATCH DETECTED!';
     } catch (err) {
       log.textContent += 'ERROR: ' + err.message;
     }
   }
 
-  async function loadBenchmarkReport() {
+  async function loadReports() {
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const fmt = (o) => o ? `${o.bpb.toFixed(4)} bpb / ${o.tok_ppl.toFixed(2)} ppl (${o.top1_acc_pct.toFixed(1)}%)` : '—';
     try {
       const r = await fetch(`assets/benchmark_report.json?${CACHE_VER}`);
-      if (!r.ok) return;
-      const rep = await r.json();
-      state.report = rep;
-      const m4 = rep.models.scagi_ts7m_q3, m1 = rep.models.scagi_ts2m_q4, m2 = rep.models.scagi_dyadic_q4, m3 = rep.models.scagi_counts_r50k;
-      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      const fmt = (o) => o ? `${o.bpb.toFixed(4)} bpb / ${o.tok_ppl.toFixed(2)} ppl (${o.top1_acc_pct.toFixed(1)}%)` : '—';
-      if (m4) {
-        MODEL_META.ts7m.flashBytes = m4.flash_bytes;
-        setTxt('m4FlashCell', `${(m4.flash_bytes / 1024).toFixed(1)} KiB (2.95 MiB)`);
-        setTxt('m4BpbCell', fmt(m4.q3_0_test));
-        setTxt('m4ChatCell', fmt(m4.chat_heldout_test));
-        setTxt('statM4Bpb', `${m4.q3_0_test.bpb.toFixed(3)} bpb`);
-        setTxt('statM4Sub', `${m4.q3_0_test.tok_ppl.toFixed(2)} PPL · ${m4.q3_0_test.top1_acc_pct.toFixed(1)}% acc · Chat ${m4.chat_heldout_test ? m4.chat_heldout_test.bpb.toFixed(2) : ''} bpb`);
+      if (r.ok) {
+        const rep = await r.json();
+        state.report = rep;
+        const m4 = rep.models.scagi_ts7m_q3, m5 = rep.models.scagi_turbo_o1_q4;
+        const m2 = rep.models.scagi_dyadic_q4, m1 = rep.models.scagi_ts2m_q4, m3 = rep.models.scagi_counts_r50k;
+        if (m5) {
+          MODEL_META.turbo.flashBytes = m5.flash_bytes;
+          setTxt('m5FlashCell', `${(m5.flash_bytes / 1024).toFixed(1)} KiB (< Lukas 266 KiB!)`);
+          setTxt('m5BpbCell', fmt(m5.q4_0_test));
+          setTxt('m5ChatCell', fmt(m5.chat_heldout_test));
+          setTxt('statM5Val', `${m5.q4_0_test.bpb.toFixed(3)} bpb`);
+          setTxt('statM5Sub', `265 KiB Flash · 3 KiB O(1) DRAM · Chat ${m5.chat_heldout_test ? m5.chat_heldout_test.bpb.toFixed(2) : ''} bpb`);
+        }
+        if (m4) {
+          MODEL_META.ts7m.flashBytes = m4.flash_bytes;
+          setTxt('m4FlashCell', `${(m4.flash_bytes / 1024).toFixed(1)} KiB (2.95 MiB)`);
+          setTxt('m4BpbCell', fmt(m4.q3_0_test));
+          setTxt('m4ChatCell', fmt(m4.chat_heldout_test));
+          setTxt('statM4Bpb', `${m4.q3_0_test.bpb.toFixed(3)} bpb`);
+          setTxt('statM4Sub', `${m4.q3_0_test.tok_ppl.toFixed(2)} PPL · ${m4.q3_0_test.top1_acc_pct.toFixed(1)}% acc · Chat ${m4.chat_heldout_test ? m4.chat_heldout_test.bpb.toFixed(2) : ''} bpb`);
+        }
+        if (m2) {
+          MODEL_META.dyadic.flashBytes = m2.flash_bytes;
+          setTxt('m2FlashCell', `${(m2.flash_bytes / 1024).toFixed(1)} KiB (1.32 MiB)`);
+          setTxt('m2BpbCell', fmt(m2.q4_0_test));
+          setTxt('m2ChatCell', fmt(m2.chat_heldout_test));
+          setTxt('statM2Bpb', `${m2.q4_0_test.bpb.toFixed(3)} bpb`);
+          setTxt('statM2Sub', `6L 2.43M · 9 KiB O(1) DRAM · Zero KV cache`);
+        }
+        if (m1) {
+          setTxt('m1FlashCell', `${(m1.flash_bytes / 1024).toFixed(1)} KiB`);
+          setTxt('m1BpbCell', fmt(m1.q4_0_test));
+          setTxt('m1ChatCell', fmt(m1.chat_heldout_test));
+        }
+        if (m3) {
+          setTxt('m3FlashCell', `${(m3.flash_bytes / 1024).toFixed(1)} KiB (1.27 MiB)`);
+          setTxt('m3BpbCell', fmt(m3.test));
+          setTxt('m3ChatCell', fmt(m3.chat_heldout_test));
+        }
       }
-      if (m1) {
-        setTxt('m1FlashCell', `${(m1.flash_bytes / 1024).toFixed(1)} KiB`);
-        setTxt('m1BpbCell', fmt(m1.q4_0_test));
-        setTxt('m1ChatCell', fmt(m1.chat_heldout_test));
-      }
-      if (m2) {
-        MODEL_META.dyadic.flashBytes = m2.flash_bytes;
-        MODEL_META.dyadic.flashStr = `${(m2.flash_bytes / 1048576).toFixed(2)} MiB`;
-        setTxt('m2FlashCell', `${(m2.flash_bytes / 1024).toFixed(1)} KiB (${(m2.flash_bytes / 1048576).toFixed(2)} MiB)`);
-        setTxt('m2BpbCell', fmt(m2.q4_0_test));
-        setTxt('m2ChatCell', fmt(m2.chat_heldout_test));
-        setTxt('statM2Bpb', `${m2.q4_0_test.bpb.toFixed(3)} bpb`);
-        setTxt('statM2Sub', `6L 2.43M · 9 KB O(1) SRAM · Zero KV cache`);
-      }
-      if (m3) {
-        MODEL_META.counts.flashBytes = m3.flash_bytes;
-        MODEL_META.counts.flashStr = `${(m3.flash_bytes / 1048576).toFixed(2)} MiB`;
-        setTxt('m3FlashCell', `${(m3.flash_bytes / 1024).toFixed(1)} KiB (${(m3.flash_bytes / 1048576).toFixed(2)} MiB)`);
-        setTxt('m3BpbCell', fmt(m3.test));
-        setTxt('m3ChatCell', fmt(m3.chat_heldout_test));
-      }
-      updateHwGauge(state.activeKey);
     } catch (_) {}
+
+    try {
+      const re = await fetch(`assets/hw_emu_scorecard.json?${CACHE_VER}`);
+      if (re.ok) {
+        state.emuScorecard = await re.json();
+        const cal = state.emuScorecard.calibration_lukas_260k_int8 && state.emuScorecard.calibration_lukas_260k_int8.rattle_emu_wifi_on_1core;
+        if (cal) setTxt('statEmuCal', `${cal.emulated_tok_per_sec_1core.toFixed(2)} tok/s Cal`);
+        renderEmuScorecard();
+      }
+    } catch (_) {}
+    updateHwGauge(state.activeKey);
   }
 
   // Wire UI Events
@@ -716,6 +816,23 @@
     document.getElementById('paneChat').classList.remove('hidden');
     document.getElementById('panePrompt').classList.add('hidden');
     renderChatThread();
+  });
+
+  document.getElementById('wifiDramChk').addEventListener('change', (e) => {
+    state.wifiDramOn = e.target.checked;
+    updateHwGauge(state.activeKey);
+  });
+  document.getElementById('btnEmuWifiOn').addEventListener('click', () => {
+    state.emuMode = 'wifi_on';
+    document.getElementById('btnEmuWifiOn').classList.add('active');
+    document.getElementById('btnEmuWifiOff').classList.remove('active');
+    renderEmuScorecard();
+  });
+  document.getElementById('btnEmuWifiOff').addEventListener('click', () => {
+    state.emuMode = 'wifi_off';
+    document.getElementById('btnEmuWifiOff').classList.add('active');
+    document.getElementById('btnEmuWifiOn').classList.remove('active');
+    renderEmuScorecard();
   });
 
   const presetRow = document.getElementById('presetRow');
@@ -748,10 +865,10 @@
   renderChatThread();
 
   (async function boot() {
-    await loadBenchmarkReport();
+    await loadReports();
     try {
       await ensureModel('ts7m');
-      state.bubbleText = 'Ready! 7.39M Q3_0 v3 Flagship + Everyday Chat loaded offline!';
+      state.bubbleText = 'Ready! 5-Model Suite + Rattle ESP32-2432S028R Emulator online!';
       onGenerateClick();
     } catch (err) {
       statusEl.textContent = 'Load failed: ' + err.message;

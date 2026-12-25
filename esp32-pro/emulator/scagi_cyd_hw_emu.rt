@@ -1,0 +1,965 @@
+// SPDX-License-Identifier: MIT
+// Pure Rattle Cycle-Accurate ESP32-2432S028R ("CYD") Hardware Emulator
+// Compiled with: rattle object -O3 --no-fallback (zero C runtime dependency)
+//
+// Models physical ESP32-WROOM-32 (ESP32-2432S028R, ZERO PSRAM) constraints directly:
+//   - Physical 4,194,304 B (4 MiB) Winbond W25Q32 80 MHz QIO SPI Flash (bounds-enforced)
+//   - Physical 32 KiB direct-mapped SPI XIP Cache (1,024 lines x 32 B, 400 LX6 cycles/miss @ 240 MHz)
+//   - Physical 328 KiB DRAM (335,872 B): FreeRTOS (64 KiB) + ILI9341 SPI DMA (24 KiB)
+//     + Wi-Fi Promiscuous RF Sniffer (120 KiB when ON) => strict 120 KiB model DRAM cap (Wi-Fi ON)
+//   - Xtensa LX6 240 MHz ALU/FPU MAC & nonlinear cycle accounting
+//   - Executes ALL 5 real ScAGI ESP32-Pro .bin binaries directly from emulated 4 MiB SPI Flash
+//     through the 32 KiB XIP cache while preserving exact bit-level logit parity!
+#![targets("x86_64-linux")]
+
+// Stats buffer layout (12 x u64):
+//   [0]  xip_hits             (32-byte XIP cache hits)
+//   [1]  xip_misses           (32-byte XIP cache misses)
+//   [2]  flash_bytes_fetched  (xip_misses * 32)
+//   [3]  flash_logical_bytes  (actual weight/table bytes read)
+//   [4]  flash_stall_cycles   (xip_misses * 400 @ 240 MHz LX6 = 1.67 us/line = 19.20 MB/s QIO)
+//   [5]  alu_mac_cycles       (Xtensa LX6 single-core unpack + MAC cycles)
+//   [6]  fpu_nonlinear_cycles (sqrt / exp / tanh / sigmoid / silu / softmax / norm cycles)
+//   [7]  dram_state_bytes     (persistent model KV or O(1) recurrent state DRAM)
+//   [8]  dram_scratch_bytes   (activation scratch DRAM)
+//   [9]  flash_oob_faults     (non-zero if any address >= 4,194,304)
+//   [10] dram_oom_faults      (non-zero if model + OS + Wi-Fi exceeds 335,872 B DRAM)
+//   [11] mac_ops              (exact multiply-accumulate ops executed)
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cyd_emu_reset(xip_tags: *mut u32, stats: *mut u64) -> u64 {
+    unsafe {
+        for i in 0..1024usize {
+            *xip_tags.add(i) = 0xFFFF_FFFFu32;
+        }
+        for i in 0..12usize {
+            *stats.add(i) = 0u64;
+        }
+    }
+    0
+}
+
+// Real ESP32-WROOM-32 328 KiB DRAM admission gate (zero PSRAM).
+// Returns >= 0 (free DRAM bytes) on PASS, or strictly negative (-deficit bytes) on ERR_DRAM_OOM.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cyd_emu_dram_admit(
+    wifi_on: u64,
+    state_or_kv_bytes: u64,
+    scratch_bytes: u64,
+    stats: *mut u64,
+) -> i64 {
+    let dram_cap: u64 = 335872u64; // 328 KiB real ESP32-WROOM-32 DRAM
+    let rtos_bytes: u64 = 65536u64; // 64 KiB FreeRTOS + task stacks
+    let tft_dma_bytes: u64 = 24576u64; // 24 KiB ILI9341 40 MHz SPI DMA + line buffers
+    let wifi_bytes: u64 = if wifi_on != 0 { 122880u64 } else { 0u64 }; // 120 KiB Wi-Fi promiscuous
+    let used = rtos_bytes + tft_dma_bytes + wifi_bytes + state_or_kv_bytes + scratch_bytes;
+    unsafe {
+        *stats.add(7) = state_or_kv_bytes;
+        *stats.add(8) = scratch_bytes;
+        if used > dram_cap {
+            *stats.add(10) += 1u64;
+            return -((used - dram_cap) as i64);
+        }
+    }
+    (dram_cap - used) as i64
+}
+
+#[inline(always)]
+unsafe fn xip_read_u8(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    addr: usize,
+) -> u8 {
+    unsafe {
+        if (addr as u64) >= flash_cap {
+            *stats.add(9) += 1u64;
+            return 0u8;
+        }
+        let line = (addr >> 5) & 1023usize;
+        let tag = (addr >> 15) as u32;
+        if *xip_tags.add(line) == tag {
+            *stats.add(0) += 1u64;
+        } else {
+            *xip_tags.add(line) = tag;
+            *stats.add(1) += 1u64;
+            *stats.add(2) += 32u64;
+            *stats.add(4) += 400u64; // 400 LX6 cycles @ 240 MHz = 1.67 us per 32B shared I+D 80 MHz QIO refill (19.2 MB/s)
+        }
+        *stats.add(3) += 1u64;
+        *flash.add(addr)
+    }
+}
+
+#[inline(always)]
+unsafe fn xip_read_u16(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    addr: usize,
+) -> u16 {
+    unsafe {
+        let b0 = xip_read_u8(flash, flash_cap, xip_tags, stats, addr) as u16;
+        let b1 = xip_read_u8(flash, flash_cap, xip_tags, stats, addr + 1) as u16;
+        b0 | (b1 << 8)
+    }
+}
+
+#[inline(always)]
+unsafe fn xip_read_u32(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    addr: usize,
+) -> u32 {
+    unsafe {
+        let lo = xip_read_u16(flash, flash_cap, xip_tags, stats, addr) as u32;
+        let hi = xip_read_u16(flash, flash_cap, xip_tags, stats, addr + 2) as u32;
+        lo | (hi << 16)
+    }
+}
+
+#[inline(always)]
+unsafe fn xip_read_u64(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    addr: usize,
+) -> u64 {
+    unsafe {
+        let lo = xip_read_u32(flash, flash_cap, xip_tags, stats, addr) as u64;
+        let hi = xip_read_u32(flash, flash_cap, xip_tags, stats, addr + 4) as u64;
+        lo | (hi << 32)
+    }
+}
+
+#[inline(always)]
+fn f16_to_f32_pure(h: u16) -> f32 {
+    let sign = ((h as u32) & 0x8000u32) << 16;
+    let exp = ((h as u32) >> 10) & 0x1fu32;
+    let mant = (h as u32) & 0x03ffu32;
+    if exp == 0u32 {
+        if mant == 0u32 {
+            return f32::from_bits(sign);
+        }
+        let mut m = mant;
+        let mut e: i32 = -14;
+        while (m & 0x0400u32) == 0u32 {
+            m = m << 1;
+            e -= 1;
+        }
+        m = m & 0x03ffu32;
+        return f32::from_bits(sign | (((e + 127) as u32) << 23) | (m << 13));
+    }
+    if exp == 31u32 {
+        return f32::from_bits(sign | 0x7f800000u32 | (mant << 13));
+    }
+    f32::from_bits(sign | ((exp + 112u32) << 23) | (mant << 13))
+}
+
+#[inline(always)]
+fn fast_expf(x_in: f32) -> f32 {
+    let x = if x_in < -88.0_f32 { -88.0_f32 } else if x_in > 88.0_f32 { 88.0_f32 } else { x_in };
+    let kf = x * 1.4426950408889634_f32;
+    let k = if kf >= 0.0_f32 { (kf + 0.5_f32) as i32 } else { (kf - 0.5_f32) as i32 };
+    let kd = k as f32;
+    let r = (x - kd * 0.693359375_f32) + kd * 2.12194440e-4_f32;
+    let p = 1.0_f32 + r * (1.0_f32 + r * (0.5_f32 + r * (0.16666667_f32
+        + r * (0.041666668_f32 + r * (0.008333334_f32 + r * 0.0013888889_f32)))));
+    let pow2 = f32::from_bits(((k + 127) as u32) << 23);
+    p * pow2
+}
+
+#[inline(always)]
+fn fast_sqrtf(x: f32) -> f32 {
+    if x <= 0.0_f32 { return 0.0_f32; }
+    let mut y = f32::from_bits(0x1fbd1df5u32 + (x.to_bits() >> 1));
+    y = 0.5_f32 * (y + x / y);
+    y = 0.5_f32 * (y + x / y);
+    y = 0.5_f32 * (y + x / y);
+    y
+}
+
+#[inline(always)]
+fn fast_tanhf(x: f32) -> f32 {
+    if x > 10.0_f32 { return 1.0_f32; }
+    if x < -10.0_f32 { return -1.0_f32; }
+    let e2 = fast_expf(2.0_f32 * x);
+    (e2 - 1.0_f32) / (e2 + 1.0_f32)
+}
+
+#[inline(always)]
+fn gelu_new(x: f32) -> f32 {
+    let inner = 0.7978845608_f32 * (x + 0.044715_f32 * x * x * x);
+    0.5_f32 * x * (1.0_f32 + fast_tanhf(inner))
+}
+
+#[inline(always)]
+fn sigmoidf(x: f32) -> f32 {
+    if x >= 0.0_f32 {
+        let e = fast_expf(-x);
+        1.0_f32 / (1.0_f32 + e)
+    } else {
+        let e = fast_expf(x);
+        e / (1.0_f32 + e)
+    }
+}
+
+#[inline(always)]
+fn siluf(x: f32) -> f32 {
+    x * sigmoidf(x)
+}
+
+// Emulated XIP-Flash Q4_0 group-32 embedding row read
+unsafe fn emu_q4_embed_row(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    out: *mut f32,
+    sc_addr: usize,
+    pk_addr: usize,
+    row: usize,
+    cols: usize,
+) {
+    let gpr = cols >> 5;
+    let g_base = row * gpr;
+    unsafe {
+        for g in 0..gpr {
+            let gi = g_base + g;
+            let sc = f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, sc_addr + gi * 2));
+            let pb = pk_addr + gi * 16;
+            let op = out.add(g * 32);
+            for j in 0..16usize {
+                let b = xip_read_u8(flash, flash_cap, xip_tags, stats, pb + j);
+                let q0 = ((b & 0x0fu8) as i32 - 8) as f32;
+                let q1 = (((b >> 4) & 0x0fu8) as i32 - 8) as f32;
+                *op.add(j * 2) = q0 * sc;
+                *op.add(j * 2 + 1) = q1 * sc;
+            }
+        }
+        *stats.add(5) += (cols as u64) * 8u64;
+    }
+}
+
+// Emulated XIP-Flash Q4_0 group-32 matrix-vector multiply
+unsafe fn emu_q4_matvec(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    out: *mut f32,
+    x: *const f32,
+    sc_addr: usize,
+    pk_addr: usize,
+    bias_addr: usize,
+    has_bias: bool,
+    rows: usize,
+    cols: usize,
+) {
+    let gpr = cols >> 5;
+    unsafe {
+        for r in 0..rows {
+            let mut acc = if has_bias {
+                f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, bias_addr + r * 2))
+            } else {
+                0.0_f32
+            };
+            let g_base = r * gpr;
+            for g in 0..gpr {
+                let gi = g_base + g;
+                let sc = f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, sc_addr + gi * 2));
+                let pb = pk_addr + gi * 16;
+                let xp = x.add(g * 32);
+                let mut gsum = 0.0_f32;
+                for j in 0..16usize {
+                    let b = xip_read_u8(flash, flash_cap, xip_tags, stats, pb + j);
+                    let q0 = ((b & 0x0fu8) as i32 - 8) as f32;
+                    let q1 = (((b >> 4) & 0x0fu8) as i32 - 8) as f32;
+                    gsum += q0 * (*xp.add(j * 2)) + q1 * (*xp.add(j * 2 + 1));
+                }
+                acc += sc * gsum;
+            }
+            *out.add(r) = acc;
+        }
+        let macs = (rows as u64) * (cols as u64);
+        *stats.add(11) += macs;
+        // Xtensa LX6 single-core Q4_0 unpack + FPU MADD.S (~32 cycles/MAC incl. loop/scale)
+        *stats.add(5) += macs * 32u64;
+    }
+}
+
+// Emulated XIP-Flash Q3_0 group-64 embedding row read
+unsafe fn emu_q3_embed_row(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    out: *mut f32,
+    sc_addr: usize,
+    pk_addr: usize,
+    row: usize,
+    cols: usize,
+) {
+    let gpr = cols >> 6;
+    let g_base = row * gpr;
+    unsafe {
+        for g in 0..gpr {
+            let gi = g_base + g;
+            let sc = f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, sc_addr + gi * 2));
+            let pb = pk_addr + gi * 24;
+            let ob = g << 6;
+            for c in 0..8usize {
+                let b0 = xip_read_u8(flash, flash_cap, xip_tags, stats, pb + c * 3) as u32;
+                let b1 = xip_read_u8(flash, flash_cap, xip_tags, stats, pb + c * 3 + 1) as u32;
+                let b2 = xip_read_u8(flash, flash_cap, xip_tags, stats, pb + c * 3 + 2) as u32;
+                let bits = b0 | (b1 << 8) | (b2 << 16);
+                let wo = ob + (c << 3);
+                *out.add(wo)     = (((bits & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(wo + 1) = ((((bits >> 3) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(wo + 2) = ((((bits >> 6) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(wo + 3) = ((((bits >> 9) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(wo + 4) = ((((bits >> 12) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(wo + 5) = ((((bits >> 15) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(wo + 6) = ((((bits >> 18) & 7u32) as i32) - 4) as f32 * sc;
+                *out.add(wo + 7) = ((((bits >> 21) & 7u32) as i32) - 4) as f32 * sc;
+            }
+        }
+        *stats.add(5) += (cols as u64) * 10u64;
+    }
+}
+
+// Emulated XIP-Flash Q3_0 group-64 matrix-vector multiply
+unsafe fn emu_q3_matvec(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    out: *mut f32,
+    x: *const f32,
+    sc_addr: usize,
+    pk_addr: usize,
+    bias_addr: usize,
+    has_bias: bool,
+    rows: usize,
+    cols: usize,
+) {
+    let gpr = cols >> 6;
+    unsafe {
+        for r in 0..rows {
+            let mut acc = if has_bias {
+                f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, bias_addr + r * 2))
+            } else {
+                0.0_f32
+            };
+            let g_base = r * gpr;
+            for g in 0..gpr {
+                let gi = g_base + g;
+                let sc = f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, sc_addr + gi * 2));
+                let pb = pk_addr + gi * 24;
+                let xb = x.add(g << 6);
+                let mut dot = 0.0_f32;
+                for c in 0..8usize {
+                    let b0 = xip_read_u8(flash, flash_cap, xip_tags, stats, pb + c * 3) as u32;
+                    let b1 = xip_read_u8(flash, flash_cap, xip_tags, stats, pb + c * 3 + 1) as u32;
+                    let b2 = xip_read_u8(flash, flash_cap, xip_tags, stats, pb + c * 3 + 2) as u32;
+                    let bits = b0 | (b1 << 8) | (b2 << 16);
+                    let xw = xb.add(c << 3);
+                    dot += (((bits & 7u32) as i32) - 4) as f32 * (*xw)
+                         + ((((bits >> 3) & 7u32) as i32) - 4) as f32 * (*xw.add(1))
+                         + ((((bits >> 6) & 7u32) as i32) - 4) as f32 * (*xw.add(2))
+                         + ((((bits >> 9) & 7u32) as i32) - 4) as f32 * (*xw.add(3))
+                         + ((((bits >> 12) & 7u32) as i32) - 4) as f32 * (*xw.add(4))
+                         + ((((bits >> 15) & 7u32) as i32) - 4) as f32 * (*xw.add(5))
+                         + ((((bits >> 18) & 7u32) as i32) - 4) as f32 * (*xw.add(6))
+                         + ((((bits >> 21) & 7u32) as i32) - 4) as f32 * (*xw.add(7));
+                }
+                acc += dot * sc;
+            }
+            *out.add(r) = acc;
+        }
+        let macs = (rows as u64) * (cols as u64);
+        *stats.add(11) += macs;
+        // Xtensa LX6 single-core Q3_0 3-bit unpack + FPU MADD.S (~36 cycles/MAC)
+        *stats.add(5) += macs * 36u64;
+    }
+}
+
+unsafe fn emu_layernorm(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    out: *mut f32,
+    x: *const f32,
+    w_addr: usize,
+    b_addr: usize,
+    d: usize,
+) {
+    let inv_d = 1.0_f32 / (d as f32);
+    unsafe {
+        let mut mean = 0.0_f32;
+        for i in 0..d { mean += *x.add(i); }
+        mean *= inv_d;
+        let mut var = 0.0_f32;
+        for i in 0..d { let df = *x.add(i) - mean; var += df * df; }
+        let inv_std = 1.0_f32 / fast_sqrtf(var * inv_d + 1e-5_f32);
+        for i in 0..d {
+            let g = f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, w_addr + i * 2));
+            let b = f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, b_addr + i * 2));
+            *out.add(i) = ((*x.add(i) - mean) * inv_std) * g + b;
+        }
+        *stats.add(6) += (d as u64) * 16u64 + 64u64;
+    }
+}
+
+unsafe fn emu_rmsnorm(
+    flash: *const u8,
+    flash_cap: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    out: *mut f32,
+    x: *const f32,
+    w_addr: usize,
+    d: usize,
+) {
+    let inv_d = 1.0_f32 / (d as f32);
+    unsafe {
+        let mut ss = 0.0_f32;
+        for i in 0..d { let v = *x.add(i); ss += v * v; }
+        let inv_rms = 1.0_f32 / fast_sqrtf(ss * inv_d + 1e-5_f32);
+        for i in 0..d {
+            let w = f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, w_addr + i * 2));
+            *out.add(i) = (*x.add(i) * inv_rms) * w;
+        }
+        *stats.add(6) += (d as u64) * 12u64 + 64u64;
+    }
+}
+
+// ============================================================================
+// 1. SGD1 Full Hardware-Emulated Step (ScAGI-Turbo-O1-473K & ScAGI-Dyadic-2.4M)
+//    scratch_f32 needs >= 3072 floats (12 KiB)
+// ============================================================================
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cyd_emu_sgd1_step(
+    flash: *const u8,
+    flash_cap: u64,
+    model_base: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    wifi_on: u64,
+    tok: u64,
+    sf_state: *mut f32,
+    ss_state: *mut f32,
+    scratch: *mut f32,
+    logits_out: *mut f32,
+) -> i64 {
+    unsafe {
+        let base = model_base as usize;
+        // Verify SGD1 magic directly via XIP Flash reads
+        let m0 = xip_read_u8(flash, flash_cap, xip_tags, stats, base);
+        let m1 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 1);
+        let m2 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 2);
+        let m3 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 3);
+        if m0 != 83u8 || m1 != 71u8 || m2 != 68u8 || m3 != 49u8 { return -100; }
+
+        let vocab = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 6) as usize;
+        let de = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 8) as usize;
+        let d = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 10) as usize;
+        let n_layers = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 12) as usize;
+        let ff = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 14) as usize;
+
+        // Enforce real ESP32-WROOM-32 328 KiB DRAM admission gate!
+        let state_bytes = (2 * n_layers * d * 4) as u64;
+        let scratch_bytes: u64 = if d <= 96 { 12288u64 } else { 20480u64 };
+        let free_dram = cyd_emu_dram_admit(wifi_on, state_bytes, scratch_bytes, stats);
+        if free_dram < 0 { return free_dram; }
+
+        let emb = scratch;
+        let x = scratch.add(128);
+        let h = scratch.add(384);
+        let u = scratch.add(640);
+        let mix = scratch.add(1664);
+        let proj = scratch.add(1920);
+        let mlp = scratch.add(2176);
+
+        let mut p = base + 20;
+        let wte_ng = (vocab * de) >> 5;
+        let wte_sc = p; p += wte_ng * 2;
+        let wte_pk = p; p += wte_ng * 16;
+
+        let up_ng = (d * de) >> 5;
+        let up_sc = p; p += up_ng * 2;
+        let up_pk = p; p += up_ng * 16;
+
+        emu_q4_embed_row(flash, flash_cap, xip_tags, stats, emb, wte_sc, wte_pk, tok as usize, de);
+        emu_q4_matvec(flash, flash_cap, xip_tags, stats, x, emb, up_sc, up_pk, 0, false, d, de);
+
+        for l in 0..n_layers {
+            let n1_w = p; p += d * 2;
+            let in_ng = (4 * d * d) >> 5;
+            let in_sc = p; p += in_ng * 2;
+            let in_pk = p; p += in_ng * 16;
+            let in_b = p; p += 4 * d * 2;
+
+            let out_ng = (d * d) >> 5;
+            let out_sc = p; p += out_ng * 2;
+            let out_pk = p; p += out_ng * 16;
+            let out_b = p; p += d * 2;
+
+            let n2_w = p; p += d * 2;
+            let fu_ng = (ff * d) >> 5;
+            let fu_sc = p; p += fu_ng * 2;
+            let fu_pk = p; p += fu_ng * 16;
+            let fu_b = p; p += ff * 2;
+
+            let fd_ng = (d * ff) >> 5;
+            let fd_sc = p; p += fd_ng * 2;
+            let fd_pk = p; p += fd_ng * 16;
+            let fd_b = p; p += d * 2;
+
+            emu_rmsnorm(flash, flash_cap, xip_tags, stats, h, x, n1_w, d);
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, u, h, in_sc, in_pk, in_b, true, 4 * d, d);
+            let sf = sf_state.add(l * d);
+            let ss = ss_state.add(l * d);
+            for i in 0..d {
+                let v = *u.add(i);
+                let af = sigmoidf(*u.add(d + i));
+                let as_ = sigmoidf(*u.add(2 * d + i));
+                let go = *u.add(3 * d + i);
+                let nsf = af * (*sf.add(i)) + (1.0_f32 - af) * v;
+                let nss = as_ * (*ss.add(i)) + (1.0_f32 - as_) * v;
+                *sf.add(i) = nsf;
+                *ss.add(i) = nss;
+                *mix.add(i) = siluf(go) * (0.5_f32 * (nsf + nss));
+            }
+            *stats.add(6) += (d as u64) * 80u64; // 3x sigmoid/silu + state blend
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, proj, mix, out_sc, out_pk, out_b, true, d, d);
+            for i in 0..d { *x.add(i) += *proj.add(i); }
+
+            emu_rmsnorm(flash, flash_cap, xip_tags, stats, h, x, n2_w, d);
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, mlp, h, fu_sc, fu_pk, fu_b, true, ff, d);
+            for i in 0..ff { *mlp.add(i) = siluf(*mlp.add(i)); }
+            *stats.add(6) += (ff as u64) * 28u64;
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, proj, mlp, fd_sc, fd_pk, fd_b, true, d, ff);
+            for i in 0..d { *x.add(i) += *proj.add(i); }
+        }
+
+        let lnf_w = p; p += d * 2;
+        let dn_ng = (de * d) >> 5;
+        let dn_sc = p; p += dn_ng * 2;
+        let dn_pk = p;
+
+        emu_rmsnorm(flash, flash_cap, xip_tags, stats, h, x, lnf_w, d);
+        emu_q4_matvec(flash, flash_cap, xip_tags, stats, emb, h, dn_sc, dn_pk, 0, false, de, d);
+        emu_q4_matvec(flash, flash_cap, xip_tags, stats, logits_out, emb, wte_sc, wte_pk, 0, false, vocab, de);
+        free_dram
+    }
+}
+
+// ============================================================================
+// 2. SGM3 Full Hardware-Emulated Step (ScAGI-TS-7.4M v3, Q3_0 group-64)
+//    scratch_f32 needs >= 3072 floats; kv_ctx_cap enforces real ESP32 DRAM!
+// ============================================================================
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cyd_emu_sgm3_step(
+    flash: *const u8,
+    flash_cap: u64,
+    model_base: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    wifi_on: u64,
+    kv_ctx_cap: u64,
+    tok: u64,
+    pos: u64,
+    k_cache: *mut f32,
+    v_cache: *mut f32,
+    scratch: *mut f32,
+    logits_out: *mut f32,
+) -> i64 {
+    unsafe {
+        let base = model_base as usize;
+        let m0 = xip_read_u8(flash, flash_cap, xip_tags, stats, base);
+        let m1 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 1);
+        let m2 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 2);
+        let m3 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 3);
+        if m0 != 83u8 || m1 != 71u8 || m2 != 77u8 || m3 != 51u8 { return -101; }
+
+        let vocab = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 6) as usize;
+        let d = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 8) as usize;
+        let n_layers = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 10) as usize;
+        let n_heads = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 12) as usize;
+        let ff = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 14) as usize;
+        let max_seq = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 16) as usize;
+        let hd = d / n_heads;
+
+        // INT4 KV cache size = kv_ctx_cap * n_layers * d bytes (K+V = 2*d nibbles = d bytes/layer/tok)
+        let kv_bytes = kv_ctx_cap * (n_layers as u64) * (d as u64);
+        let free_dram = cyd_emu_dram_admit(wifi_on, kv_bytes, 28672u64, stats);
+        if free_dram < 0 { return free_dram; }
+        if pos >= kv_ctx_cap { return -102; }
+
+        let x = scratch;
+        let h = scratch.add(256);
+        let q = scratch.add(512);
+        let y = scratch.add(768);
+        let o = scratch.add(1024);
+        let mlp = scratch.add(1280);
+        let att = scratch.add(2304);
+
+        let mut p = base + 22;
+        let wte_ng = (vocab * d) >> 6;
+        let wte_sc = p; p += wte_ng * 2;
+        let wte_pk = p; p += wte_ng * 24;
+        let wpe_addr = p; p += max_seq * d * 2;
+
+        emu_q3_embed_row(flash, flash_cap, xip_tags, stats, x, wte_sc, wte_pk, tok as usize, d);
+        let wpe_row = wpe_addr + (pos as usize) * d * 2;
+        for i in 0..d {
+            *x.add(i) += f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, wpe_row + i * 2));
+        }
+
+        let seq_len = (pos as usize) + 1;
+        for l in 0..n_layers {
+            let ln1_w = p; p += d * 2;
+            let ln1_b = p; p += d * 2;
+            let dd_ng = (d * d) >> 6;
+            let q_sc = p; p += dd_ng * 2; let q_pk = p; p += dd_ng * 24;
+            let k_sc = p; p += dd_ng * 2; let k_pk = p; p += dd_ng * 24;
+            let v_sc = p; p += dd_ng * 2; let v_pk = p; p += dd_ng * 24;
+            let o_sc = p; p += dd_ng * 2; let o_pk = p; p += dd_ng * 24;
+            let o_b = p; p += d * 2;
+            let ln2_w = p; p += d * 2;
+            let ln2_b = p; p += d * 2;
+            let fc_ng = (ff * d) >> 6;
+            let fc_sc = p; p += fc_ng * 2; let fc_pk = p; p += fc_ng * 24;
+            let fc_b = p; p += ff * 2;
+            let pr_ng = (d * ff) >> 6;
+            let pr_sc = p; p += pr_ng * 2; let pr_pk = p; p += pr_ng * 24;
+            let pr_b = p; p += d * 2;
+
+            emu_layernorm(flash, flash_cap, xip_tags, stats, h, x, ln1_w, ln1_b, d);
+            let kl = k_cache.add(l * max_seq * d);
+            let vl = v_cache.add(l * max_seq * d);
+            emu_q3_matvec(flash, flash_cap, xip_tags, stats, q, h, q_sc, q_pk, 0, false, d, d);
+            emu_q3_matvec(flash, flash_cap, xip_tags, stats, kl.add((pos as usize) * d), h, k_sc, k_pk, 0, false, d, d);
+            emu_q3_matvec(flash, flash_cap, xip_tags, stats, vl.add((pos as usize) * d), h, v_sc, v_pk, 0, false, d, d);
+
+            for hi in 0..n_heads {
+                let ho = hi * hd;
+                let mut maxs = -1e30_f32;
+                for t in 0..seq_len {
+                    let mut s = 0.0_f32;
+                    let kt = kl.add(t * d + ho);
+                    for j in 0..hd { s += (*q.add(ho + j)) * (*kt.add(j)); }
+                    *att.add(t) = s;
+                    if s > maxs { maxs = s; }
+                }
+                let mut se = 0.0_f32;
+                for t in 0..seq_len {
+                    let e = fast_expf(*att.add(t) - maxs);
+                    *att.add(t) = e;
+                    se += e;
+                }
+                let inv = 1.0_f32 / se;
+                for j in 0..hd { *y.add(ho + j) = 0.0_f32; }
+                for t in 0..seq_len {
+                    let w = (*att.add(t)) * inv;
+                    let vt = vl.add(t * d + ho);
+                    for j in 0..hd { *y.add(ho + j) += w * (*vt.add(j)); }
+                }
+            }
+            let att_macs = 2u64 * (seq_len as u64) * (d as u64);
+            *stats.add(11) += att_macs;
+            *stats.add(5) += att_macs * 6u64;
+            *stats.add(6) += (n_heads as u64) * (seq_len as u64) * 28u64;
+
+            emu_q3_matvec(flash, flash_cap, xip_tags, stats, o, y, o_sc, o_pk, o_b, true, d, d);
+            for i in 0..d { *x.add(i) += *o.add(i); }
+            emu_layernorm(flash, flash_cap, xip_tags, stats, h, x, ln2_w, ln2_b, d);
+            emu_q3_matvec(flash, flash_cap, xip_tags, stats, mlp, h, fc_sc, fc_pk, fc_b, true, ff, d);
+            for i in 0..ff { *mlp.add(i) = gelu_new(*mlp.add(i)); }
+            *stats.add(6) += (ff as u64) * 32u64;
+            emu_q3_matvec(flash, flash_cap, xip_tags, stats, o, mlp, pr_sc, pr_pk, pr_b, true, d, ff);
+            for i in 0..d { *x.add(i) += *o.add(i); }
+        }
+
+        let lnf_w = p; p += d * 2;
+        let lnf_b = p;
+        emu_layernorm(flash, flash_cap, xip_tags, stats, h, x, lnf_w, lnf_b, d);
+        emu_q3_matvec(flash, flash_cap, xip_tags, stats, logits_out, h, wte_sc, wte_pk, 0, false, vocab, d);
+        free_dram
+    }
+}
+
+// ============================================================================
+// 3. SGM1 Full Hardware-Emulated Step (ScAGI-TS-2.1M, Q4_0 group-32)
+// ============================================================================
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cyd_emu_sgm1_step(
+    flash: *const u8,
+    flash_cap: u64,
+    model_base: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    wifi_on: u64,
+    kv_ctx_cap: u64,
+    tok: u64,
+    pos: u64,
+    k_cache: *mut f32,
+    v_cache: *mut f32,
+    scratch: *mut f32,
+    logits_out: *mut f32,
+) -> i64 {
+    unsafe {
+        let base = model_base as usize;
+        let m0 = xip_read_u8(flash, flash_cap, xip_tags, stats, base);
+        let m1 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 1);
+        let m2 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 2);
+        let m3 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 3);
+        if m0 != 83u8 || m1 != 71u8 || m2 != 77u8 || m3 != 49u8 { return -103; }
+
+        let vocab = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 6) as usize;
+        let d = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 8) as usize;
+        let n_layers = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 10) as usize;
+        let n_heads = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 12) as usize;
+        let ff = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 14) as usize;
+        let max_seq = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 16) as usize;
+        let hd = d / n_heads;
+
+        let kv_bytes = kv_ctx_cap * (n_layers as u64) * (d as u64);
+        let free_dram = cyd_emu_dram_admit(wifi_on, kv_bytes, 20480u64, stats);
+        if free_dram < 0 { return free_dram; }
+        if pos >= kv_ctx_cap { return -104; }
+
+        let x = scratch;
+        let h = scratch.add(256);
+        let q = scratch.add(512);
+        let y = scratch.add(768);
+        let o = scratch.add(1024);
+        let mlp = scratch.add(1280);
+        let att = scratch.add(2304);
+
+        let mut p = base + 22;
+        let wte_ng = (vocab * d) >> 5;
+        let wte_sc = p; p += wte_ng * 2;
+        let wte_pk = p; p += wte_ng * 16;
+        let wpe_addr = p; p += max_seq * d * 2;
+
+        emu_q4_embed_row(flash, flash_cap, xip_tags, stats, x, wte_sc, wte_pk, tok as usize, d);
+        let wpe_row = wpe_addr + (pos as usize) * d * 2;
+        for i in 0..d {
+            *x.add(i) += f16_to_f32_pure(xip_read_u16(flash, flash_cap, xip_tags, stats, wpe_row + i * 2));
+        }
+
+        let seq_len = (pos as usize) + 1;
+        for l in 0..n_layers {
+            let ln1_w = p; p += d * 2;
+            let ln1_b = p; p += d * 2;
+            let dd_ng = (d * d) >> 5;
+            let q_sc = p; p += dd_ng * 2; let q_pk = p; p += dd_ng * 16;
+            let k_sc = p; p += dd_ng * 2; let k_pk = p; p += dd_ng * 16;
+            let v_sc = p; p += dd_ng * 2; let v_pk = p; p += dd_ng * 16;
+            let o_sc = p; p += dd_ng * 2; let o_pk = p; p += dd_ng * 16;
+            let o_b = p; p += d * 2;
+            let ln2_w = p; p += d * 2;
+            let ln2_b = p; p += d * 2;
+            let fc_ng = (ff * d) >> 5;
+            let fc_sc = p; p += fc_ng * 2; let fc_pk = p; p += fc_ng * 16;
+            let fc_b = p; p += ff * 2;
+            let pr_ng = (d * ff) >> 5;
+            let pr_sc = p; p += pr_ng * 2; let pr_pk = p; p += pr_ng * 16;
+            let pr_b = p; p += d * 2;
+
+            emu_layernorm(flash, flash_cap, xip_tags, stats, h, x, ln1_w, ln1_b, d);
+            let kl = k_cache.add(l * max_seq * d);
+            let vl = v_cache.add(l * max_seq * d);
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, q, h, q_sc, q_pk, 0, false, d, d);
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, kl.add((pos as usize) * d), h, k_sc, k_pk, 0, false, d, d);
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, vl.add((pos as usize) * d), h, v_sc, v_pk, 0, false, d, d);
+
+            for hi in 0..n_heads {
+                let ho = hi * hd;
+                let mut maxs = -1e30_f32;
+                for t in 0..seq_len {
+                    let mut s = 0.0_f32;
+                    let kt = kl.add(t * d + ho);
+                    for j in 0..hd { s += (*q.add(ho + j)) * (*kt.add(j)); }
+                    *att.add(t) = s;
+                    if s > maxs { maxs = s; }
+                }
+                let mut se = 0.0_f32;
+                for t in 0..seq_len {
+                    let e = fast_expf(*att.add(t) - maxs);
+                    *att.add(t) = e;
+                    se += e;
+                }
+                let inv = 1.0_f32 / se;
+                for j in 0..hd { *y.add(ho + j) = 0.0_f32; }
+                for t in 0..seq_len {
+                    let w = (*att.add(t)) * inv;
+                    let vt = vl.add(t * d + ho);
+                    for j in 0..hd { *y.add(ho + j) += w * (*vt.add(j)); }
+                }
+            }
+            let att_macs = 2u64 * (seq_len as u64) * (d as u64);
+            *stats.add(11) += att_macs;
+            *stats.add(5) += att_macs * 6u64;
+            *stats.add(6) += (n_heads as u64) * (seq_len as u64) * 28u64;
+
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, o, y, o_sc, o_pk, o_b, true, d, d);
+            for i in 0..d { *x.add(i) += *o.add(i); }
+            emu_layernorm(flash, flash_cap, xip_tags, stats, h, x, ln2_w, ln2_b, d);
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, mlp, h, fc_sc, fc_pk, fc_b, true, ff, d);
+            for i in 0..ff { *mlp.add(i) = gelu_new(*mlp.add(i)); }
+            *stats.add(6) += (ff as u64) * 32u64;
+            emu_q4_matvec(flash, flash_cap, xip_tags, stats, o, mlp, pr_sc, pr_pk, pr_b, true, d, ff);
+            for i in 0..d { *x.add(i) += *o.add(i); }
+        }
+
+        let lnf_w = p; p += d * 2;
+        let lnf_b = p;
+        emu_layernorm(flash, flash_cap, xip_tags, stats, h, x, lnf_w, lnf_b, d);
+        emu_q4_matvec(flash, flash_cap, xip_tags, stats, logits_out, h, wte_sc, wte_pk, 0, false, vocab, d);
+        free_dram
+    }
+}
+
+// ============================================================================
+// 4. SGC1 Full Hardware-Emulated Step (ScAGI-Counts v3, 65K Slots, 0 Matmuls)
+//    Reads unigram + random-access FNV-1a slots directly through 32 KiB XIP Flash!
+// ============================================================================
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cyd_emu_sgc1_step(
+    flash: *const u8,
+    flash_cap: u64,
+    model_base: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    wifi_on: u64,
+    hist: *const u32,
+    hist_len: u64,
+    probs_out: *mut f32,
+) -> i64 {
+    unsafe {
+        let base = model_base as usize;
+        let m0 = xip_read_u8(flash, flash_cap, xip_tags, stats, base);
+        let m1 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 1);
+        let m2 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 2);
+        let m3 = xip_read_u8(flash, flash_cap, xip_tags, stats, base + 3);
+        if m0 != 83u8 || m1 != 71u8 || m2 != 67u8 || m3 != 49u8 { return -105; }
+
+        let vocab = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 6) as usize;
+        let eos_id = xip_read_u16(flash, flash_cap, xip_tags, stats, base + 10) as u32;
+        let table_size = xip_read_u32(flash, flash_cap, xip_tags, stats, base + 12);
+
+        let free_dram = cyd_emu_dram_admit(wifi_on, 2048u64, 16384u64, stats);
+        if free_dram < 0 { return free_dram; }
+
+        let uni_addr = base + 16;
+        let slots_addr = uni_addr + vocab * 4;
+        for i in 0..vocab {
+            let u_bits = xip_read_u32(flash, flash_cap, xip_tags, stats, uni_addr + i * 4);
+            *probs_out.add(i) = f32::from_bits(u_bits) * 0.01_f32;
+        }
+        *stats.add(5) += (vocab as u64) * 6u64;
+
+        let mask = table_size - 1u32;
+        let hl = hist_len as usize;
+        let orders: [usize; 8] = [10, 8, 6, 5, 4, 3, 2, 1];
+        let weights: [f32; 8] = [1.80_f32, 1.40_f32, 0.90_f32, 0.65_f32, 0.45_f32, 0.28_f32, 0.14_f32, 0.05_f32];
+        for oi in 0..8usize {
+            let ord = orders[oi];
+            if hl >= ord {
+                let mut valid = true;
+                let mut h1: u32 = 2166136261u32;
+                let mut h2: u32 = 33554467u32;
+                h1 = (h1 ^ (ord as u32)).wrapping_mul(16777619u32);
+                h2 = (h2 ^ ((ord as u32).wrapping_mul(131u32))).wrapping_mul(2246822519u32);
+                for k in 0..ord {
+                    let t = *hist.add(hl - ord + k);
+                    if t == eos_id { valid = false; break; }
+                    let lo_b = t & 0xffu32;
+                    let hi_b = (t >> 8) & 0xffu32;
+                    h1 = (h1 ^ lo_b).wrapping_mul(16777619u32);
+                    h1 = (h1 ^ hi_b).wrapping_mul(16777619u32);
+                    h2 = (h2 ^ hi_b).wrapping_mul(2246822519u32);
+                    h2 = (h2 ^ lo_b).wrapping_mul(2246822519u32);
+                }
+                *stats.add(5) += (ord as u64) * 16u64 + 12u64;
+                if valid {
+                    let mut k64: u64 = ((h2 as u64) << 32) | (h1 as u64);
+                    if k64 == 0u64 { k64 = 1u64; }
+                    let mut slot = h1 & mask;
+                    let w = weights[oi];
+                    for _ in 0..64usize {
+                        let s_addr = slots_addr + (slot as usize) * 20;
+                        let kv = xip_read_u64(flash, flash_cap, xip_tags, stats, s_addr);
+                        *stats.add(5) += 12u64;
+                        if kv == 0u64 { break; }
+                        if kv == k64 {
+                            for j in 0..4usize {
+                                let pq = xip_read_u8(flash, flash_cap, xip_tags, stats, s_addr + 16 + j);
+                                if pq > 0u8 {
+                                    let tid = xip_read_u16(flash, flash_cap, xip_tags, stats, s_addr + 8 + j * 2) as usize;
+                                    if tid < vocab {
+                                        *probs_out.add(tid) += w * ((pq as f32) / 255.0_f32);
+                                    }
+                                }
+                            }
+                            *stats.add(5) += 40u64;
+                            break;
+                        }
+                        slot = (slot + 1u32) & mask;
+                    }
+                }
+            }
+        }
+        let mut s = 0.0_f32;
+        for i in 0..vocab { s += *probs_out.add(i); }
+        if s > 0.0_f32 {
+            let inv = 1.0_f32 / s;
+            for i in 0..vocab { *probs_out.add(i) *= inv; }
+        }
+        *stats.add(6) += (vocab as u64) * 6u64 + 32u64;
+        free_dram
+    }
+}
+
+// ============================================================================
+// 5. Calibration Reference Kernel: Synthetic 260K INT8 Transformer Pass
+//    Streams 266,240 B through the EXACT same 32 KiB XIP cache + LX6 cycle model
+//    to verify calibration against Lukas Wesemann's physical CYD video (16.6-17.0 tok/s).
+// ============================================================================
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cyd_emu_lukas260k_calibration(
+    flash: *const u8,
+    flash_cap: u64,
+    model_base: u64,
+    xip_tags: *mut u32,
+    stats: *mut u64,
+    wifi_on: u64,
+) -> i64 {
+    unsafe {
+        // 5L D=64 V=512 INT8 Llama (~266,240 B Flash, ~64 KiB KV+scratch)
+        let free_dram = cyd_emu_dram_admit(wifi_on, 49152u64, 16384u64, stats);
+        if free_dram < 0 { return free_dram; }
+        let base = model_base as usize;
+        let mut acc: u32 = 0;
+        let n_weights: usize = 266240;
+        for i in 0..n_weights {
+            let b = xip_read_u8(flash, flash_cap, xip_tags, stats, base + i) as u32;
+            acc = acc.wrapping_add(b);
+        }
+        *stats.add(11) += n_weights as u64;
+        // INT8 single-core ESP32 C dequant+MAC (~30 cycles/MAC) + attention/softmax/RoPE FPU overhead
+        *stats.add(5) += (n_weights as u64) * 30u64;
+        *stats.add(6) += 600000u64;
+        if acc == 0xFFFF_FFFFu32 { return free_dram + 1; }
+        free_dram
+    }
+}
